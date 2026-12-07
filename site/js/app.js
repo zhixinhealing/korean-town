@@ -37,6 +37,12 @@ route('media-card/:id', () => import('./pages/media-card.js'), 'learn');
 route('adventure', () => import('./pages/adventure.js'), 'games');
 route('level/:id', () => import('./pages/level.js'), 'games');
 route('talk', () => import('./pages/talk.js'), 'games');
+route('home', () => import('./pages/home.js'), 'town');
+route('shop', () => import('./pages/shop.js'), 'town');
+route('diary', () => import('./pages/diary.js'), 'town');
+route('diary/:id', () => import('./pages/diary.js'), 'town');
+route('stats', () => import('./pages/stats.js'), 'me');
+route('prompts', () => import('./pages/prompts.js'), 'me');
 route('talk/:id', () => import('./pages/talk.js'), 'games');
 
 const app = document.getElementById('app');

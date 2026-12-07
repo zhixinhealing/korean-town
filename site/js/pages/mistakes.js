@@ -5,11 +5,11 @@ import * as lib from '../core/library.js';
 import * as store from '../core/store.js';
 import { runQuiz, correctText } from '../core/quiz.js';
 
-const SOURCES = { '': '全部', lesson: '每日教材', placement: '程度測試', weekly: '每週測驗' };
+const SOURCES = { '': '全部', lesson: '每日教材', song: '歌曲', video: '影音', adventure: '闖關', talk: '會話', placement: '程度測試', weekly: '每週測驗' };
 
-export async function render({ app }) {
+export async function render({ app, query }) {
   await store.setLast('#/mistakes', '自習室・錯題本');
-  let filter = '';
+  let filter = SOURCES[query.source] ? query.source : '';
   let showResolved = false;
   const listEl = h('div', { class: 'list' });
   const tabs = h('div', { class: 'tabs', role: 'tablist', style: 'overflow-x:auto' });

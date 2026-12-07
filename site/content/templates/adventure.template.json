@@ -1,0 +1,92 @@
+{
+ "kind": "adventure-chapter",
+ "id": "c3",
+ "title": "第三章：章節名稱",
+ "ko": "韓文章名",
+ "levels": [
+  {
+   "id": "c3-01",
+   "title": "關卡名稱",
+   "ko": "韓文關名",
+   "intro": "情境說明",
+   "boss": false,
+   "stages": [
+    {
+     "game": "match",
+     "title": "單字配對",
+     "pairs": [
+      {
+       "ko": "韓文",
+       "zh": "中文"
+      }
+     ]
+    },
+    {
+     "game": "spell",
+     "title": "韓文拼字",
+     "items": [
+      {
+       "word": "韓文單字",
+       "zh": "中文"
+      }
+     ]
+    },
+    {
+     "game": "quiz",
+     "title": "情境挑戰",
+     "questions": [
+      {
+       "id": "q1",
+       "type": "choice",
+       "level": 1,
+       "prompt": "題目",
+       "options": [
+        "正確答案",
+        "錯誤選項",
+        "錯誤選項",
+        "錯誤選項"
+       ],
+       "answer": 0,
+       "explain": "解析"
+      },
+      {
+       "id": "q2",
+       "type": "choice",
+       "level": 1,
+       "tts": "要朗讀的韓文",
+       "prompt": "請聽句子，選出意思。",
+       "options": [
+        "正確答案",
+        "錯誤選項"
+       ],
+       "answer": 0
+      },
+      {
+       "id": "q3",
+       "type": "input",
+       "level": 2,
+       "prompt": "填空題",
+       "answers": [
+        "可接受答案一",
+        "可接受答案二"
+       ]
+      },
+      {
+       "id": "q4",
+       "type": "order",
+       "level": 3,
+       "prompt": "排成正確的句子",
+       "tokens": [
+        "字詞一",
+        "字詞二"
+       ],
+       "answers": [
+        "字詞一 字詞二"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

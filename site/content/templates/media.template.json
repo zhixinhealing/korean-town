@@ -1,0 +1,62 @@
+{
+ "kind": "media",
+ "schemaVersion": 1,
+ "id": "song-範例id",
+ "type": "song",
+ "title": {
+  "ko": "韓文歌名",
+  "alt": "中文或英文歌名"
+ },
+ "artist": "歌手",
+ "youtube": "https://www.youtube.com/watch?v=影片ID",
+ "category": "抒情",
+ "difficulty": "初中級",
+ "notes": "",
+ "source": {
+  "lyrics": "user",
+  "note": "歌詞為使用者自行輸入的學習短句"
+ },
+ "segments": [
+  {
+   "id": "s1",
+   "start": "0:12.0",
+   "end": "0:16.5",
+   "ko": "韓文短句",
+   "zh": "中文意思",
+   "chorus": false,
+   "words": [
+    {
+     "lemma": "原形",
+     "meaning": "中文",
+     "pos": "詞性",
+     "pronunciation": "[發音]",
+     "example": {
+      "ko": "韓文例句",
+      "zh": "中文翻譯"
+     }
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-文法",
+     "meaning": "中文意思",
+     "note": "說明"
+    }
+   ],
+   "speech": null,
+   "quiz": [
+    {
+     "id": "s1-q1",
+     "type": "choice",
+     "prompt": "題目",
+     "options": [
+      "正確答案",
+      "錯誤選項",
+      "錯誤選項"
+     ],
+     "answer": 0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "kind": "talk-pack",
+ "id": "my-talk-01",
+ "title": "情境包名稱",
+ "scenarios": [
+  {
+   "id": "scenario-id",
+   "title": "情境名稱",
+   "ko": "韓文名稱",
+   "place": "地點",
+   "npc": "角色名（身分）",
+   "register": "polite",
+   "lines": [
+    {
+     "type": "npc",
+     "ko": {
+      "polite": "해요體台詞",
+      "casual": "半語台詞",
+      "formal": "합니다體台詞"
+     },
+     "zh": "中文意思"
+    },
+    {
+     "type": "choice",
+     "prompt": "要學習者做什麼",
+     "options": [
+      {
+       "ko": {
+        "polite": "正確回答"
+       },
+       "zh": "中文意思",
+       "correct": true
+      },
+      {
+       "ko": {
+        "polite": "錯誤回答"
+       },
+       "why": "錯誤原因"
+      }
+     ]
+    },
+    {
+     "type": "order",
+     "prompt": "排成正確的句子：「中文」",
+     "tokens": [
+      "字詞一",
+      "字詞二"
+     ],
+     "answers": [
+      "字詞一 字詞二"
+     ]
+    },
+    {
+     "type": "free",
+     "prompt": "自由回答的題目",
+     "models": [
+      "參考答案"
+     ],
+     "keywordsAny": [
+      "關鍵字"
+     ]
+    }
+   ]
+  }
+ ]
+}

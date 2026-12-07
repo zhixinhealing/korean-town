@@ -24,6 +24,8 @@ export async function render({ app }) {
     h('div', { class: 'menu-grid' },
       card('#/review?mode=due', '今日待複習', due, due ? '依 1、3、7、14、30 天安排' : '今天沒有待複習項目'),
       card('#/mistakes', '錯題本', mistakes.length, '答錯的題目都在這裡'),
+      card('#/mistakes?source=song', '歌曲錯題', mistakes.filter((m) => m.source === 'song' || m.source === 'video').length, '唱片行與電影院的測驗'),
+      card('#/mistakes?source=adventure', '闖關錯題', mistakes.filter((m) => m.source === 'adventure').length, '冒險中心答錯的題目'),
       card('#/review?mode=forgot', '容易忘記的單字', forgot, '常答錯或忘記兩次以上'),
       card('#/review?mode=random', '隨機複習', null, '從單字庫與文法庫隨機抽 10 題'),
       card('#/review?mode=weekly', '每週總測驗', weekly.length ? '✓' : null, weekly.length ? `本週已完成：${weekly[weekly.length - 1].score}` : `本週從 ${prettyDate(weekStart())} 開始`),

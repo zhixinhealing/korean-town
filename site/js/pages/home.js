@@ -1,0 +1,89 @@
+// 我的小屋：固定位置的家具布置、牆面與地板、房間配置、小狐狸養成（名字、配件、每日互動、心情）。
+import { h, pageHeader, toast, clear } from '../core/ui.js';
+import * as art from '../core/art.js';
+import * as H from '../core/home.js';
+import * as store from '../core/store.js';
+import * as db from '../core/db.js';
+import { today } from '../core/date.js';
+
+export async function render({ app }) {
+  await store.setLast('#/home', '我的小屋');
+  const cat = await H.catalog();
+  const byId = new Map(cat.items.map((x) => [x.id, x]));
+  let st = await H.roomState();
+  let own = await H.owned();
+  const weekDays = await store.weekDays();
+  const totalDays = await store.totalDays();
+  const patted = await store.hasReward(`foxCare:${today()}`);
+
+  const room = h('div', { class: 'room', role: 'img', 'aria-label': '我的小屋' });
+  const panel = h('div', { class: 'card' });
+  let sel = null, editing = false;
+
+  const drawRoom = () => {
+    clear(room);
+    const wall = byId.get(st.placed.wall) || {}, floor = byId.get(st.placed.floor) || {};
+    const bg = art.resolve('interiors', 'home-empty');
+    room.style.setProperty('--wall', wall.color || '#F6F3EB');
+    room.style.setProperty('--floor', floor.color || '#D8C3A5');
+    if (bg) room.append(h('img', { class: 'room-bg', src: bg, alt: '' }));
+    else room.append(h('div', { class: 'room-wall' }), h('div', { class: 'room-floor' }), h('div', { class: 'room-window', 'aria-hidden': 'true' }));
+    const pos = cat.layouts[st.layout].pos;
+    for (const [slot, [x, y, w, hh]] of Object.entries(pos)) {
+      const id = st.placed[slot];
+      const it = id && byId.get(id);
+      if (!it && !editing) continue;
+      const btn = h('button', { type: 'button', class: 'slot' + (it ? ' filled' : '') + (sel === slot ? ' sel' : ''), style: `left:${x}%;top:${y}%;width:${w}%;height:${hh}%`, 'aria-label': `${cat.slots.find((s) => s.id === slot).name}：${it ? it.name : '空位'}` });
+      if (it) {
+        const url = art.furnitureUrl(it.id);
+        btn.append(url ? h('img', { src: url, alt: '' }) : h('span', { class: 'slot-block', style: `background:${it.color}` }, h('span', { class: 'slot-name' }, it.name)));
+      } else btn.append(h('span', { class: 'slot-empty' }, '+'));
+      btn.addEventListener('click', () => { editing = true; sel = slot; drawRoom(); drawPanel(); });
+      room.append(btn);
+    }
+    const mood = new Date().getHours() >= 22 || new Date().getHours() < 6 ? 'sleepy' : weekDays >= 3 ? 'cheer' : patted ? 'happy' : 'normal';
+    const acc = st.foxAcc && byId.get(st.foxAcc);
+    room.append(h('div', { class: 'room-fox' }, art.foxEl(mood, 64), acc ? h('span', { class: 'fox-acc' }, acc.name) : null));
+  };
+
+  const drawPanel = () => {
+    clear(panel);
+    if (!sel) {
+      panel.append(h('h2', null, '布置小屋'), h('p', { class: 'small' }, editing ? '點房間裡的位置（虛線框是空位），就能更換家具。' : '按「開始布置」後，點房間裡的位置就能更換家具。'),
+        h('button', { class: 'btn btn-sm ' + (editing ? 'btn-soft' : 'btn-primary'), type: 'button', style: 'margin-bottom:10px', onclick: () => { editing = !editing; drawRoom(); drawPanel(); } }, editing ? '結束布置' : '開始布置'),
+        h('div', { class: 'row gap' }, h('span', { class: 'small' }, '房間配置'),
+          ...Object.entries(cat.layouts).map(([k, l]) => h('button', { class: 'btn btn-sm ' + (st.layout === k ? 'btn-primary' : 'btn-ghost'), type: 'button', onclick: async () => { st.layout = k; await H.saveRoom(st); drawRoom(); drawPanel(); } }, l.name))),
+        h('div', { class: 'row gap', style: 'margin-top:10px' },
+          ...['wall', 'floor'].map((slot) => h('button', { class: 'btn btn-soft btn-sm', type: 'button', onclick: () => { sel = slot; drawPanel(); } }, slot === 'wall' ? '更換牆面' : '更換地板')),
+          h('a', { class: 'btn btn-ghost btn-sm', href: '#/shop' }, '去商店')));
+      return;
+    }
+    const slotName = cat.slots.find((s) => s.id === sel).name;
+    const choices = cat.items.filter((x) => x.slot === sel && own.has(x.id));
+    panel.append(h('h2', null, `更換：${slotName}`),
+      choices.length ? h('div', { class: 'item-grid' }, ...choices.map((it) => h('button', { class: 'item-card' + (st.placed[sel] === it.id ? ' on' : ''), type: 'button', onclick: async () => { st.placed[sel] = it.id; await H.saveRoom(st); drawRoom(); drawPanel(); } },
+        h('span', { class: 'item-swatch', style: `background:${it.color}` }), h('span', null, it.name)))) : h('p', { class: 'muted' }, `還沒有${slotName}，可以到商店用學習金幣兌換。`),
+      h('div', { class: 'row gap', style: 'margin-top:10px' },
+        !['wall', 'floor'].includes(sel) && st.placed[sel] ? h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { delete st.placed[sel]; await H.saveRoom(st); drawRoom(); drawPanel(); } }, '移除') : null,
+        h('a', { class: 'btn btn-ghost btn-sm', href: '#/shop' }, '去商店'),
+        h('button', { class: 'btn btn-soft btn-sm', type: 'button', onclick: () => { sel = null; drawRoom(); drawPanel(); } }, '完成')));
+  };
+
+  // 小狐狸
+  const nameInp = h('input', { class: 'input', type: 'text', maxlength: '12', lang: 'ko', 'aria-label': '小狐狸的名字' });
+  nameInp.value = st.foxName || '';
+  nameInp.addEventListener('change', async () => { st.foxName = nameInp.value.trim() || '여우'; await H.saveRoom(st); toast(`小狐狸現在叫「${st.foxName}」`); });
+  const accs = cat.items.filter((x) => x.slot === 'foxAcc' && own.has(x.id));
+  const accSel = h('select', { class: 'select', 'aria-label': '小狐狸配件' }, h('option', { value: '' }, '不戴配件'), ...accs.map((a) => h('option', { value: a.id, selected: st.foxAcc === a.id }, a.name)));
+  accSel.addEventListener('change', async () => { st.foxAcc = accSel.value || null; await H.saveRoom(st); drawRoom(); });
+  const pat = h('button', { class: 'btn btn-soft', type: 'button', disabled: patted }, patted ? '今天已經陪小狐狸玩過了' : '摸摸小狐狸');
+  pat.addEventListener('click', async () => { const g = await store.grant('foxCare', today()); pat.disabled = true; pat.textContent = '小狐狸很開心！'; toast(g ? `小狐狸開心地搖尾巴（+${g.xp} XP）` : '今天已經陪小狐狸玩過了'); drawRoom(); });
+
+  app.append(pageHeader('我的小屋', '나의 집'), room, panel,
+    h('div', { class: 'card' }, h('h2', null, '小狐狸'),
+      h('p', { class: 'small' }, `已經一起學習 ${totalDays} 天，本週 ${weekDays} 天。${weekDays >= 3 ? '小狐狸充滿幹勁！' : '一起學習，小狐狸會越來越有精神。'}`),
+      h('p', { class: 'muted small' }, '不會因為沒有打卡而扣分或讓小狐狸難過。'),
+      h('label', { class: 'field' }, h('span', null, '名字'), nameInp),
+      h('label', { class: 'field' }, h('span', null, '配件'), accSel), pat));
+  drawRoom(); drawPanel();
+}

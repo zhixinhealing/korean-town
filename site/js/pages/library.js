@@ -12,7 +12,7 @@ export async function render({ app, query }) {
   await setLast(`#/library${tab === 'grammar' ? '?tab=grammar' : ''}`, tab === 'grammar' ? '圖書館・文法庫' : '圖書館・單字庫');
   const srsMap = new Map((await db.all('srs')).map((r) => [r.id, r]));
   const data = { vocab: await db.all('vocab'), grammar: await db.all('grammar') };
-  let q = '', fam = '', src = '', theme = '';
+  let q = '', fam = '', src = '', theme = '', starOnly = false;
 
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   const listEl = h('div', { class: 'list' });
@@ -22,7 +22,7 @@ export async function render({ app, query }) {
   const famSel = h('select', { class: 'select', 'aria-label': '熟悉程度' }, h('option', { value: '' }, '全部熟悉程度'), ...FAMILIARITY.map((f, i) => h('option', { value: String(i) }, f)));
   famSel.addEventListener('change', () => { fam = famSel.value; draw(); });
   const srcSel = h('select', { class: 'select', 'aria-label': '來源' }, h('option', { value: '' }, '全部來源'),
-    ...[['lesson', '每日教材'], ['manual', '自行新增'], ['song', '歌曲'], ['video', '影音'], ['game', '闖關遊戲'], ['talk', '情境會話']].map(([k, v]) => h('option', { value: k }, v)));
+    ...[['lesson', '每日教材'], ['song', '歌曲'], ['video', '影音'], ['manual', '自行新增']].map(([k, v]) => h('option', { value: k }, v)));
   srcSel.addEventListener('change', () => { src = srcSel.value; draw(); });
   const themeSel = h('select', { class: 'select', 'aria-label': '主題' }, h('option', { value: '' }, '全部主題'), ...Object.entries(THEMES).map(([k, v]) => h('option', { value: k }, v)));
   themeSel.addEventListener('change', () => { theme = themeSel.value; draw(); });
@@ -43,6 +43,7 @@ export async function render({ app, query }) {
       if (fam !== '' && String(it.familiarity ?? 0) !== fam) return false;
       if (src && !(it.sources || []).some((s) => s.type === src) && !(src === 'manual' && !(it.sources || []).length)) return false;
       if (theme && tab === 'vocab' && !(it.themes || []).includes(theme)) return false;
+      if (starOnly && !it.starred) return false;
       return true;
     }).sort((a, b) => (b.addedDate || '').localeCompare(a.addedDate || '') || (a.lemma || a.form).localeCompare(b.lemma || b.form, 'ko'));
     countEl.textContent = `共 ${items.length} 筆`;
@@ -51,7 +52,7 @@ export async function render({ app, query }) {
       const f = it.familiarity ?? 0;
       return h('a', { class: 'list-item', href: `#/${tab === 'vocab' ? 'word' : 'grammar'}/${encodeURIComponent(it.id)}` },
         h('span', { class: 'li-main' },
-          h('span', { class: 'li-title', lang: 'ko' }, tab === 'vocab' ? it.lemma : it.form),
+          h('span', { class: 'li-title', lang: 'ko' }, it.starred ? '★ ' : '', tab === 'vocab' ? it.lemma : it.form),
           h('span', { class: 'li-sub' }, tab === 'vocab' ? it.senses.map((s) => s.meaning).join('；') : it.meaning)),
         r ? h('span', { class: 'chip' }, r.due <= today() ? '待複習' : `下次 ${r.due.slice(5)}`) : null,
         h('span', { class: `badge badge-fam-${f}` }, FAMILIARITY[f]));
@@ -72,6 +73,7 @@ export async function render({ app, query }) {
     tabs,
     h('div', { class: 'stack' }, search,
       h('div', { class: 'row gap' }, h('div', { class: 'grow' }, famSel), h('div', { class: 'grow' }, srcSel), h('div', { class: 'grow' }, themeSel)),
+      h('label', { class: 'row gap small' }, h('input', { type: 'checkbox', onchange: (e) => { starOnly = e.target.checked; draw(); } }), '只看收藏'),
       h('div', { class: 'row gap' }, countEl, h('span', { class: 'grow' }),
         h('button', { class: 'btn btn-soft btn-sm', type: 'button', onclick: () => { location.hash = `#/edit/${tab}/new`; } }, '＋ 新增'),
         exportBtn),

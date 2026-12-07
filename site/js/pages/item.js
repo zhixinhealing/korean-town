@@ -31,6 +31,8 @@ export async function render({ app, params }) {
   }));
   drawFam();
 
+  const star = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-pressed': String(!!it.starred) }, it.starred ? '★ 已收藏' : '☆ 收藏');
+  star.addEventListener('click', async () => { it.starred = !it.starred; await db.put(store, it); star.textContent = it.starred ? '★ 已收藏' : '☆ 收藏'; star.setAttribute('aria-pressed', String(it.starred)); });
   const notes = h('textarea', { class: 'textarea', 'aria-label': '個人筆記' });
   notes.value = it.notes || '';
   notes.addEventListener('change', async () => { it.notes = notes.value; await db.put(store, it); toast('已儲存筆記'); });
@@ -65,8 +67,8 @@ export async function render({ app, params }) {
 
   app.append(pageHeader(isVocab ? '單字' : '文法', isVocab ? '단어' : '문법', back),
     h('div', { class: 'card' },
-      h('div', { class: 'row gap' }, h('h2', { lang: 'ko', style: 'font-size:28px;margin:0' }, title), say(title)),
-      h('h3', null, '熟悉程度'), famRow,
+      h('div', { class: 'row gap' }, h('h2', { lang: 'ko', style: 'font-size:28px;margin:0' }, title), say(title), h('span', { class: 'grow' }), star),
+      h('h3', null, isVocab ? '熟悉程度' : '掌握程度'), famRow,
       h('p', { class: 'muted small' }, r ? `複習 ${r.reps} 次・正確率 ${total ? Math.round((r.correct / total) * 100) + '%' : '—'}・下次複習 ${r.due}` : '尚未加入複習排程（標記為「不熟悉」以上就會開始安排複習）'),
       dl),
     h('div', { class: 'card' }, h('h2', null, '個人筆記'), notes),

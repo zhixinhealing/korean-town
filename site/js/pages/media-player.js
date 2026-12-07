@@ -13,7 +13,9 @@ import * as db from '../core/db.js';
 import { nowIso } from '../core/date.js';
 
 const MODES = { listen: '自由聆聽', line: '逐句學習', chorus: '副歌重點', custom: '自選片段' };
-const PRACTICE = { pick: '聽音選字', fill: '歌詞填空', match: '單字配對', grammar: '文法挑戰', shadow: '跟讀', mix: '綜合測驗' };
+const PRACTICE_SONG = { pick: '聽音選字', fill: '歌詞填空', match: '單字配對', grammar: '文法挑戰', shadow: '跟讀', mix: '綜合測驗' };
+const PRACTICE_VIDEO = { pick: '聽力測驗', fill: '台詞填空', match: '單字配對', grammar: '文法挑戰', shadow: '跟讀', mix: '綜合測驗' };
+let PRACTICE = PRACTICE_SONG;
 const G_DISTRACT = ['表示原因或理由', '表示時間的先後', '表示推測', '表示目的', '表示經驗', '表示轉折、但是', '表示假設、如果', '表示正在進行'];
 
 export async function render({ app, params }) {
@@ -21,6 +23,7 @@ export async function render({ app, params }) {
   const m = await M.getMedia(params.id);
   if (!m) { app.append(pageHeader('找不到教材', null, '#/records'), h('p', null, '這筆資料可能已被刪除。')); return; }
   const isVideo = m.type === 'video';
+  PRACTICE = isVideo ? PRACTICE_VIDEO : PRACTICE_SONG;
   const back = isVideo ? '#/cinema' : '#/records';
   const kindZh = isVideo ? '影片' : '歌曲';
   const settings = await store.getSettings();

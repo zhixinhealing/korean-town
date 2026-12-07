@@ -57,8 +57,8 @@
    "ko": "상점",
    "zh": "商店",
    "desc": "用學習金幣兌換家具",
-   "status": "soon",
-   "version": "V0.5"
+   "status": "open",
+   "route": "#/shop"
   },
   {
    "id": "adventure",
@@ -75,16 +75,16 @@
    "ko": "나의 집",
    "zh": "我的小屋",
    "desc": "布置小屋、照顧小狐狸",
-   "status": "soon",
-   "version": "V0.5"
+   "status": "open",
+   "route": "#/home"
   },
   {
    "id": "rooftop",
    "ko": "옥상",
    "zh": "屋頂",
    "desc": "韓文日記與自由練習",
-   "status": "soon",
-   "version": "V0.5"
+   "status": "open",
+   "route": "#/diary"
   }
  ]
 }
