@@ -1,0 +1,18 @@
+{
+  "kind": "greetings",
+  "note": "小狐狸的每日問候。when：morning／afternoon／evening／night／any。mood：normal／happy／wink／surprised／cheer／sleepy。全部為原創教學示例。",
+  "items": [
+    { "when": "morning", "mood": "happy", "ko": "좋은 아침! 오늘도 한 걸음씩!", "zh": "早安！今天也一步一步來吧。" },
+    { "when": "morning", "mood": "normal", "ko": "잘 잤어요? 따뜻한 차 한잔하면서 시작해요.", "zh": "睡得好嗎？喝杯熱茶再開始吧。" },
+    { "when": "morning", "mood": "cheer", "ko": "오늘의 단어 다섯 개, 같이 외워 봐요!", "zh": "今天的五個單字，一起背背看吧！" },
+    { "when": "afternoon", "mood": "normal", "ko": "점심 맛있게 먹었어요? 잠깐 복습할까요?", "zh": "午餐吃得好嗎？要不要稍微複習一下？" },
+    { "when": "afternoon", "mood": "wink", "ko": "10분만 공부해도 충분해요.", "zh": "只念十分鐘也很足夠喔。" },
+    { "when": "afternoon", "mood": "happy", "ko": "오늘도 와 줘서 고마워요!", "zh": "謝謝你今天也來了！" },
+    { "when": "evening", "mood": "normal", "ko": "오늘 하루 수고 많았어요.", "zh": "今天辛苦了。" },
+    { "when": "evening", "mood": "cheer", "ko": "자기 전에 단어 몇 개만 볼까요?", "zh": "睡前看幾個單字就好，好嗎？" },
+    { "when": "night", "mood": "sleepy", "ko": "늦었네요. 너무 무리하지 마세요.", "zh": "好晚了呢，不要太勉強自己喔。" },
+    { "when": "night", "mood": "sleepy", "ko": "오늘은 좀 쉬어도 괜찮아요. 내일 또 만나요!", "zh": "今天休息一下也沒關係，明天見！" },
+    { "when": "any", "mood": "wink", "ko": "차곡차곡 쌓으면 분명히 늘어요.", "zh": "一點一滴累積，一定會進步的。" },
+    { "when": "any", "mood": "happy", "ko": "틀려도 괜찮아요. 그게 배우는 거예요.", "zh": "答錯也沒關係，那就是在學習呀。" }
+  ]
+}

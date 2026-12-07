@@ -1,0 +1,56 @@
+{
+  "kind": "placement",
+  "schemaVersion": 1,
+  "id": "placement-v1",
+  "title": "韓文程度測試 v1",
+  "note": "全部題目為原創教學示例。difficulty 1–5 對應：基礎、初級、初中級、中級、中高級。skill 對應能力：vocab 單字、pron 發音、grammar 助詞與文法、reading 閱讀、conversation 會話、listening 聽力。",
+  "categories": {
+    "vocab": "基礎單字", "pron": "收尾音與發音", "particle": "助詞", "conj": "動詞與形容詞變化",
+    "basic": "基礎文法", "inter": "中級文法", "reading": "閱讀理解", "order": "句子重組",
+    "talk": "日常會話", "listen": "聽力理解"
+  },
+  "questions": [
+    { "id": "v1", "category": "vocab", "skill": "vocab", "difficulty": 1, "type": "choice", "prompt": "「사과」是什麼意思？", "options": ["蘋果", "香蕉", "西瓜", "葡萄"], "answer": 0 },
+    { "id": "v2", "category": "vocab", "skill": "vocab", "difficulty": 1, "type": "choice", "prompt": "「學校」的韓文是？", "options": ["학교", "회사", "병원", "은행"], "answer": 0, "optionLang": "ko" },
+    { "id": "v3", "category": "vocab", "skill": "vocab", "difficulty": 2, "type": "choice", "prompt": "「바쁘다」是什麼意思？", "options": ["忙碌", "疲累", "開心", "便宜"], "answer": 0 },
+    { "id": "v4", "category": "vocab", "skill": "vocab", "difficulty": 3, "type": "choice", "prompt": "「약속」是什麼意思？", "options": ["約定、約會", "藥局", "預約金", "鑰匙"], "answer": 0 },
+
+    { "id": "p1", "category": "pron", "skill": "pron", "difficulty": 1, "type": "choice", "prompt": "「밥」最後的收尾音 ㅂ，實際發音接近哪一個？", "options": ["[p]", "[m]", "[k]", "[n]"], "answer": 0, "explain": "收尾音 ㅂ、ㅍ 都唸成 [p]（不送氣、閉口）。" },
+    { "id": "p2", "category": "pron", "skill": "pron", "difficulty": 2, "type": "choice", "prompt": "「먹는다」的實際發音是？", "options": ["[멍는다]", "[먹는다]", "[머근다]", "[멈는다]"], "answer": 0, "optionLang": "ko", "explain": "鼻音化：收尾音 ㄱ 遇到 ㄴ，唸成 ㅇ。" },
+    { "id": "p3", "category": "pron", "skill": "pron", "difficulty": 3, "type": "choice", "prompt": "「같이」的實際發音是？", "options": ["[가치]", "[가티]", "[가지]", "[가디]"], "answer": 0, "optionLang": "ko", "explain": "口蓋音化：收尾音 ㅌ 遇到 이，唸成 ㅊ。" },
+
+    { "id": "pa1", "category": "particle", "skill": "grammar", "difficulty": 1, "type": "choice", "prompt": "저(   ) 대만 사람이에요.", "promptLang": "ko", "options": ["는", "을", "에", "와"], "answer": 0, "optionLang": "ko", "explain": "介紹自己時用主題助詞 는：저는 …이에요。" },
+    { "id": "pa2", "category": "particle", "skill": "grammar", "difficulty": 2, "type": "choice", "prompt": "도서관(   ) 책을 읽어요.", "promptLang": "ko", "options": ["에서", "에", "를", "이"], "answer": 0, "optionLang": "ko", "explain": "表示動作發生的地點用 에서。" },
+    { "id": "pa3", "category": "particle", "skill": "grammar", "difficulty": 2, "type": "choice", "prompt": "버스(   ) 회사에 가요.", "promptLang": "ko", "options": ["로", "를", "에서", "이"], "answer": 0, "optionLang": "ko", "explain": "表示交通工具、方法用 (으)로。" },
+    { "id": "pa4", "category": "particle", "skill": "grammar", "difficulty": 3, "type": "choice", "prompt": "할머니(   ) 주무세요.", "promptLang": "ko", "options": ["께서", "에게", "한테", "를"], "answer": 0, "optionLang": "ko", "explain": "主語是長輩時，主格助詞用敬語「께서」。" },
+
+    { "id": "c1", "category": "conj", "skill": "grammar", "difficulty": 1, "type": "choice", "prompt": "「가다」加上 -아/어요 是？", "options": ["가요", "가어요", "갔요", "가아요"], "answer": 0, "optionLang": "ko" },
+    { "id": "c2", "category": "conj", "skill": "grammar", "difficulty": 2, "type": "choice", "prompt": "「듣다」加上 -어요 是？", "options": ["들어요", "듣어요", "드어요", "들러요"], "answer": 0, "optionLang": "ko", "explain": "ㄷ 不規則：遇到母音時 ㄷ 變成 ㄹ。" },
+    { "id": "c3", "category": "conj", "skill": "grammar", "difficulty": 3, "type": "choice", "prompt": "「덥다」加上 -어요 是？", "options": ["더워요", "덥어요", "더버요", "더와요"], "answer": 0, "optionLang": "ko", "explain": "ㅂ 不規則：遇到母音時 ㅂ 變成 우。" },
+    { "id": "c4", "category": "conj", "skill": "grammar", "difficulty": 4, "type": "choice", "prompt": "「모르다」的過去式（-았/었어요）是？", "options": ["몰랐어요", "모랐어요", "모르었어요", "몰렀어요"], "answer": 0, "optionLang": "ko", "explain": "르 不規則：모르 + 았 → 몰랐어요。" },
+
+    { "id": "b1", "category": "basic", "skill": "grammar", "difficulty": 2, "type": "choice", "prompt": "「我想去韓國。」最自然的說法是？", "options": ["한국에 가고 싶어요.", "한국에 가서 싶어요.", "한국에 가면 싶어요.", "한국에 가고 있어요."], "answer": 0, "optionLang": "ko" },
+    { "id": "b2", "category": "basic", "skill": "grammar", "difficulty": 2, "type": "choice", "prompt": "어제 친구를 (   ) 커피를 마셨어요.", "promptLang": "ko", "options": ["만나서", "만나면", "만나니까", "만나지만"], "answer": 0, "optionLang": "ko", "explain": "-아/어서 表示先後順序（見了朋友之後一起喝咖啡）。" },
+    { "id": "b3", "category": "basic", "skill": "grammar", "difficulty": 3, "type": "choice", "prompt": "비가 (   ) 우산을 가져가세요.", "promptLang": "ko", "options": ["오니까", "와서", "오고", "오지만"], "answer": 0, "optionLang": "ko", "explain": "後句是命令句（-세요）時，表示原因要用 -(으)니까，不能用 -아/어서。" },
+
+    { "id": "i1", "category": "inter", "skill": "grammar", "difficulty": 3, "type": "choice", "prompt": "내일 시간이 (   ) 같이 밥 먹어요.", "promptLang": "ko", "options": ["있으면", "있어서", "있지만", "있고"], "answer": 0, "optionLang": "ko", "explain": "-(으)면：如果……的話。" },
+    { "id": "i2", "category": "inter", "skill": "grammar", "difficulty": 4, "type": "choice", "prompt": "한국어를 배운 지 3년이 (   ).", "promptLang": "ko", "options": ["됐어요", "했어요", "봤어요", "있었어요"], "answer": 0, "optionLang": "ko", "explain": "-(으)ㄴ 지 + 時間 + 되다：做某事已經多久了。" },
+    { "id": "i3", "category": "inter", "skill": "grammar", "difficulty": 4, "type": "choice", "prompt": "어제 길이 미끄러워서 넘어질 (   ).", "promptLang": "ko", "options": ["뻔했어요", "수 있어요", "거예요", "려고 해요"], "answer": 0, "optionLang": "ko", "explain": "-(으)ㄹ 뻔하다：差一點就……（實際上沒有發生）。" },
+    { "id": "i4", "category": "inter", "skill": "grammar", "difficulty": 5, "type": "choice", "prompt": "어제 그 식당에 가 봤는데 음식이 정말 (   ).", "promptLang": "ko", "options": ["맛있더라고요", "맛있을게요", "맛있으려고요", "맛있을까요"], "answer": 0, "optionLang": "ko", "explain": "-더라고요：轉述自己親身經歷、感受到的事。" },
+
+    { "id": "r1", "category": "reading", "skill": "reading", "difficulty": 2, "type": "choice", "passage": "저는 주말에 보통 집에서 쉬어요. 그런데 이번 주말에는 친구하고 같이 한강 공원에 갈 거예요. 거기에서 자전거를 탈 거예요.", "prompt": "這個週末要做什麼？", "options": ["和朋友去漢江公園騎腳踏車", "在家休息", "一個人去公園散步", "和朋友看電影"], "answer": 0 },
+    { "id": "r2", "category": "reading", "skill": "reading", "difficulty": 3, "type": "choice", "passage": "요즘 회사 일이 많아서 매일 늦게 퇴근해요. 그래서 운동할 시간이 없어요. 다음 달부터는 아침 일찍 일어나서 30분씩 걸으려고 해요.", "prompt": "說話者的計畫是什麼？", "options": ["下個月開始早起，每天走路 30 分鐘", "下班後去健身房", "換一份比較輕鬆的工作", "每天提早下班"], "answer": 0 },
+    { "id": "r3", "category": "reading", "skill": "reading", "difficulty": 5, "type": "choice", "passage": "완벽하게 준비된 다음에 시작하려고 하면 결국 아무것도 시작하지 못하는 경우가 많다. 작은 목표라도 일단 시작해 보는 것이 중요하다. 시작한 후에 부족한 부분을 채워 나가면 된다.", "prompt": "這段文章的主旨是什麼？", "options": ["先從小目標開始，之後再補足不足", "要準備得完美才能開始", "不需要設定任何目標", "失敗了就應該放棄"], "answer": 0 },
+
+    { "id": "o1", "category": "order", "skill": "reading", "difficulty": 2, "type": "order", "prompt": "請排成正確的句子：「我每天喝咖啡。」", "tokens": ["저는", "매일", "커피를", "마셔요"], "answers": ["저는 매일 커피를 마셔요", "매일 저는 커피를 마셔요"] },
+    { "id": "o2", "category": "order", "skill": "reading", "difficulty": 3, "type": "order", "prompt": "請排成正確的句子：「週末見了朋友，一起看了電影。」", "tokens": ["주말에", "친구를", "만나서", "영화를", "봤어요"], "answers": ["주말에 친구를 만나서 영화를 봤어요", "친구를 주말에 만나서 영화를 봤어요"] },
+
+    { "id": "t1", "category": "talk", "skill": "conversation", "difficulty": 1, "type": "choice", "prompt": "A：처음 뵙겠습니다.\nB：（     ）", "options": ["반갑습니다.", "잘 먹겠습니다.", "수고하셨습니다.", "다녀오겠습니다."], "answer": 0, "optionLang": "ko", "explain": "初次見面時回答「반갑습니다（很高興見到你）」。" },
+    { "id": "t2", "category": "talk", "skill": "conversation", "difficulty": 2, "type": "choice", "prompt": "在咖啡廳，店員問：「드시고 가세요?」\n你想外帶，該怎麼回答？", "options": ["아니요, 가져갈게요.", "네, 맛있게 드세요.", "아니요, 처음 뵙겠습니다.", "네, 다녀오겠습니다."], "answer": 0, "optionLang": "ko", "explain": "드시고 가세요? ＝內用嗎？外帶說「가져갈게요」。" },
+    { "id": "t3", "category": "talk", "skill": "conversation", "difficulty": 4, "type": "choice", "prompt": "朋友說：「요즘 너무 바빠서 정신이 없어.」\n最自然的回應（半語）是？", "options": ["많이 힘들겠다. 좀 쉬어.", "축하해! 정말 잘됐다.", "정신이 없어서 다행이다.", "바쁘지 않아서 좋겠다."], "answer": 0, "optionLang": "ko" },
+
+    { "id": "l1", "category": "listen", "skill": "listening", "difficulty": 1, "type": "choice", "tts": "안녕하세요. 만나서 반가워요.", "prompt": "請聽音檔，選出你聽到的句子。", "options": ["안녕하세요. 만나서 반가워요.", "안녕히 가세요. 또 만나요.", "감사합니다. 잘 먹겠습니다.", "미안해요. 늦었어요."], "answer": 0, "optionLang": "ko" },
+    { "id": "l2", "category": "listen", "skill": "listening", "difficulty": 2, "type": "choice", "tts": "지하철역이 어디에 있어요?", "prompt": "請聽音檔：說話者在問什麼？", "options": ["地鐵站在哪裡", "公車幾點來", "廁所在哪裡", "這個多少錢"], "answer": 0 },
+    { "id": "l3", "category": "listen", "skill": "listening", "difficulty": 3, "type": "choice", "tts": "내일 점심에 회의가 있어서 같이 못 먹을 것 같아요.", "prompt": "請聽音檔：為什麼明天不能一起吃午餐？", "options": ["因為午餐時間有會議", "因為身體不舒服", "因為要去機場", "因為已經吃過了"], "answer": 0 }
+  ]
+}

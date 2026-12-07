@@ -1,0 +1,113 @@
+// 網站入口：初始化資料庫、頂部狀態列、底部導覽列與頁面路由。
+import { APP_VERSION } from './version.js';
+import * as db from './core/db.js';
+import { route, parse } from './core/router.js';
+import { h, clear, svg, ICON } from './core/ui.js';
+import { wallet, emit, hasAnyData } from './core/store.js';
+import { dueCount } from './core/srs.js';
+import { createSnapshot } from './core/backup.js';
+
+// ---- 路由表：group 決定底部導覽列哪一個按鈕亮起 ----
+route('', () => import('./pages/town.js'), 'town');
+route('town', () => import('./pages/town.js'), 'town');
+route('bookstore', () => import('./pages/bookstore.js'), 'learn');
+route('lesson/:id', () => import('./pages/lesson.js'), 'learn');
+route('library', () => import('./pages/library.js'), 'learn');
+route('word/:id', () => import('./pages/item.js'), 'learn');
+route('grammar/:id', () => import('./pages/item.js'), 'learn');
+route('edit/:kind/:id', () => import('./pages/edit-item.js'), 'learn');
+route('study', () => import('./pages/study.js'), 'learn');
+route('review', () => import('./pages/review.js'), 'learn');
+route('mistakes', () => import('./pages/mistakes.js'), 'learn');
+route('placement', () => import('./pages/placement.js'), 'learn');
+route('learn', () => import('./pages/learn.js'), 'learn');
+route('games', () => import('./pages/games.js'), 'games');
+route('me', () => import('./pages/me.js'), 'me');
+route('data', () => import('./pages/data.js'), 'me');
+route('manage', () => import('./pages/manage.js'), 'me');
+route('changelog', () => import('./pages/changelog.js'), 'me');
+route('coming/:id', () => import('./pages/coming.js'), 'town');
+
+const app = document.getElementById('app');
+const hud = document.getElementById('hud');
+const tabbar = document.getElementById('tabbar');
+let cleanup = null;
+
+const TABS = [
+  { id: 'town', href: '#/', label: '小鎮', icon: '<svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="6" height="1" fill="currentColor"/><rect x="1" y="3" width="10" height="2" fill="currentColor"/><rect x="2" y="5" width="8" height="6" fill="#A8B79D"/><rect x="5" y="7" width="2" height="4" fill="currentColor"/></svg>' },
+  { id: 'learn', href: '#/learn', label: '學習', icon: '<svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="5" height="8" fill="#C9B299"/><rect x="6" y="2" width="5" height="8" fill="#E5E2DB"/><rect x="5.5" y="2" width="1" height="8" fill="currentColor"/><rect x="2" y="4" width="3" height="1" fill="currentColor"/><rect x="7" y="4" width="3" height="1" fill="currentColor"/></svg>' },
+  { id: 'games', href: '#/games', label: '遊戲', icon: '<svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="10" height="5" fill="#C9B299"/><rect x="2" y="3" width="8" height="7" fill="#C9B299"/><rect x="3" y="5" width="1" height="3" fill="currentColor"/><rect x="2" y="6" width="3" height="1" fill="currentColor"/><rect x="8" y="5" width="1" height="1" fill="#D98B57"/><rect x="9" y="7" width="1" height="1" fill="#465B43"/></svg>' },
+  { id: 'me', href: '#/me', label: '我的', icon: '<svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="1" height="2" fill="#D98B57"/><rect x="9" y="1" width="1" height="2" fill="#D98B57"/><rect x="2" y="3" width="8" height="4" fill="#D98B57"/><rect x="3" y="7" width="6" height="2" fill="#FFF8EE"/><rect x="4" y="5" width="1" height="1" fill="#3A2E26"/><rect x="7" y="5" width="1" height="1" fill="#3A2E26"/><rect x="3" y="9" width="6" height="2" fill="#D98B57"/></svg>' }
+];
+
+function renderTabbar(group) {
+  clear(tabbar);
+  for (const t of TABS) {
+    const a = h('a', { href: t.href, class: 'tab' + (t.id === group ? ' on' : '') }, svg(t.icon), h('span', null, t.label));
+    if (t.id === group) a.setAttribute('aria-current', 'page');
+    tabbar.append(a);
+  }
+}
+
+async function renderHud() {
+  const w = await wallet();
+  const due = await dueCount();
+  clear(hud);
+  hud.append(
+    h('a', { href: '#/', class: 'hud-title' },
+      h('span', { class: 'hud-name', lang: 'ko' }, '차곡차곡 한국어'),
+      h('span', { class: 'hud-lv' },
+        h('span', { class: 'px' }, `Lv.${w.level}`),
+        h('span', { class: 'xpbar', role: 'img', 'aria-label': `經驗值 ${w.into} / ${w.need}` }, h('span', { style: `width:${Math.round((w.into / w.need) * 100)}%` })))),
+    h('span', { class: 'hud-pill', title: '金幣', 'aria-label': `金幣 ${w.coins}` }, svg(ICON.coin), h('span', { class: 'px' }, String(w.coins))),
+    h('a', { class: 'hud-pill hud-review', href: '#/review?mode=due', 'aria-label': `待複習 ${due} 項` }, '複習 ', h('span', { class: 'px' }, String(due))),
+    h('a', { class: 'hud-menu', href: '#/me', 'aria-label': '我的與設定' }, svg(ICON.menu)));
+}
+
+async function render() {
+  const m = parse();
+  if (!m) { location.replace('#/'); return; }
+  if (typeof cleanup === 'function') { try { cleanup(); } catch { /* 忽略 */ } }
+  cleanup = null;
+  renderTabbar(m.r.group);
+  document.body.dataset.route = m.path.split('/')[0] || 'town';
+  clear(app);
+  app.append(h('p', { class: 'loading' }, '載入中…'));
+  try {
+    const mod = await m.r.loader();
+    clear(app);
+    cleanup = await mod.render({ app, params: m.params, query: m.query });
+    window.scrollTo(0, 0);
+    app.focus({ preventScroll: true });
+  } catch (e) {
+    console.error(e);
+    clear(app);
+    app.append(h('div', { class: 'card error-card' },
+      h('h2', null, '這一頁暫時打不開'),
+      h('p', null, String(e.message || e)),
+      h('a', { class: 'btn btn-primary', href: '#/' }, '回到小鎮')));
+  }
+}
+
+async function boot() {
+  await db.initDb();
+  db.requestPersist();
+  // 網站更新後第一次開啟：先自動建立還原點，避免新版本造成資料問題
+  const lastVer = await db.kvGet('appVersion', null);
+  if (lastVer && lastVer !== APP_VERSION && (await hasAnyData())) {
+    try { await createSnapshot(`更新到 v${APP_VERSION} 前自動建立`); } catch (e) { console.warn(e); }
+  }
+  await db.kvSet('appVersion', APP_VERSION);
+  window.addEventListener('hashchange', render);
+  window.addEventListener('kt:update', renderHud);
+  await renderHud();
+  await render();
+}
+
+boot().catch((e) => {
+  console.error(e);
+  clear(app);
+  app.append(h('div', { class: 'card error-card' }, h('h2', null, '網站啟動失敗'), h('p', null, String(e.message || e))));
+});
+
+export { emit };

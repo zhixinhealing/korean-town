@@ -1,0 +1,33 @@
+# 把 site 資料夾發布到 GitHub Pages。
+# 使用前：Settings › Pages › Source 選「GitHub Actions」。
+# 發布：Actions › 部署網站到 GitHub Pages › Run workflow。
+name: 部署網站到 GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 檢查教材格式與網站容量
+        run: node tools/validate-content.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

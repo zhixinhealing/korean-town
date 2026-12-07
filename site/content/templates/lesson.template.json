@@ -1,0 +1,41 @@
+{
+  "kind": "lesson",
+  "schemaVersion": 1,
+  "id": "2026-12-10",
+  "date": "2026-12-10",
+  "theme": "travel",
+  "level": "初中級",
+  "title": { "ko": "韓文標題", "zh": "中文標題" },
+  "source": {
+    "type": "original",
+    "name": "차곡차곡 한국어 原創教學示例",
+    "note": "自編教學短文時用 type: original。引用真實文章時改用 type: cited，並填寫 name（媒體名稱）、url（原始網址）、date（文章日期）。"
+  },
+  "body": {
+    "ko": ["第一段韓文。", "第二段韓文。", "第三段韓文。"],
+    "zh": ["第一段中文翻譯。", "第二段中文翻譯。", "第三段中文翻譯。"]
+  },
+  "keyPoints": ["重點一", "重點二", "重點三"],
+  "vocab": [
+    {
+      "lemma": "韓文原形", "pos": "詞性", "pronunciation": "[實際發音]", "soundChange": "音變說明，沒有就留空",
+      "meaning": "中文意思", "collocations": ["常用搭配"], "conjugations": ["活用形式"],
+      "examples": [{ "ko": "韓文例句", "zh": "中文翻譯", "label": "教學示例" }]
+    }
+  ],
+  "grammar": {
+    "form": "-文法形式", "meaning": "中文意思", "attach": "接續方式", "batchim": "收尾音變化",
+    "usage": "使用情境", "mistakes": ["常見錯誤"], "similar": [{ "form": "相似文法", "diff": "差異說明" }],
+    "examples": [{ "ko": "韓文例句", "zh": "中文翻譯" }],
+    "practice": [
+      { "id": "g1", "type": "choice", "prompt": "題目", "options": ["正確答案", "錯誤選項", "錯誤選項"], "answer": 0, "optionLang": "ko", "explain": "解析" },
+      { "id": "g2", "type": "input", "prompt": "填空題目", "answers": ["可接受的答案一", "可接受的答案二"], "explain": "解析" }
+    ]
+  },
+  "styleCompare": [{ "written": "書面語句子", "spoken": "自然口語句子", "note": "差異說明" }],
+  "dialogue": [{ "speaker": "角色名", "ko": "韓文台詞", "zh": "中文翻譯" }],
+  "quiz": [
+    { "id": "q1", "type": "choice", "prompt": "閱讀理解題目", "options": ["正確答案", "錯誤選項", "錯誤選項", "錯誤選項"], "answer": 0, "explain": "解析" }
+  ],
+  "writing": [{ "prompt": "造句題目", "models": ["參考答案（中文翻譯）"] }]
+}
