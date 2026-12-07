@@ -4,7 +4,7 @@
 
 私人使用的韓文學習小鎮網站。結合每日韓文教材、程度測試、單字與文法庫、間隔複習與錯題本，並以原創像素小鎮與小狐狸陪伴學習。手機優先，也支援平板與電腦，可部署到 GitHub Pages。
 
-目前版本：**v0.1.0**（第一階段）。更新內容見 [CHANGELOG.md](CHANGELOG.md)。
+目前版本：**v0.1.1**（第一階段＋可替換美術架構）。更新內容見 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
@@ -34,7 +34,7 @@ korean-town/
 │  │  ├─ version.js         ← 網站版本與資料格式版本
 │  │  ├─ core/              ← 共用模組（資料庫、題庫引擎、複習排程、備份…）
 │  │  └─ pages/             ← 每個頁面一個檔案，進入該頁時才載入
-│  ├─ assets/town/          ← 小鎮場景與建築（原創 SVG 像素圖）
+│  ├─ assets/art/           ← 美術主題（placeholder＝暫用 SVG；正式美術之後放新資料夾）
 │  └─ content/              ← 教材與設定（JSON），和程式碼分開
 │     ├─ index.json         ← 教材目錄
 │     ├─ lessons/2026-12/   ← 每日教材，依月份分資料夾
@@ -43,9 +43,10 @@ korean-town/
 │     ├─ town.json          ← 小鎮建築位置與狀態
 │     ├─ greetings.json     ← 小狐狸每日問候
 │     └─ changelog.json     ← 網站內顯示的更新紀錄
-├─ tools/validate-content.mjs  ← 檢查教材格式與網站容量（開發用，不會部署）
+├─ art-source/             ← GPT 產出的美術原始檔（不會部署）
+├─ tools/                  ← 開發工具：教材檢查、美術壓縮（不會部署）
 ├─ .github/workflows/pages.yml ← 部署到 GitHub Pages 的設定
-├─ README.md   DEPLOY.md   SOP.md   DESIGN.md   DATA_SCHEMA.md   CHANGELOG.md   ACCEPTANCE.md
+├─ README.md   DEPLOY.md   SOP.md   DESIGN.md   ART_SPEC.md   DATA_SCHEMA.md   CHANGELOG.md   ACCEPTANCE.md
 ```
 
 ## 文件
@@ -53,6 +54,7 @@ korean-town/
 - [DEPLOY.md](DEPLOY.md)：GitHub 與 GitHub Pages 一步一步設定教學
 - [SOP.md](SOP.md)：新增每日教材、用 GPT／Gemini 產生教材、網站維護、版本還原
 - [DESIGN.md](DESIGN.md)：視覺設計規範與輕量化原則
+- [ART_SPEC.md](ART_SPEC.md)：美術素材規格、命名規則與 GPT 提示詞
 - [DATA_SCHEMA.md](DATA_SCHEMA.md)：教材與學習資料格式
 - [CHANGELOG.md](CHANGELOG.md)：版本更新紀錄與未來開發清單
 - [ACCEPTANCE.md](ACCEPTANCE.md)：測試方式與功能驗收清單

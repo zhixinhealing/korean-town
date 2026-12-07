@@ -28,7 +28,8 @@ const DEFAULT_SETTINGS = {
   timeMode: 'auto',          // auto | morning | afternoon | evening | night
   showTranslation: false,    // 每日教材預設是否顯示中文
   ttsRate: 0.9,
-  tasksCollapsed: false
+  tasksCollapsed: false,
+  artTheme: null           // 美術主題 id；null 表示使用預設主題
 };
 
 export function emit() { window.dispatchEvent(new CustomEvent('kt:update')); }

@@ -1,7 +1,7 @@
 // 小鎮首頁：可點選建築的像素小鎮地圖、小狐狸問候、今日任務、快速前往。
 import { h, svg, ensureCss, confirmDialog, ICON } from '../core/ui.js';
 import { fetchJSON, getIndex } from '../core/content.js';
-import { foxSvg } from '../core/fox.js';
+import * as art from '../core/art.js';
 import * as store from '../core/store.js';
 import * as db from '../core/db.js';
 import { dueCount } from '../core/srs.js';
@@ -24,12 +24,14 @@ function buildingIcon(kind) {
   return null;
 }
 
-export async function render({ app }) {
+export async function render({ app, query }) {
   ensureCss('css/town.css');
   const [town, greetings, settings, idx] = await Promise.all([
     fetchJSON('town.json'), fetchJSON('greetings.json'), store.getSettings(), getIndex()
   ]);
-  const W = town.base.width, H = town.base.height;
+  const M = art.map();
+  const W = M.width, H = M.height;
+  const L = art.lighting();
   let period = settings.timeMode === 'auto' ? timeOfDay() : settings.timeMode;
 
   // ---- 備份提醒 ----
@@ -62,7 +64,7 @@ export async function render({ app }) {
       b.addEventListener('click', async () => {
         await store.saveSettings({ timeMode: k });
         period = k === 'auto' ? timeOfDay() : k;
-        map.className = `map t-${period}`;
+        applyPeriod();
         drawSeg(k);
         drawBubble();
       });
@@ -72,34 +74,75 @@ export async function render({ app }) {
   drawSeg(settings.timeMode);
   timeBar.append(seg);
 
-  // ---- 地圖 ----
-  map.append(h('img', { class: 'scene', src: 'assets/town/scene.svg', alt: '', width: W, height: H, decoding: 'async' }));
-  map.append(h('div', { class: 'tint', 'aria-hidden': 'true' }));
-  for (const [x, y] of town.glows) map.append(h('div', { class: 'glow', 'aria-hidden': 'true', style: `left:${pct(x + 4, W)};top:${pct(y + 3, H)}` }));
+  // ---- 地圖（圖片、位置、點擊範圍都來自美術主題 theme.json） ----
+  map.style.background = M.background || '';
+  const sections = [];
+  let yy = 0;
+  for (const sec of M.sections) {
+    const img = h('img', { class: 'scene', src: art.mapUrl(sec), alt: '', decoding: 'async', style: `top:${pct(yy, H)};height:${pct(sec.h, H)}` });
+    sections.push({ sec, img });
+    map.append(img);
+    yy += sec.h;
+  }
+  const tint = h('div', { class: 'tint', 'aria-hidden': 'true' });
+  map.append(tint);
+  const glows = (L.glows || []).map(([x, y]) => h('div', { class: 'glow', 'aria-hidden': 'true', style: `left:${pct(x, W)};top:${pct(y, H)};width:${pct(L.glowSize || 80, W)};background:radial-gradient(circle, rgba(${L.glowColor || '255, 236, 170'}, .8), rgba(${L.glowColor || '255, 236, 170'}, 0) 70%)` }));
+  map.append(...glows);
 
+  const nightImgs = [];
+  const debug = query && query.debug === 'hit';
   for (const b of town.buildings) {
+    const a = art.building(b.id);
+    if (!a) { console.warn(`美術主題沒有設定建築位置：${b.id}`); continue; }
     const open = b.status === 'open';
     const href = open ? b.route : `#/coming/${b.id}`;
-    const sprite = h('span', { class: 'sprite' },
-      h('img', { src: `assets/town/${b.id}.svg`, alt: '', width: b.w, height: b.h, loading: 'lazy', decoding: 'async' }));
-    if (!open) sprite.append(h('img', { class: 'sign ' + (b.h > 120 ? 'sign-big' : ''), src: 'assets/town/sign.svg', alt: '', width: 32, height: 32 }));
-    const label = h('span', { class: 'nm', style: b.featured ? `border-color:${b.featured};box-shadow:0 2px 0 ${b.featured}` : null },
-      buildingIcon(b.icon), b.icon ? ' ' : null, h('span', { lang: 'ko', class: 'nm-ko' }, b.ko), ' ', b.zh);
-    map.append(h('a', {
-      class: 'bd' + (open ? '' : ' soon'), href,
-      style: `left:${pct(b.x, W)};top:${pct(b.y, H)};width:${pct(b.w, W)}`,
-      'aria-label': `${b.ko} ${b.zh}：${b.desc}${open ? '' : '（施工中，即將開放）'}`
-    }, sprite, label, open ? null : h('span', { class: 'soon-tag' }, '施工中・即將開放')));
+    const hit = a.hit;
+    const desc = `${b.ko} ${b.zh}：${b.desc}${open ? '' : '（施工中，即將開放）'}`;
+    // 建築圖片放在點擊範圍裡面，以點擊範圍為基準換算位置
+    const img = h('img', { class: 'bd-img', src: a.srcUrl, alt: '', loading: 'lazy', decoding: 'async',
+      style: `left:${pct(a.x - hit.x, hit.w)};top:${pct(a.y - hit.y, hit.h)};width:${pct(a.w, hit.w)};height:${pct(a.h, hit.h)}` });
+    if (a.nightUrl) nightImgs.push({ img, day: a.srcUrl, night: a.nightUrl });
+    map.append(h('a', { class: 'bd' + (open ? '' : ' soon') + (debug ? ' debug' : ''), href, 'aria-label': desc,
+      style: `left:${pct(hit.x, W)};top:${pct(hit.y, H)};width:${pct(hit.w, W)};height:${pct(hit.h, H)}` }, img));
+    if (!open) {
+      const sg = a.sign || { x: a.x + a.w * 0.72, y: a.y + a.h * 0.6, w: a.w * 0.25 };
+      map.append(h('img', { class: 'sign', src: art.signUrl(), alt: '', 'aria-hidden': 'true', style: `left:${pct(sg.x, W)};top:${pct(sg.y, H)};width:${pct(sg.w, W)}` }));
+    }
+    // 名牌：預設在建築正下方置中，主題可用 label 指定位置
+    const lb = a.label || { x: a.x + a.w / 2, y: a.y + a.h + 2 };
+    map.append(h('a', { class: 'bd-label', href, tabindex: '-1', 'aria-hidden': 'true', style: `left:${pct(lb.x, W)};top:${pct(lb.y, H)}` },
+      h('span', { class: 'nm', style: b.featured ? `border-color:${b.featured};box-shadow:0 2px 0 ${b.featured}` : null },
+        buildingIcon(b.icon), b.icon ? ' ' : null, h('span', { lang: 'ko', class: 'nm-ko' }, b.ko), ' ', b.zh),
+      open ? null : h('span', { class: 'soon-tag' }, '施工中・即將開放')));
   }
 
+  // 時段光影：主題有夜晚版圖片就換圖，沒有就用 CSS 疊色與路燈光暈
+  function applyPeriod() {
+    map.className = `map t-${period}`;
+    const p = L[period] || { opacity: 0, glow: 0 };
+    const useNight = period === 'night';
+    let swapped = false;
+    for (const { sec, img } of sections) {
+      const v = useNight && sec.variants && sec.variants.night ? 'night' : null;
+      if (v) swapped = true;
+      img.src = art.mapUrl(sec, v);
+    }
+    for (const n of nightImgs) n.img.src = useNight ? n.night : n.day;
+    tint.style.background = p.tint || 'transparent';
+    tint.style.opacity = swapped ? 0 : (p.opacity || 0);
+    glows.forEach((g) => { g.style.opacity = swapped ? 0 : (p.glow || 0); });
+  }
+  applyPeriod();
+
   // 小狐狸與問候
-  const foxEl = h('div', { class: 'map-fox', style: `left:${pct(town.fox.x, W)};top:${pct(town.fox.y, H)};width:${pct(town.fox.w, W)}` });
-  const bubble = h('div', { class: 'bubble', style: `left:${pct(town.bubble.x, W)};top:${pct(town.bubble.y, H)};width:${pct(town.bubble.w, W)}` });
+  const FP = art.foxPlacement();
+  const foxEl = h('div', { class: 'map-fox', style: `left:${pct(FP.onMap.x, W)};top:${pct(FP.onMap.y, H)};width:${pct(FP.onMap.w, W)}` });
+  const bubble = h('div', { class: 'bubble', style: `left:${pct(FP.bubble.x, W)};top:${pct(FP.bubble.y, H)};width:${pct(FP.bubble.w, W)}` });
   const wd = await store.weekDays();
   const drawBubble = () => {
     const g = pickGreeting(greetings.items, period);
     const mood = period === 'night' ? 'sleepy' : wd >= 3 ? 'cheer' : g.mood;
-    foxEl.replaceChildren(svg(foxSvg(mood, 56)));
+    foxEl.replaceChildren(art.foxEl(mood, 56));
     bubble.replaceChildren(h('p', { class: 'bubble-ko', lang: 'ko' }, g.ko), h('p', { class: 'bubble-zh' }, g.zh));
   };
   drawBubble();

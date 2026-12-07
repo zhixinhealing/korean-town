@@ -1,0 +1,275 @@
+{
+ "id": "placeholder",
+ "name": "暫用 SVG 像素素材",
+ "version": 1,
+ "note": "V0.1 暫用素材。座標單位為地圖像素（本主題地圖寬 390）。",
+ "rendering": "pixelated",
+ "map": {
+  "width": 390,
+  "height": 1300,
+  "background": "#A8B79D",
+  "sections": [
+   {
+    "src": "map/map-01.svg",
+    "h": 1300
+   }
+  ]
+ },
+ "buildings": {
+  "bookstore": {
+   "src": "buildings/bldg-bookstore.svg",
+   "x": 20,
+   "y": 90,
+   "w": 128,
+   "h": 112,
+   "hit": {
+    "x": 20,
+    "y": 90,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 114,
+    "y": 156,
+    "w": 32
+   }
+  },
+  "library": {
+   "src": "buildings/bldg-library.svg",
+   "x": 240,
+   "y": 110,
+   "w": 128,
+   "h": 112,
+   "hit": {
+    "x": 240,
+    "y": 110,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 334,
+    "y": 176,
+    "w": 32
+   }
+  },
+  "study": {
+   "src": "buildings/bldg-study.svg",
+   "x": 34,
+   "y": 296,
+   "w": 128,
+   "h": 112,
+   "hit": {
+    "x": 34,
+    "y": 296,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 128,
+    "y": 362,
+    "w": 32
+   }
+  },
+  "cafe": {
+   "src": "buildings/bldg-cafe.svg",
+   "x": 230,
+   "y": 286,
+   "w": 128,
+   "h": 112,
+   "hit": {
+    "x": 230,
+    "y": 286,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 324,
+    "y": 352,
+    "w": 32
+   }
+  },
+  "records": {
+   "src": "buildings/bldg-records.svg",
+   "x": 14,
+   "y": 650,
+   "w": 136,
+   "h": 145,
+   "hit": {
+    "x": 14,
+    "y": 650,
+    "w": 136,
+    "h": 145
+   },
+   "sign": {
+    "x": 118,
+    "y": 746,
+    "w": 32
+   }
+  },
+  "cinema": {
+   "src": "buildings/bldg-cinema.svg",
+   "x": 240,
+   "y": 672,
+   "w": 128,
+   "h": 112,
+   "hit": {
+    "x": 240,
+    "y": 672,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 334,
+    "y": 738,
+    "w": 32
+   }
+  },
+  "shop": {
+   "src": "buildings/bldg-shop.svg",
+   "x": 30,
+   "y": 900,
+   "w": 128,
+   "h": 112,
+   "hit": {
+    "x": 30,
+    "y": 900,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 124,
+    "y": 966,
+    "w": 32
+   }
+  },
+  "adventure": {
+   "src": "buildings/bldg-adventure.svg",
+   "x": 226,
+   "y": 880,
+   "w": 136,
+   "h": 145,
+   "hit": {
+    "x": 226,
+    "y": 880,
+    "w": 136,
+    "h": 145
+   },
+   "sign": {
+    "x": 330,
+    "y": 976,
+    "w": 32
+   }
+  },
+  "home": {
+   "src": "buildings/bldg-home.svg",
+   "x": 24,
+   "y": 1112,
+   "w": 128,
+   "h": 112,
+   "hit": {
+    "x": 24,
+    "y": 1112,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 118,
+    "y": 1178,
+    "w": 32
+   }
+  },
+  "rooftop": {
+   "src": "buildings/bldg-rooftop.svg",
+   "x": 240,
+   "y": 1124,
+   "w": 128,
+   "h": 112,
+   "hit": {
+    "x": 240,
+    "y": 1124,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 334,
+    "y": 1190,
+    "w": 32
+   }
+  }
+ },
+ "fx": {
+  "constructionSign": "fx/fx-construction-sign.svg"
+ },
+ "fox": {
+  "source": "builtin-svg",
+  "onMap": {
+   "x": 20,
+   "y": 12,
+   "w": 56
+  },
+  "bubble": {
+   "x": 86,
+   "y": 6,
+   "w": 288
+  },
+  "moods": {},
+  "actions": {}
+ },
+ "interiors": {},
+ "furniture": {},
+ "icons": {},
+ "lighting": {
+  "morning": {
+   "tint": "#FFF1D2",
+   "opacity": 0.35,
+   "glow": 0
+  },
+  "afternoon": {
+   "tint": "#FFFFFF",
+   "opacity": 0,
+   "glow": 0
+  },
+  "evening": {
+   "tint": "#F0A86E",
+   "opacity": 0.38,
+   "glow": 0.5
+  },
+  "night": {
+   "tint": "#33406A",
+   "opacity": 0.62,
+   "glow": 1
+  },
+  "glowSize": 80,
+  "glowColor": "255, 236, 170",
+  "glows": [
+   [
+    172,
+    229
+   ],
+   [
+    217,
+    429
+   ],
+   [
+    154,
+    563
+   ],
+   [
+    236,
+    563
+   ],
+   [
+    172,
+    821
+   ],
+   [
+    217,
+    1051
+   ],
+   [
+    172,
+    1271
+   ]
+  ]
+ }
+}

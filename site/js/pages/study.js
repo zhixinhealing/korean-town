@@ -1,4 +1,5 @@
 // 自習室：程度測試、今日複習、錯題本、容易忘記、隨機複習、主題複習、每週總測驗
+import * as art from '../core/art.js';
 import { h, pageHeader } from '../core/ui.js';
 import * as db from '../core/db.js';
 import { dueCount } from '../core/srs.js';
@@ -19,6 +20,7 @@ export async function render({ app }) {
   const themeSel = h('select', { class: 'select', 'aria-label': '選擇複習主題' }, ...Object.entries(THEMES).map(([k, v]) => h('option', { value: k }, v)));
 
   app.append(pageHeader('自習室', '공부방'),
+    art.interiorBanner('study'),
     h('div', { class: 'menu-grid' },
       card('#/review?mode=due', '今日待複習', due, due ? '依 1、3、7、14、30 天安排' : '今天沒有待複習項目'),
       card('#/mistakes', '錯題本', mistakes.length, '答錯的題目都在這裡'),

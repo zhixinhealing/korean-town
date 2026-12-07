@@ -3,7 +3,7 @@ import { h, svg, pageHeader, toast } from '../core/ui.js';
 import * as db from '../core/db.js';
 import * as store from '../core/store.js';
 import * as srs from '../core/srs.js';
-import { foxSvg } from '../core/fox.js';
+import * as art from '../core/art.js';
 import { APP_VERSION } from '../version.js';
 import { sync } from '../core/sync.js';
 
@@ -44,10 +44,12 @@ export async function render({ app }) {
   const zhChk = h('input', { type: 'checkbox', checked: settings.showTranslation });
   zhChk.addEventListener('change', async () => { await store.saveSettings({ showTranslation: zhChk.checked }); toast('已更新'); });
   const rate = h('select', { class: 'select', 'aria-label': '朗讀速度' }, ...[[0.65, '慢'], [0.9, '標準'], [1.05, '稍快']].map(([k, v]) => h('option', { value: String(k), selected: Math.abs(settings.ttsRate - k) < 0.01 }, v)));
+  const themeSel = h('select', { class: 'select', 'aria-label': '美術主題' }, ...art.themeList().map((t) => h('option', { value: t.id, selected: t.id === art.themeId() }, t.name)));
+  themeSel.addEventListener('change', async () => { await store.saveSettings({ artTheme: themeSel.value }); toast('正在套用美術主題…'); setTimeout(() => location.reload(), 400); });
   rate.addEventListener('change', async () => { await store.saveSettings({ ttsRate: Number(rate.value) }); toast('已更新'); });
 
   app.append(pageHeader('我的', '나의 기록'),
-    h('div', { class: 'card row gap' }, svg(foxSvg(weekDays >= 3 ? 'cheer' : 'happy', 56)),
+    h('div', { class: 'card row gap' }, art.foxEl(weekDays >= 3 ? 'cheer' : 'happy', 56),
       h('div', { class: 'grow' }, h('strong', { class: 'px', style: 'font-size:20px;color:var(--forest)' }, `Lv.${w.level}`),
         h('p', { class: 'muted small', style: 'margin:0' }, `經驗值 ${w.xp}（距離下一級還差 ${w.need - w.into}）・金幣 ${w.coins}`))),
     h('div', { class: 'card' }, h('h2', null, '學習紀錄'),
@@ -59,6 +61,7 @@ export async function render({ app }) {
     h('div', { class: 'card' }, h('h2', null, '學習設定'),
       h('label', { class: 'field' }, h('span', null, '小鎮時間'), timeSel),
       h('label', { class: 'field' }, h('span', null, '韓語朗讀速度（瀏覽器內建語音）'), rate),
+      h('label', { class: 'field' }, h('span', null, '美術主題（只改變外觀，不影響學習紀錄）'), themeSel),
       h('label', { class: 'row gap', style: 'min-height:44px' }, zhChk, '每日教材預設顯示中文翻譯')),
     h('div', { class: 'list', style: 'margin-top:14px' },
       h('a', { class: 'list-item', href: '#/data' }, h('span', { class: 'li-main' }, h('span', { class: 'li-title' }, '資料備份與還原'), h('span', { class: 'li-sub' }, '匯出、匯入、還原點、清除資料'))),

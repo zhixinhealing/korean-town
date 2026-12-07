@@ -1,20 +1,90 @@
 {
-  "kind": "town",
-  "note": "小鎮地圖設定。座標以 390×1300 的地圖為基準（單位：px），網站會依螢幕寬度等比例縮放。新增建築：加一筆資料並在 assets/town/ 放一張 SVG。status 為 open（開放）或 soon（施工中）。",
-  "base": { "width": 390, "height": 1300 },
-  "fox": { "x": 20, "y": 12, "w": 56 },
-  "bubble": { "x": 86, "y": 6, "w": 288 },
-  "glows": [[168, 226], [213, 426], [150, 560], [232, 560], [168, 818], [213, 1048], [168, 1268]],
-  "buildings": [
-    { "id": "bookstore", "ko": "서점", "zh": "書店", "desc": "每日韓文教材", "route": "#/bookstore", "status": "open", "x": 20, "y": 90, "w": 128, "h": 112 },
-    { "id": "library", "ko": "도서관", "zh": "圖書館", "desc": "單字庫與文法庫", "route": "#/library", "status": "open", "x": 240, "y": 110, "w": 128, "h": 112 },
-    { "id": "study", "ko": "공부방", "zh": "自習室", "desc": "程度測試、複習與錯題", "route": "#/study", "status": "open", "x": 34, "y": 296, "w": 128, "h": 112 },
-    { "id": "cafe", "ko": "카페", "zh": "咖啡廳", "desc": "日常情境會話", "status": "soon", "version": "V0.4", "x": 230, "y": 286, "w": 128, "h": 112 },
-    { "id": "records", "ko": "음반 가게", "zh": "唱片行", "desc": "聽歌學韓文、MV 互動學習", "status": "soon", "version": "V0.2", "featured": "#B5715A", "icon": "note", "x": 14, "y": 650, "w": 136, "h": 145 },
-    { "id": "cinema", "ko": "영화관", "zh": "電影院", "desc": "韓劇與影音學習", "status": "soon", "version": "V0.2 之後", "x": 240, "y": 672, "w": 128, "h": 112 },
-    { "id": "shop", "ko": "상점", "zh": "商店", "desc": "用學習金幣兌換家具", "status": "soon", "version": "V0.5", "x": 30, "y": 900, "w": 128, "h": 112 },
-    { "id": "adventure", "ko": "모험 센터", "zh": "冒險中心", "desc": "韓文闖關遊戲", "status": "soon", "version": "V0.3", "featured": "#D98B57", "icon": "flag", "x": 226, "y": 880, "w": 136, "h": 145 },
-    { "id": "home", "ko": "나의 집", "zh": "我的小屋", "desc": "布置小屋、照顧小狐狸", "status": "soon", "version": "V0.5", "x": 24, "y": 1112, "w": 128, "h": 112 },
-    { "id": "rooftop", "ko": "옥상", "zh": "屋頂", "desc": "韓文日記與自由練習", "status": "soon", "version": "V0.5", "x": 240, "y": 1124, "w": 128, "h": 112 }
-  ]
+ "kind": "town",
+ "note": "小鎮建築的功能設定（名稱、說明、連結、開放狀態）。建築的圖片、位置與點擊範圍屬於美術主題，放在 assets/art/<主題>/theme.json。status 為 open（開放）或 soon（施工中）。",
+ "buildings": [
+  {
+   "id": "bookstore",
+   "ko": "서점",
+   "zh": "書店",
+   "desc": "每日韓文教材",
+   "route": "#/bookstore",
+   "status": "open"
+  },
+  {
+   "id": "library",
+   "ko": "도서관",
+   "zh": "圖書館",
+   "desc": "單字庫與文法庫",
+   "route": "#/library",
+   "status": "open"
+  },
+  {
+   "id": "study",
+   "ko": "공부방",
+   "zh": "自習室",
+   "desc": "程度測試、複習與錯題",
+   "route": "#/study",
+   "status": "open"
+  },
+  {
+   "id": "cafe",
+   "ko": "카페",
+   "zh": "咖啡廳",
+   "desc": "日常情境會話",
+   "status": "soon",
+   "version": "V0.4"
+  },
+  {
+   "id": "records",
+   "ko": "음반 가게",
+   "zh": "唱片行",
+   "desc": "聽歌學韓文、MV 互動學習",
+   "status": "soon",
+   "version": "V0.2",
+   "featured": "#B5715A",
+   "icon": "note"
+  },
+  {
+   "id": "cinema",
+   "ko": "영화관",
+   "zh": "電影院",
+   "desc": "韓劇與影音學習",
+   "status": "soon",
+   "version": "V0.2 之後"
+  },
+  {
+   "id": "shop",
+   "ko": "상점",
+   "zh": "商店",
+   "desc": "用學習金幣兌換家具",
+   "status": "soon",
+   "version": "V0.5"
+  },
+  {
+   "id": "adventure",
+   "ko": "모험 센터",
+   "zh": "冒險中心",
+   "desc": "韓文闖關遊戲",
+   "status": "soon",
+   "version": "V0.3",
+   "featured": "#D98B57",
+   "icon": "flag"
+  },
+  {
+   "id": "home",
+   "ko": "나의 집",
+   "zh": "我的小屋",
+   "desc": "布置小屋、照顧小狐狸",
+   "status": "soon",
+   "version": "V0.5"
+  },
+  {
+   "id": "rooftop",
+   "ko": "옥상",
+   "zh": "屋頂",
+   "desc": "韓文日記與自由練習",
+   "status": "soon",
+   "version": "V0.5"
+  }
+ ]
 }

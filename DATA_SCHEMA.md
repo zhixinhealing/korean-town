@@ -75,7 +75,7 @@
 
 ### 其他設定
 
-- `town.json`：小鎮建築（`id`、`ko`、`zh`、`desc`、`route`、`status: open|soon`、`version`、座標 `x`、`y`、`w`、`h`）
+- `town.json`：小鎮建築的功能設定（`id`、`ko`、`zh`、`desc`、`route`、`status: open|soon`、`version`、`featured` 名牌顏色、`icon`）。建築的圖片、位置與點擊範圍屬於美術主題，見 ART_SPEC.md 第八節
 - `greetings.json`：小狐狸問候（`when`、`mood`、`ko`、`zh`）
 - `changelog.json`：網站內的更新紀錄與未來開發清單
 
@@ -87,7 +87,7 @@
 
 | 資料表 | 主鍵 | 內容 |
 | --- | --- | --- |
-| `kv` | `key` | `settings` 設定、`profile` 程度與個人檔案、`deviceId` 裝置識別碼、`last` 上次學習位置、`lastBackupAt`、`appVersion` |
+| `kv` | `key` | `settings` 設定（含 `artTheme` 美術主題）、`profile` 程度與個人檔案、`deviceId` 裝置識別碼、`last` 上次學習位置、`lastBackupAt`、`appVersion` |
 | `vocab` | `id` = `v:原形` | `lemma`、`senses[]`（`meaning`、`pos`，同一單字的不同詞義）、`pronunciation`、`soundChange`、`collocations[]`、`conjugations[]`、`examples[]`、`sources[]`（`type`、`id`、`title`、`theme`）、`themes[]`、`familiarity`（0–4）、`notes`、`addedDate` |
 | `grammar` | `id` = `g:形式` | `form`、`meaning`、`altMeanings[]`、`usage`、`attach`、`batchim`、`mistakes[]`、`similar[]`、`examples[]`、`sources[]`、`familiarity`、`notes`、`addedDate` |
 | `srs` | `id` = `vocab:…`／`grammar:…` | `type`、`refId`、`stage`（0–4，對應 1、3、7、14、30 天）、`due`、`reps`、`lapses`、`correct`、`wrong`、`lastResult`、`mastered` |

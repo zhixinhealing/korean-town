@@ -1,4 +1,5 @@
 // 書店：每日教材清單（歷史紀錄、日期搜尋、主題分類）
+import * as art from '../core/art.js';
 import { h, pageHeader, emptyState } from '../core/ui.js';
 import { listLessons, THEMES } from '../core/content.js';
 import * as db from '../core/db.js';
@@ -33,6 +34,7 @@ export async function render({ app, query }) {
 
   app.append(
     pageHeader('書店・每日教材', '서점'),
+    art.interiorBanner('bookstore'),
     h('div', { class: 'row gap', style: 'margin-bottom:12px' },
       h('div', { class: 'grow' }, themeSel), h('div', { class: 'grow' }, dateInput),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { date = ''; theme = ''; dateInput.value = ''; themeSel.value = ''; draw(); } }, '清除')),

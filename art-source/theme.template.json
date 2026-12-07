@@ -1,0 +1,55 @@
+{
+  "id": "healing-v1",
+  "name": "韓系療癒像素 v1",
+  "version": 1,
+  "note": "座標單位為地圖像素。地圖由 map-01、map-02 兩張 1024×1536 上下拼接，總尺寸 1024×3072。建築座標等 Claude 量測後填入。",
+  "rendering": "smooth",
+  "map": {
+    "width": 1024,
+    "height": 3072,
+    "background": "#A8B79D",
+    "sections": [
+      { "src": "map/map-01.webp", "h": 1536, "variants": { "night": "map/map-01-night.webp" } },
+      { "src": "map/map-02.webp", "h": 1536, "variants": { "night": "map/map-02-night.webp" } }
+    ]
+  },
+  "buildings": {
+    "bookstore": {
+      "src": "buildings/bldg-bookstore.webp",
+      "variants": { "night": "buildings/bldg-bookstore-night.webp" },
+      "x": 60, "y": 230, "w": 340, "h": 340,
+      "hit": { "x": 80, "y": 260, "w": 300, "h": 300 },
+      "label": { "x": 230, "y": 575 },
+      "sign": { "x": 320, "y": 470, "w": 80 }
+    }
+  },
+  "fx": { "constructionSign": "fx/fx-construction-sign.webp" },
+  "fox": {
+    "onMap": { "x": 50, "y": 20, "w": 150 },
+    "bubble": { "x": 220, "y": 20, "w": 760 },
+    "moods": {
+      "normal": "fox/fox-normal.webp", "happy": "fox/fox-happy.webp", "wink": "fox/fox-wink.webp",
+      "surprised": "fox/fox-surprised.webp", "cheer": "fox/fox-cheer.webp", "sleepy": "fox/fox-sleepy.webp"
+    },
+    "actions": {
+      "reading": "fox/fox-reading.webp", "listening": "fox/fox-listening.webp",
+      "celebrating": "fox/fox-celebrating.webp", "sleeping": "fox/fox-sleeping.webp"
+    }
+  },
+  "interiors": { "bookstore": "interiors/interior-bookstore.webp" },
+  "furniture": { "bed-01": "furniture/furn-bed-01.webp" },
+  "icons": {
+    "tab-town": "icons/icon-tab-town.webp", "tab-learn": "icons/icon-tab-learn.webp",
+    "tab-games": "icons/icon-tab-games.webp", "tab-me": "icons/icon-tab-me.webp",
+    "coin": "icons/icon-coin.webp", "menu": "icons/icon-menu.webp"
+  },
+  "lighting": {
+    "morning": { "tint": "#FFF1D2", "opacity": 0.3, "glow": 0 },
+    "afternoon": { "tint": "#FFFFFF", "opacity": 0, "glow": 0 },
+    "evening": { "tint": "#F0A86E", "opacity": 0.35, "glow": 0.5 },
+    "night": { "tint": "#33406A", "opacity": 0.6, "glow": 1 },
+    "glowSize": 200,
+    "glowColor": "255, 236, 170",
+    "glows": [[420, 560], [600, 1100]]
+  }
+}

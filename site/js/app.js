@@ -6,6 +6,8 @@ import { h, clear, svg, ICON } from './core/ui.js';
 import { wallet, emit, hasAnyData } from './core/store.js';
 import { dueCount } from './core/srs.js';
 import { createSnapshot } from './core/backup.js';
+import { loadArt, iconEl } from './core/art.js';
+import { getSettings } from './core/store.js';
 
 // ---- 路由表：group 決定底部導覽列哪一個按鈕亮起 ----
 route('', () => import('./pages/town.js'), 'town');
@@ -43,7 +45,7 @@ const TABS = [
 function renderTabbar(group) {
   clear(tabbar);
   for (const t of TABS) {
-    const a = h('a', { href: t.href, class: 'tab' + (t.id === group ? ' on' : '') }, svg(t.icon), h('span', null, t.label));
+    const a = h('a', { href: t.href, class: 'tab' + (t.id === group ? ' on' : '') }, iconEl(`tab-${t.id}`, t.icon, 24), h('span', null, t.label));
     if (t.id === group) a.setAttribute('aria-current', 'page');
     tabbar.append(a);
   }
@@ -59,9 +61,9 @@ async function renderHud() {
       h('span', { class: 'hud-lv' },
         h('span', { class: 'px' }, `Lv.${w.level}`),
         h('span', { class: 'xpbar', role: 'img', 'aria-label': `經驗值 ${w.into} / ${w.need}` }, h('span', { style: `width:${Math.round((w.into / w.need) * 100)}%` })))),
-    h('span', { class: 'hud-pill', title: '金幣', 'aria-label': `金幣 ${w.coins}` }, svg(ICON.coin), h('span', { class: 'px' }, String(w.coins))),
+    h('span', { class: 'hud-pill', title: '金幣', 'aria-label': `金幣 ${w.coins}` }, iconEl('coin', ICON.coin, 16), h('span', { class: 'px' }, String(w.coins))),
     h('a', { class: 'hud-pill hud-review', href: '#/review?mode=due', 'aria-label': `待複習 ${due} 項` }, '複習 ', h('span', { class: 'px' }, String(due))),
-    h('a', { class: 'hud-menu', href: '#/me', 'aria-label': '我的與設定' }, svg(ICON.menu)));
+    h('a', { class: 'hud-menu', href: '#/me', 'aria-label': '我的與設定' }, iconEl('menu', ICON.menu, 20)));
 }
 
 async function render() {
@@ -98,6 +100,7 @@ async function boot() {
     try { await createSnapshot(`更新到 v${APP_VERSION} 前自動建立`); } catch (e) { console.warn(e); }
   }
   await db.kvSet('appVersion', APP_VERSION);
+  await loadArt((await getSettings()).artTheme);
   window.addEventListener('hashchange', render);
   window.addEventListener('kt:update', renderHud);
   await renderHud();

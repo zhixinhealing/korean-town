@@ -1,0 +1,11 @@
+{
+ "kind": "art-themes",
+ "note": "美術主題清單。default 是預設主題；新主題完成後把 default 改成它的 id。",
+ "default": "placeholder",
+ "themes": [
+  {
+   "id": "placeholder",
+   "name": "暫用 SVG 像素素材（V0.1）"
+  }
+ ]
+}

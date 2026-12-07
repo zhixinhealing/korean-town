@@ -1,4 +1,5 @@
 // 圖書館：單字庫與文法庫（搜尋、篩選、匯出、新增）
+import * as art from '../core/art.js';
 import { h, pageHeader, emptyState, download } from '../core/ui.js';
 import * as db from '../core/db.js';
 import { FAMILIARITY, setLast } from '../core/store.js';
@@ -67,6 +68,7 @@ export async function render({ app, query }) {
   drawTabs();
   app.append(
     pageHeader('圖書館', '도서관'),
+    art.interiorBanner('library'),
     tabs,
     h('div', { class: 'stack' }, search,
       h('div', { class: 'row gap' }, h('div', { class: 'grow' }, famSel), h('div', { class: 'grow' }, srcSel), h('div', { class: 'grow' }, themeSel)),
