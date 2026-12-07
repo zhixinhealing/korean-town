@@ -37,6 +37,33 @@ for (const meta of index.lessons) {
 const pl = JSON.parse(readFileSync(join(ROOT, 'content', index.placement), 'utf8'));
 checkQuestions(index.placement, pl.questions, 'questions');
 
+// 冒險關卡
+const advIdx = JSON.parse(readFileSync(join(ROOT, 'content/adventure/index.json'), 'utf8'));
+let levels = 0;
+for (const c of advIdx.chapters) {
+  const ch = JSON.parse(readFileSync(join(ROOT, 'content', c.file), 'utf8'));
+  for (const l of ch.levels) {
+    levels++;
+    if (!l.id || !Array.isArray(l.stages) || !l.stages.length) fail(c.file, `關卡 ${l.id} 缺少 stages`);
+    for (const st of l.stages || []) {
+      if (!['match', 'memory', 'spell', 'quiz'].includes(st.game)) fail(c.file, `關卡 ${l.id} 的 game 不正確：${st.game}`);
+      if (st.game === 'quiz') checkQuestions(c.file, st.questions, `${l.id}.questions`);
+      if ((st.game === 'match' || st.game === 'memory') && (st.pairs || []).length < 2) fail(c.file, `關卡 ${l.id} 配對少於 2 組`);
+    }
+  }
+}
+// 會話情境
+const talk = JSON.parse(readFileSync(join(ROOT, 'content/talk/scenarios.json'), 'utf8'));
+for (const sc of talk.scenarios) for (const [j, l] of sc.lines.entries()) {
+  if (l.type === 'choice' && !l.options.some((o) => o.correct)) fail('content/talk/scenarios.json', `${sc.id} 第 ${j} 行沒有正確選項`);
+  if (l.type === 'choice' && l.options.some((o) => !o.correct && !o.why)) fail('content/talk/scenarios.json', `${sc.id} 第 ${j} 行的錯誤選項缺少 why 說明`);
+}
+// 商店
+const cat = JSON.parse(readFileSync(join(ROOT, 'content/shop/catalog.json'), 'utf8'));
+const slots = new Set(cat.slots.map((x) => x.id));
+for (const it of cat.items) if (!slots.has(it.slot)) fail('content/shop/catalog.json', `${it.id} 的 slot 不存在`);
+console.log(`冒險關卡 ${levels} 關、會話情境 ${talk.scenarios.length} 個、商店物品 ${cat.items.length} 件。`);
+
 // 網站容量
 let total = 0;
 const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); const s = statSync(p); if (s.isDirectory()) walk(p); else total += s.size; });

@@ -49,7 +49,7 @@ export async function render({ app }) {
       h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: start }, history.length ? '重新測試' : '開始測試'),
       h('a', { class: 'btn btn-ghost btn-block', href: '#/me' }, '手動調整各項程度')),
       history.length ? h('div', { class: 'card' }, h('h2', null, '測驗紀錄'),
-        h('ul', null, ...history.slice(0, 10).map((t) => h('li', null, `${prettyDate(t.date)}：${store.LEVELS[t.levels.overall]}（答對 ${t.right} / ${t.total}）`)))) : null);
+        h('ul', null, ...history.slice(0, 10).map((t) => h('li', null, `${prettyDate(t.date)}：${store.LEVELS[t.levels.overall]}（答對 ${t.right} / ${t.total}）`)))) : '');
   };
 
   const start = () => {

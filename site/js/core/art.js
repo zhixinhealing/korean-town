@@ -85,7 +85,7 @@ export function iconEl(name, fallbackSvg, size = 24) {
 // 建築室內場景：放在功能頁頂端當橫幅；主題沒有提供就不顯示
 export function interiorBanner(id) {
   const u = resolve('interiors', id);
-  if (!u) return null;
+  if (!u) return document.createTextNode(''); // 沒有圖片時回傳空節點，避免畫面出現 null
   return h('figure', { class: 'scene-banner' }, h('img', { src: u, alt: '', decoding: 'async', loading: 'lazy' }));
 }
 

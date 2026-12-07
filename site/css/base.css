@@ -248,7 +248,7 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
 .diff { line-height: 1.9; white-space: pre-wrap; }
 .diff del { background: var(--bad-bg); color: var(--bad); }
 .diff ins { background: var(--ok-bg); color: var(--ok); text-decoration: none; font-weight: 700; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 10px 0; }
+.cal-grid { max-width: 520px; margin-left: auto !important; margin-right: auto !important; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 10px 0; }
 .cal-head { text-align: center; font-size: 12px; color: var(--muted); }
 .cal-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 13px; background: var(--cream); color: var(--muted); }
 .cal-cell.empty { background: transparent; }

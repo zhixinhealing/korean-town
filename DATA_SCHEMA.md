@@ -7,7 +7,7 @@
 | 教材與設定 | GitHub 的 `site/content/`（JSON 檔） | 所有裝置共用，修改後要重新發布網站 |
 | 個人學習紀錄 | 瀏覽器的 IndexedDB | 只在這台裝置；用完整備份搬移 |
 
-目前資料格式版本：`SCHEMA_VERSION = 1`（`site/js/version.js`）。
+目前資料格式版本：`SCHEMA_VERSION = 2`（`site/js/version.js`）。第 1 版的備份匯入時會自動轉換。
 
 ---
 
@@ -81,6 +81,45 @@
 
 ---
 
+### 歌曲與影片（唱片行、電影院）
+
+使用者自行新增或匯入，存在 IndexedDB 的 `media` 資料表；範本 `content/templates/media.template.json`。
+
+| 欄位 | 說明 |
+| --- | --- |
+| `kind` | 固定為 `"media"` |
+| `type` | `song`（唱片行）或 `video`（電影院） |
+| `title.ko`（必填）、`title.alt`、`artist` | 名稱、中英文名稱、歌手或頻道 |
+| `youtube` | YouTube 網址（只用官方嵌入播放） |
+| `cover` | 使用者上傳的封面（縮小後的圖片資料），用於成果卡 |
+| `category`、`difficulty`、`notes`、`favorite` | 分類、難度、備註、收藏 |
+| `segments[]` | `id`、`start`、`end`（秒數或「分:秒」）、`ko`、`zh`、`chorus` 副歌、`words[]`（`lemma`、`meaning`、`pos`、`pronunciation`、`example`）、`grammar[]`（`form`、`meaning`、`note`）、`speech`（影片：`note`、`polite`、`casual`）、`quiz[]` |
+
+### 冒險章節（`content/adventure/`）
+
+`index.json` 列出章節；每個章節：`kind: "adventure-chapter"`、`id`、`title`、`ko`、`levels[]`。關卡：`id`、`title`、`ko`、`intro`、`boss`、`stages[]`：
+
+- `{ "game": "match" | "memory", "pairs": [{ "ko", "zh" }] }`
+- `{ "game": "spell", "items": [{ "word", "zh" }] }`
+- `{ "game": "quiz", "questions": [題目] }`，題目多一個 `level`（1 初級、2 中級、3 高級）
+
+範本：`content/templates/adventure.template.json`。匯入的章節存在 `userPacks`。
+
+### 會話情境（`content/talk/scenarios.json`）
+
+`kind: "talk-pack"`、`scenarios[]`：`id`、`title`、`ko`、`place`、`npc`、`register`（預設語體）、`lines[]`：
+
+- `npc`：`ko`（`{ polite, casual, formal }`，缺少的語體會顯示 polite）、`zh`
+- `choice`：`options[]`，正確選項 `correct: true` 並附 `zh`；錯誤選項附 `why` 說明原因
+- `order`：`tokens`、`answers`
+- `free`：`models` 參考答案；判斷條件 `accept`（完全符合）、`keywordsAny`、`keywordsAll`、`pattern`（正規表示式），符合任一即算對
+
+範本：`content/templates/talk.template.json`。
+
+### 商店目錄（`content/shop/catalog.json`）
+
+`slots[]`（家具位置）、`items[]`（`id`、`name`、`slot`、`price`、`starter` 初始擁有、`color` 無圖片時的色塊、`desc`）、`layouts`（房間配置：每個位置的 `[左%, 上%, 寬%, 高%]`）。物品 `id` 對應美術主題 `furniture` 的鍵。
+
 ## 二、個人學習紀錄（IndexedDB：`korean-town`）
 
 所有紀錄寫入時自動加上 `updatedAt`（ISO 時間），合併備份與未來跨裝置同步時，以較新的紀錄為準。
@@ -98,6 +137,14 @@
 | `userLessons` | `id` | 在網站匯入的教材（格式同 lesson） |
 | `tests` | `id` | 程度測試（`levels`、`categories`、`right`、`total`）與每週測驗結果 |
 | `snapshots` | `id` | 還原點：完整備份內容，最多 8 個 |
+| `media` | `id` | 歌曲與影片（含時間軸） |
+| `mediaProgress` | `mediaId` | `lastSegment`、`seen[]` 看過的片段、`completed`、`modes`（各練習最近成績）、`bestScore` |
+| `gameProgress` | `levelId` | `plays`、`clears`、`bestAcc`、`bestStars`、`history[]`（最近 20 次） |
+| `talkProgress` | `scenarioId` | `plays`、`bestAcc`、`lastRegister` |
+| `diary` | `id` | `date`、`mood`、`ko` 原始版本、`zhIntent`、`learned`、`wantWords`、`wantGrammar`、`reflection`、`revisions[]`（`ko`、`note`、`at`） |
+| `inventory` | `itemId` | 擁有的家具與配件（`source`：starter／shop） |
+| `room` | `key` | `state`：`layout`、`placed`（位置 → 物品）、`foxName`、`foxAcc` |
+| `userPacks` | `id` | 匯入的冒險章節（`adventure-chapter`）與會話情境包（`talk-pack`） |
 
 ### 規則
 
@@ -105,7 +152,8 @@
 - **已掌握**：熟悉程度「聽得懂」以上，或已連續答對到第 30 天的複習。
 - **去除重複**：同一個韓文原形只存一筆；不同詞義存在 `senses`，不同學習來源存在 `sources`。
 - **間隔複習**：第一次複習排在隔天。記得 → 進到下一個間隔；有點模糊 → 停在原間隔；忘記了 → 回到第 1 天。
-- **獎勵**：閱讀 20、單字 10、文法 10、每日複習 15、每週測驗 50 金幣；每個 `ledger.id` 只發一次。不會因沒打卡而扣分。
+- **獎勵**：閱讀 20、單字 10、文法 10、每日複習 15、每週測驗 50、歌曲 30、影音 30、闖關過關 30（重玩每天 5）、會話 20、日記 10 金幣；每個 `ledger.id` 只發一次。商店兌換在 `ledger` 記一筆負的金幣（`purchase:物品id`）。不會因沒打卡而扣分。
+- **學習時間**：`activity.minutes`，畫面開著且最近 2 分鐘內有操作時，每分鐘加 1。
 
 ### 完整備份檔格式
 
@@ -117,6 +165,10 @@
 - 匯入時若 `schemaVersion` 比較舊，會依 `MIGRATIONS` 自動轉換；比較新則拒絕匯入並提示先更新網站。
 - 「合併」：同一筆紀錄保留 `updatedAt` 較新的；「取代」：以備份完全取代。
 - 匯入、還原、清除資料前都會先自動建立還原點。
+
+### AI 與跨裝置同步（預留，尚未啟用）
+
+- `site/js/core/ai.js`：`buildPrompt()` 產生給 GPT／Claude／Gemini 的提示詞（已使用）；`generate()` 為未來 API 串接預留，目前會回傳「尚未啟用」。
 
 ### 跨裝置同步（預留）
 

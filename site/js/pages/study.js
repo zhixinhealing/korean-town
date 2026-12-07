@@ -34,6 +34,6 @@ export async function render({ app }) {
       h('h2', null, '指定主題複習'),
       h('div', { class: 'row gap' }, h('div', { class: 'grow' }, themeSel),
         h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { location.hash = `#/review?mode=topic&theme=${themeSel.value}`; } }, '開始'))),
-    vocabCount ? null : h('p', { class: 'note', style: 'margin-top:14px' }, '單字庫目前是空的。先到書店讀一篇每日教材，按「完成今日閱讀」，單字就會加入複習排程。'),
+    vocabCount ? '' : h('p', { class: 'note', style: 'margin-top:14px' }, '單字庫目前是空的。先到書店讀一篇每日教材，按「完成今日閱讀」，單字就會加入複習排程。'),
     h('p', { class: 'note', style: 'margin-top:14px' }, '收到教材或讀完文章，不等於已經掌握。熟悉程度會依照實際作答結果與你自己的標記更新。'));
 }
