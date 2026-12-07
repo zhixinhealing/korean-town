@@ -1,5 +1,5 @@
 // 唱片行（歌曲）與電影院（影片）的收藏庫：搜尋、分類、難度、收藏、進度、新增、匯入匯出。
-import { h, pageHeader, emptyState, toast, confirmDialog, download, pickFile, readFileText } from '../core/ui.js';
+import { h, pageHeader, emptyState, toast, confirmDialog, download, pickFile, readFileText, ensureCss } from '../core/ui.js';
 import * as art from '../core/art.js';
 import * as M from '../core/media.js';
 import { setLast } from '../core/store.js';
@@ -7,6 +7,7 @@ import { thumbUrl, parseYouTubeId } from '../core/youtube.js';
 import { today } from '../core/date.js';
 
 export async function render({ app }) {
+  ensureCss('css/media.css');
   const isVideo = location.hash.startsWith('#/cinema');
   const type = isVideo ? 'video' : 'song';
   const T = isVideo ? { zh: '電影院', ko: '영화관', item: '影片', cats: M.VIDEO_CATEGORIES, id: 'cinema' } : { zh: '唱片行', ko: '음반 가게', item: '歌曲', cats: M.SONG_CATEGORIES, id: 'records' };

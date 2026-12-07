@@ -1,5 +1,5 @@
 // 影音時間軸編輯器（唱片行與電影院共用）：基本資料、片段時間、短句、翻譯、單字、文法、題目，可預覽與排序。
-import { h, pageHeader, toast, confirmDialog, download, pickFile, clear } from '../core/ui.js';
+import { h, pageHeader, toast, confirmDialog, download, pickFile, clear, ensureCss } from '../core/ui.js';
 import * as M from '../core/media.js';
 import { createPlayer, parseYouTubeId } from '../core/youtube.js';
 
@@ -26,6 +26,7 @@ async function imageToDataUrl(file, max = 480) {
 }
 
 export async function render({ app, params }) {
+  ensureCss('css/media.css'); ensureCss('css/lesson.css');
   const isNew = params.id.startsWith('new-');
   let m = isNew ? M.blankMedia(params.id === 'new-video' ? 'video' : 'song') : await M.getMedia(params.id);
   if (!m) { app.append(pageHeader('找不到教材', null, '#/records'), h('p', null, '這筆資料可能已被刪除。')); return; }
