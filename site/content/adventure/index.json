@@ -1,0 +1,18 @@
+{
+ "kind": "adventure-index",
+ "note": "冒險地圖章節。新增章節：把章節 JSON 放在這個資料夾，再加到 chapters。題目的 level：1 初級、2 中級、3 高級。",
+ "chapters": [
+  {
+   "id": "c1",
+   "title": "第一章：韓國旅行",
+   "ko": "한국 여행",
+   "file": "adventure/chapter-01.json"
+  },
+  {
+   "id": "c2",
+   "title": "第二章：韓國日常生活",
+   "ko": "한국 일상생활",
+   "file": "adventure/chapter-02.json"
+  }
+ ]
+}

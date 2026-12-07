@@ -64,8 +64,8 @@ export function runMemory(container, pairs, opts = {}) {
           x.b.classList.add('right'); y.b.classList.add('right'); x.b.disabled = y.b.disabled = true; matched++;
           status.textContent = `找到 ${matched} / ${pairs.length} 對`;
           if (matched === pairs.length) {
-            const wrong = Math.max(tries - pairs.length, 0);
-            setTimeout(() => opts.onFinish && opts.onFinish({ total: pairs.length, correct: Math.max(pairs.length - Math.floor(wrong / 2), 0), wrong }), 400);
+            // 翻牌本來就需要嘗試，配對完成即全部算對；嘗試次數另外記錄
+            setTimeout(() => opts.onFinish && opts.onFinish({ total: pairs.length, correct: pairs.length, wrong: 0, tries }), 400);
           }
         } else {
           lock = true;

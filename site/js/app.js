@@ -34,6 +34,8 @@ route('cinema', () => import('./pages/records.js'), 'learn');
 route('media/:id', () => import('./pages/media-player.js'), 'learn');
 route('media-edit/:id', () => import('./pages/media-edit.js'), 'learn');
 route('media-card/:id', () => import('./pages/media-card.js'), 'learn');
+route('adventure', () => import('./pages/adventure.js'), 'games');
+route('level/:id', () => import('./pages/level.js'), 'games');
 
 const app = document.getElementById('app');
 const hud = document.getElementById('hud');

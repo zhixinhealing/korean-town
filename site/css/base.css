@@ -196,6 +196,19 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
 .mem-back { font-family: var(--font-px); font-size: 22px; color: var(--butter); }
 @media (min-width: 640px) { .memory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
+/* ---- 冒險中心 ---- */
+.chapter { margin-top: 14px; }
+.level-path { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.level-node { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 14px; background: var(--cream); text-decoration: none; color: var(--ink); border: 2px solid transparent; }
+.level-node.cleared { border-color: var(--sage); }
+.level-node.boss { background: var(--butter); }
+.level-num { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: var(--forest); color: var(--cream); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.level-node.boss .level-num { background: var(--clay); font-size: 11px; }
+.level-stars { color: #B8862F; letter-spacing: 1px; white-space: nowrap; }
+.stars-big { font-size: 36px; color: #B8862F; letter-spacing: 4px; margin: 4px 0; }
+.stage-head { margin-bottom: 8px; }
+.timer { font-size: 15px; color: var(--clay); }
+
 /* ---- 單字卡（複習） ---- */
 .flash { background: var(--white); border-radius: 20px; box-shadow: var(--shadow); padding: 24px 18px; text-align: center; }
 .flash-front { font-size: 32px; font-weight: 700; color: var(--forest); margin: 8px 0; }

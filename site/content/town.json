@@ -65,10 +65,10 @@
    "ko": "모험 센터",
    "zh": "冒險中心",
    "desc": "韓文闖關遊戲",
-   "status": "soon",
-   "version": "V0.3",
+   "status": "open",
    "featured": "#D98B57",
-   "icon": "flag"
+   "icon": "flag",
+   "route": "#/adventure"
   },
   {
    "id": "home",
