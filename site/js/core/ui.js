@@ -80,7 +80,17 @@ export function ensureCss(href) {
   document.head.appendChild(l);
 }
 
-export function download(filename, text, mime = 'application/json') {
+export async function download(filename, text, mime = 'application/json') {
+  // 在 Claude 測試連結中，瀏覽器會擋下一般下載，改用測試環境提供的存檔功能；GitHub Pages 上不會用到這段。
+  if (window.claude && typeof window.claude.use === 'function') {
+    try {
+      const d = await window.claude.use('downloads');
+      if (d) { await d.save({ filename, data: text }); return; }
+    } catch (e) {
+      if (e && e.code === 'declined') return;
+      console.warn('downloads', e);
+    }
+  }
   const blob = new Blob([text], { type: mime + ';charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: filename });
