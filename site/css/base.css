@@ -209,6 +209,16 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
 .stage-head { margin-bottom: 8px; }
 .timer { font-size: 15px; color: var(--clay); }
 
+/* ---- 情境會話 ---- */
+.chat { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.bubble-row { display: flex; gap: 8px; align-items: flex-start; }
+.bubble-row.me { justify-content: flex-end; }
+.bubble-row .speaker { flex-shrink: 0; font-size: 12px; background: var(--sage); color: #263324; border-radius: 10px; padding: 4px 8px; }
+.chat-bubble { max-width: 82%; background: var(--white); border-radius: 16px 16px 16px 4px; padding: 8px 12px; box-shadow: var(--shadow); }
+.bubble-row.me .chat-bubble { background: var(--butter); border-radius: 16px 16px 4px 16px; }
+.chat-bubble p { margin: 0; }
+.talk-panel { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+
 /* ---- 單字卡（複習） ---- */
 .flash { background: var(--white); border-radius: 20px; box-shadow: var(--shadow); padding: 24px 18px; text-align: center; }
 .flash-front { font-size: 32px; font-weight: 700; color: var(--forest); margin: 8px 0; }
