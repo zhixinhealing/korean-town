@@ -1,0 +1,90 @@
+// 唱片行與電影院共用的「影音時間軸教材」資料模型與工具。
+import * as db from './db.js';
+import { nowIso } from './date.js';
+import { parseYouTubeId } from './youtube.js';
+
+export const SONG_CATEGORIES = ['抒情', '舞曲', 'OST', '嘻哈', '獨立樂團', '民謠', '其他'];
+export const VIDEO_CATEGORIES = ['韓劇片段', '韓國綜藝', 'YouTuber', '生活 Vlog', '韓文新聞', '韓文教學影片', '其他'];
+export const DIFFICULTY = ['初級', '初中級', '中級', '中高級', '高級'];
+
+// 秒數 ↔「分:秒.小數」
+export function fmtTime(sec) {
+  if (sec === null || sec === undefined || isNaN(sec)) return '';
+  const m = Math.floor(sec / 60);
+  const s = sec - m * 60;
+  return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
+}
+export function parseTime(str) {
+  if (typeof str === 'number') return str;
+  const t = String(str || '').trim();
+  if (!t) return null;
+  const parts = t.split(':').map(Number);
+  if (parts.some(isNaN)) return null;
+  return parts.length === 2 ? parts[0] * 60 + parts[1] : parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts[0];
+}
+
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+export function blankMedia(kind = 'song') {
+  return {
+    kind: 'media', schemaVersion: 1, id: uid(kind === 'song' ? 'song-' : 'video-'), type: kind,
+    title: { ko: '', alt: '' }, artist: '', youtube: '', cover: null, category: '', difficulty: '初中級', notes: '',
+    favorite: false, source: { lyrics: 'user', note: '歌詞／台詞由使用者自行輸入或合法取得的短句' },
+    segments: [], createdAt: nowIso()
+  };
+}
+
+export function blankSegment(start = 0) {
+  return { id: uid('s'), start, end: start + 5, ko: '', zh: '', chorus: false, words: [], grammar: [], speech: null, quiz: [] };
+}
+
+// 整理匯入或編輯的資料：補上缺少的欄位、依開始時間排序
+export function normalize(m) {
+  const base = blankMedia(m.type === 'video' ? 'video' : 'song');
+  const out = { ...base, ...m, title: { ...base.title, ...(m.title || {}) } };
+  out.youtubeId = parseYouTubeId(out.youtube);
+  out.segments = (m.segments || []).map((s) => ({ ...blankSegment(), ...s, start: parseTime(s.start) ?? 0, end: parseTime(s.end) ?? 0 }))
+    .sort((a, b) => a.start - b.start);
+  return out;
+}
+
+export async function listMedia(type) {
+  return (await db.all('media')).filter((m) => !type || m.type === type)
+    .sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite) || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+}
+
+export async function getMedia(id) { const m = await db.get('media', id); return m ? normalize(m) : null; }
+export async function saveMedia(m) { const n = normalize(m); delete n.youtubeId; return db.put('media', n); }
+export async function deleteMedia(id) { await db.del('media', id); await db.del('mediaProgress', id); }
+
+export async function getProgress(id) {
+  return (await db.get('mediaProgress', id)) || { mediaId: id, lastSegment: 0, seen: [], completed: false, modes: {}, bestScore: null, completedAt: null };
+}
+export async function saveProgress(p) { return db.put('mediaProgress', p); }
+
+// 從片段整理出所有單字與文法（去除重複），用於測驗與成果卡
+export function collectWords(m) {
+  const map = new Map();
+  for (const s of m.segments) for (const w of s.words || []) if (w.lemma && !map.has(w.lemma)) map.set(w.lemma, { ...w, segId: s.id });
+  return [...map.values()];
+}
+export function collectGrammar(m) {
+  const map = new Map();
+  for (const s of m.segments) for (const g of s.grammar || []) if (g.form && !map.has(g.form)) map.set(g.form, { ...g, segId: s.id });
+  return [...map.values()];
+}
+
+export function validateMedia(m) {
+  const errors = [];
+  if (!m || typeof m !== 'object') return { ok: false, errors: ['不是有效的 JSON 物件'] };
+  if (m.kind !== 'media') errors.push('kind 必須是 "media"');
+  if (!['song', 'video'].includes(m.type)) errors.push('type 必須是 "song" 或 "video"');
+  if (!m.title || !m.title.ko) errors.push('缺少 title.ko');
+  if (!Array.isArray(m.segments)) errors.push('segments 必須是陣列');
+  else m.segments.forEach((s, i) => {
+    if (parseTime(s.start) === null || parseTime(s.end) === null) errors.push(`segments[${i}] 的 start／end 時間格式不正確（例：1:23.5 或秒數）`);
+    else if (parseTime(s.end) <= parseTime(s.start)) errors.push(`segments[${i}] 的結束時間必須晚於開始時間`);
+    if (!s.ko) errors.push(`segments[${i}] 缺少 ko（韓文短句）`);
+  });
+  return { ok: errors.length === 0, errors };
+}

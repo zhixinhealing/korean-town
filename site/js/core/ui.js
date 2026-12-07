@@ -91,7 +91,7 @@ export async function download(filename, text, mime = 'application/json') {
       console.warn('downloads', e);
     }
   }
-  const blob = new Blob([text], { type: mime + ';charset=utf-8' });
+  const blob = text instanceof Blob ? text : new Blob([text], { type: mime + ';charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: filename });
   document.body.appendChild(a);

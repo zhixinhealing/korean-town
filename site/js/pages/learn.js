@@ -19,8 +19,8 @@ export async function render({ app }) {
       open('#/review?mode=due', '今日複習', '복습', `${due} 項待複習`),
       open('#/mistakes', '錯題本', '오답 노트', `${mis} 題待練習`),
       open('#/placement', '程度測試', '레벨 테스트', '了解目前程度'),
-      soon('#/coming/records', '聽歌學韓文', '음반 가게', 'V0.2'),
-      soon('#/coming/cinema', '影音學習', '영화관', 'V0.2 之後'),
+      open('#/records', '聽歌學韓文', '음반 가게', '自訂歌曲、MV、時間軸'),
+      open('#/cinema', '影音學習', '영화관', '韓劇、綜藝、Vlog'),
       soon('#/coming/cafe', '情境會話', '카페', 'V0.4'),
       soon('#/coming/rooftop', '韓文日記', '옥상', 'V0.5')));
 }

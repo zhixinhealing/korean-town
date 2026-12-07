@@ -39,18 +39,18 @@
    "ko": "음반 가게",
    "zh": "唱片行",
    "desc": "聽歌學韓文、MV 互動學習",
-   "status": "soon",
-   "version": "V0.2",
+   "status": "open",
    "featured": "#B5715A",
-   "icon": "note"
+   "icon": "note",
+   "route": "#/records"
   },
   {
    "id": "cinema",
    "ko": "영화관",
    "zh": "電影院",
    "desc": "韓劇與影音學習",
-   "status": "soon",
-   "version": "V0.2 之後"
+   "status": "open",
+   "route": "#/cinema"
   },
   {
    "id": "shop",

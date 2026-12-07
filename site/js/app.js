@@ -3,7 +3,7 @@ import { APP_VERSION } from './version.js';
 import * as db from './core/db.js';
 import { route, parse } from './core/router.js';
 import { h, clear, svg, ICON } from './core/ui.js';
-import { wallet, emit, hasAnyData } from './core/store.js';
+import { wallet, emit, hasAnyData, addMinutes } from './core/store.js';
 import { dueCount } from './core/srs.js';
 import { createSnapshot } from './core/backup.js';
 import { loadArt, iconEl } from './core/art.js';
@@ -29,6 +29,11 @@ route('data', () => import('./pages/data.js'), 'me');
 route('manage', () => import('./pages/manage.js'), 'me');
 route('changelog', () => import('./pages/changelog.js'), 'me');
 route('coming/:id', () => import('./pages/coming.js'), 'town');
+route('records', () => import('./pages/records.js'), 'learn');
+route('cinema', () => import('./pages/records.js'), 'learn');
+route('media/:id', () => import('./pages/media-player.js'), 'learn');
+route('media-edit/:id', () => import('./pages/media-edit.js'), 'learn');
+route('media-card/:id', () => import('./pages/media-card.js'), 'learn');
 
 const app = document.getElementById('app');
 const hud = document.getElementById('hud');
@@ -102,6 +107,12 @@ async function boot() {
   await db.kvSet('appVersion', APP_VERSION);
   await loadArt((await getSettings()).artTheme);
   window.addEventListener('hashchange', render);
+  // 學習時間：畫面開著且最近 2 分鐘內有操作，每分鐘記 1 分鐘
+  let lastInput = Date.now();
+  for (const ev of ['pointerdown', 'keydown', 'scroll']) window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true });
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && Date.now() - lastInput < 120000) addMinutes(1).catch(() => {});
+  }, 60000);
   window.addEventListener('kt:update', renderHud);
   await renderHud();
   await render();

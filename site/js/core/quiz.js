@@ -53,7 +53,9 @@ export function runQuiz(container, questions, opts = {}) {
     const bar = h('div', { class: 'progress', 'aria-hidden': 'true' }, h('div', { style: `width:${Math.round((i / questions.length) * 100)}%` }));
     card.append(head, bar);
     if (q.passage) card.append(h('div', { class: 'passage', lang: 'ko' }, q.passage));
-    if (q.tts) {
+    if (q.segId && opts.playSegment) {
+      card.append(h('div', { class: 'row gap' }, h('button', { class: 'btn btn-soft', type: 'button', onclick: () => opts.playSegment(q.segId) }, svg(ICON.speaker), ' 播放這一段')));
+    } else if (q.tts) {
       if (ttsAvailable()) {
         card.append(h('div', { class: 'row gap' },
           h('button', { class: 'btn btn-soft', type: 'button', onclick: () => speak(q.tts, rate) }, svg(ICON.speaker), ' 播放'),

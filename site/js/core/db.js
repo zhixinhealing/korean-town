@@ -2,7 +2,7 @@
 // 每筆資料寫入時會自動加上 updatedAt，未來跨裝置同步時用來判斷哪一筆比較新。
 
 const DB_NAME = 'korean-town';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 // 資料表定義：名稱 → 主鍵欄位。新增資料表時要把 DB_VERSION +1。
 export const STORES = {
@@ -16,7 +16,16 @@ export const STORES = {
   lessonProgress: 'lessonId', // 每日教材的閱讀進度、筆記、造句
   userLessons: 'id',      // 使用者匯入的教材
   tests: 'id',            // 程度測試、每週測驗結果
-  snapshots: 'id'         // 還原點（完整資料備份）
+  snapshots: 'id',        // 還原點（完整資料備份）
+  // ---- v2 新增 ----
+  media: 'id',            // 唱片行歌曲與電影院影片（含時間軸教材）
+  mediaProgress: 'mediaId', // 歌曲／影片學習進度與測驗結果
+  gameProgress: 'levelId',  // 冒險關卡星數與最佳成績
+  talkProgress: 'scenarioId', // 咖啡廳情境會話進度
+  diary: 'id',            // 屋頂・韓文日記
+  inventory: 'itemId',    // 擁有的家具與道具
+  room: 'key',            // 小屋布置與小狐狸狀態
+  userPacks: 'id'         // 匯入的冒險關卡包、會話情境包
 };
 
 let dbPromise = null;

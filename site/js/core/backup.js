@@ -9,7 +9,8 @@ const MAX_SNAPSHOTS = 8;
 
 // 資料格式升級：MIGRATIONS[n] 把第 n 版資料轉成第 n+1 版。目前只有第 1 版。
 const MIGRATIONS = {
-  // 1: (data) => { ...; return data; }
+  // v1 → v2：新增唱片行、冒險、會話、日記、小屋等資料表，舊資料不需轉換
+  1: (data) => ({ ...data, media: [], mediaProgress: [], gameProgress: [], talkProgress: [], diary: [], inventory: [], room: [], userPacks: [] })
 };
 
 export async function exportAll() {

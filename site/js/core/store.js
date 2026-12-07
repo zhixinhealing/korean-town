@@ -21,8 +21,26 @@ export const REWARDS = {
   dailyReview: { coins: 15, xp: 20, label: '完成每日複習' },
   weeklyTest: { coins: 50, xp: 60, label: '完成每週總測驗' },
   placement: { coins: 0, xp: 30, label: '完成程度測試' },
-  quizRetry: { coins: 0, xp: 5, label: '重新練習' }
+  quizRetry: { coins: 0, xp: 5, label: '重新練習' },
+  songStudy: { coins: 30, xp: 40, label: '完成歌曲學習' },
+  videoStudy: { coins: 30, xp: 40, label: '完成影音學習' },
+  adventureClear: { coins: 30, xp: 40, label: '通過情境闖關' },
+  adventureReplay: { coins: 5, xp: 10, label: '重玩關卡' },
+  talkClear: { coins: 20, xp: 30, label: '完成情境會話' },
+  diaryEntry: { coins: 10, xp: 15, label: '寫韓文日記' },
+  foxCare: { coins: 0, xp: 2, label: '陪小狐狸玩' }
 };
+
+// 花費金幣（商店）。每件物品只買一次，紀錄存在 ledger，金額為負數。
+export async function spend(itemId, price, label) {
+  const id = `purchase:${itemId}`;
+  if (await db.get('ledger', id)) return { ok: false, reason: '已經擁有' };
+  const w = await wallet();
+  if (w.coins < price) return { ok: false, reason: `金幣不足（還差 ${price - w.coins}）` };
+  await db.put('ledger', { id, type: 'purchase', coins: -price, xp: 0, label: `兌換：${label}`, date: today(), at: nowIso() });
+  emit();
+  return { ok: true };
+}
 
 const DEFAULT_SETTINGS = {
   timeMode: 'auto',          // auto | morning | afternoon | evening | night
@@ -103,6 +121,13 @@ export async function touchActivity(kind, minutes = 0) {
   const r = (await db.get('activity', d)) || { date: d, actions: {}, minutes: 0 };
   r.actions[kind] = (r.actions[kind] || 0) + 1;
   r.minutes = (r.minutes || 0) + minutes;
+  await db.put('activity', r);
+}
+
+export async function addMinutes(n) {
+  const d = today();
+  const r = (await db.get('activity', d)) || { date: d, actions: {}, minutes: 0 };
+  r.minutes = (r.minutes || 0) + n;
   await db.put('activity', r);
 }
 

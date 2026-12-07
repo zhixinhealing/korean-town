@@ -192,7 +192,7 @@ export async function render({ app, query }) {
     h('div', { class: 'quick-grid' },
       ...[['每日教材', '#/bookstore'], ['單字庫', '#/library'], ['文法庫', '#/library?tab=grammar'], ['今日複習', '#/review?mode=due'], ['錯題本', '#/mistakes'], ['程度測試', '#/placement']]
         .map(([l, href]) => h('a', { class: 'quick-btn', href }, l)),
-      h('a', { class: 'quick-btn soon', href: '#/coming/records' }, '聽歌學韓文', h('span', { class: 'sr-only' }, '（開發中）'))));
+      h('a', { class: 'quick-btn', href: '#/records' }, '聽歌學韓文')));
 
   app.append(h('div', { class: 'town' },
     h('div', { class: 'town-map-col' }, top, timeBar, map),

@@ -26,6 +26,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--cream); color: var(--ink);
@@ -182,6 +183,18 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
 .hint { margin-top: 8px; font-size: 14px; color: var(--muted); }
 .hint summary { cursor: pointer; min-height: 32px; }
 .result-big { font-family: var(--font-px); font-size: 40px; color: var(--forest); text-align: center; margin: 8px 0; }
+
+/* ---- 小遊戲 ---- */
+.match-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.match-col { display: flex; flex-direction: column; gap: 8px; }
+.match-btn { text-align: center; }
+.option.sel { border-color: var(--fox); background: #FBEBDD; }
+.memory-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mem-card { min-height: 72px; border-radius: 12px; border: 2px solid var(--sage); background: var(--forest); color: var(--cream); font-size: 15px; cursor: pointer; padding: 6px; }
+.mem-card.up { background: var(--white); color: var(--ink); }
+.mem-card.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ink); }
+.mem-back { font-family: var(--font-px); font-size: 22px; color: var(--butter); }
+@media (min-width: 640px) { .memory-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* ---- 單字卡（複習） ---- */
 .flash { background: var(--white); border-radius: 20px; box-shadow: var(--shadow); padding: 24px 18px; text-align: center; }
