@@ -82,12 +82,63 @@ export function iconEl(name, fallbackSvg, size = 24) {
   return fallbackSvg ? svg(fallbackSvg) : null;
 }
 
-// 建築室內場景：放在功能頁頂端當橫幅；主題沒有提供就不顯示
-export function interiorBanner(id) {
-  const u = resolve('interiors', id);
-  if (!u) return document.createTextNode(''); // 沒有圖片時回傳空節點，避免畫面出現 null
-  return h('figure', { class: 'scene-banner' }, h('img', { src: u, alt: '', decoding: 'async', loading: 'lazy' }));
+// 建築室內場景：功能頁頂端的「場景圖＋角色＋對話框」。
+// 三個位置都已預留，美術主題提供哪一張就顯示哪一張：
+//   interiors.<建築 id>   室內場景圖（寬 1200、比例 12:5）
+//   characters.<角色 id>  站在場景裡說話的角色（去背 PNG／WebP）
+// 還沒有室內圖時，用這棟建築的外觀圖代替；還沒有角色圖時，小狐狸用內建圖，其他角色用名字縮寫圓章。
+// 對話內容在 content/scenes.json，換美術時不用改。
+let scenesCache = null;
+async function scenes() {
+  if (!scenesCache) scenesCache = fetch('content/scenes.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : { scenes: {} })).catch(() => ({ scenes: {} }));
+  return scenesCache;
 }
+export function characterUrl(id) { return resolve('characters', id); }
 
-// 家具（V0.5 我的小屋使用）
+export function sceneEl(id) {
+  const box = h('section', { class: 'scene', 'data-scene': id, 'aria-label': '場景對話' });
+  (async () => {
+    const sc = (await scenes()).scenes[id];
+    if (!sc || !sc.lines || !sc.lines.length) { box.remove(); return; }
+    const bg = resolve('interiors', id);
+    const b = state && state.theme.buildings && building(id);
+    const charUrl = sc.character && sc.character !== 'fox' ? characterUrl(sc.character) : null;
+    let i = 0;
+    const stage = h('div', { class: 'scene-stage' + (bg ? ' has-bg' : '') });
+    if (bg) stage.append(h('img', { class: 'scene-bg', src: bg, alt: '', decoding: 'async', loading: 'lazy' }));
+    else if (b && b.srcUrl) stage.append(h('img', { class: 'scene-bldg', src: b.srcUrl, alt: '', decoding: 'async' }));
+    const who = sc.character === 'fox' ? h('span', { class: 'scene-char scene-fox' }, foxEl('happy', 48))
+      : charUrl ? h('img', { class: 'scene-char', src: charUrl, alt: '', decoding: 'async' })
+        : h('span', { class: 'scene-char scene-avatar', lang: 'ko', 'aria-hidden': 'true' }, [...(sc.speaker.ko || '?')][0]);
+    stage.append(who);
+    const ko = h('p', { class: 'scene-ko', lang: 'ko' });
+    const zh = h('p', { class: 'scene-zh' });
+    const count = h('span', { class: 'scene-count px' });
+    const next = h('button', { class: 'scene-next', type: 'button' }, '下一句 ▸');
+    const say = h('button', { class: 'icon-btn scene-say', type: 'button', 'aria-label': '朗讀這句韓文' }, svg(ICON_SPEAKER));
+    const draw = () => { const l = sc.lines[i]; ko.textContent = l.ko; zh.textContent = l.zh || ''; count.textContent = `${i + 1}/${sc.lines.length}`; };
+    next.addEventListener('click', () => { i = (i + 1) % sc.lines.length; draw(); });
+    say.addEventListener('click', async () => { const sp = await import('./speech.js'); if (!sp.speak(ko.textContent)) say.disabled = true; });
+    draw();
+    box.append(stage, h('div', { class: 'scene-dialog' },
+      h('div', { class: 'scene-who' }, h('strong', { lang: 'ko' }, sc.speaker.ko), ' ', h('span', { class: 'muted small' }, sc.speaker.zh), count),
+      h('div', { class: 'scene-line' }, h('div', { class: 'grow' }, ko, zh), say),
+      h('div', { class: 'scene-actions' }, next)));
+  })();
+  return box;
+}
+const ICON_SPEAKER = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+// 舊名稱：保留相容
+export const interiorBanner = sceneEl;
+
+// 家具：主題有圖片就用圖片（去背、已裁邊），沒有就由小屋頁面畫色塊
 export function furnitureUrl(id) { return resolve('furniture', id); }
+// 冒險地圖背景：adventureMaps.<章節 id>，可附 nodes（關卡點座標，單位 %）
+export function adventureMap(chapterId) {
+  if (!state) return null;
+  for (const t of [state.theme, state.fallback]) {
+    const m = t.adventureMaps && t.adventureMaps[chapterId];
+    if (m) return typeof m === 'string' ? { srcUrl: url(t, m) } : { ...m, srcUrl: url(t, m.src) };
+  }
+  return null;
+}

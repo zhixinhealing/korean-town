@@ -44,7 +44,7 @@ export async function render({ app }) {
     }));
   };
 
-  app.append(pageHeader('商店', '상점'), art.interiorBanner('shop'),
+  app.append(pageHeader('商店', '상점'), art.sceneEl('shop'),
     h('div', { class: 'card row gap' }, h('span', null, '持有金幣'), svg(ICON.coin), coinsEl, h('span', { class: 'grow' }), h('a', { class: 'btn btn-soft btn-sm', href: '#/home' }, '我的小屋')),
     h('p', { class: 'note' }, '學習獲得的金幣可以兌換家具與小狐狸配件。所有道具都是虛擬獎勵，不需要真實付費。沒有正式美術圖時，以色塊和名稱暫時顯示。'),
     tabs, grid);

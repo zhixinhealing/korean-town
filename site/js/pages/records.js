@@ -65,7 +65,7 @@ export async function render({ app }) {
   exportBtn.addEventListener('click', async () => download(`${T.zh}教材-${today()}.json`, JSON.stringify({ app: 'korean-town', kind: 'media-export', exportedAt: new Date().toISOString(), items: await M.listMedia(type) }, null, 1)));
 
   app.append(pageHeader(`${T.zh}・${isVideo ? '韓文影音學習' : '聽歌學韓文'}`, T.ko),
-    art.interiorBanner(T.id),
+    art.sceneEl(T.id),
     h('div', { class: 'row gap', style: 'margin-bottom:12px' },
       h('a', { class: 'btn btn-primary', href: `#/media-edit/new-${type}` }, `＋ 新增${T.item}`), importBtn, exportBtn,
       h('a', { class: 'btn btn-ghost btn-sm', href: '#/prompts' }, 'AI 提示詞')),

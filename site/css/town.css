@@ -25,7 +25,7 @@ html[data-art-rendering="pixelated"] .map img, html[data-art-rendering="pixelate
 .t-night .bd-img { filter: brightness(.8) saturate(.85); }
 .t-evening .bd-img { filter: saturate(1.1) sepia(.12); }
 .sign { position: absolute; height: auto; pointer-events: none; }
-.bd-label { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; }
+.bd-label { position: absolute; width: max-content; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; }
 .nm { background: var(--paper); border: 2px solid var(--forest); border-radius: 10px; padding: 2px 9px; font-size: 13px; color: var(--ink); white-space: nowrap; box-shadow: 0 2px 0 var(--forest); line-height: 1.5; }
 .nm-ko { font-weight: 700; }
 .soon-tag { font-size: 11px; background: var(--butter); color: #5A4632; border-radius: 8px; padding: 0 6px; white-space: nowrap; line-height: 1.6; }

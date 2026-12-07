@@ -51,7 +51,7 @@ export async function render({ app, params }) {
   await store.setLast('#/diary', '屋頂・韓文日記');
   const list = (await db.all('diary')).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
   const exp = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => download(`韓文日記-${today()}.json`, JSON.stringify({ app: 'korean-town', kind: 'diary-export', exportedAt: nowIso(), items: list }, null, 1)) }, '匯出日記');
-  app.append(pageHeader('屋頂・韓文日記', '옥상'), art.interiorBanner('rooftop'),
+  app.append(pageHeader('屋頂・韓文日記', '옥상'), art.sceneEl('rooftop'),
     h('div', { class: 'row gap', style: 'margin-bottom:12px' }, h('a', { class: 'btn btn-primary', href: '#/diary/new' }, '＋ 寫今天的日記'), list.length ? exp : null),
     list.length ? h('div', { class: 'list' }, ...list.map((e) => h('a', { class: 'list-item', href: `#/diary/${encodeURIComponent(e.id)}` },
       h('span', { class: 'li-main' }, h('span', { class: 'li-title' }, prettyDate(e.date), e.mood ? `・${e.mood}` : ''), h('span', { class: 'li-sub', lang: 'ko' }, e.ko.slice(0, 40))),

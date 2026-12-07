@@ -45,8 +45,11 @@ for (const group of Object.keys(WIDTH)) {
       continue;
     }
     const out = join(OUT, group, basename(f, '.png') + '.webp');
-    const info = await sharp(input).resize({ width: WIDTH[group], withoutEnlargement: true }).webp({ quality: 85, alphaQuality: 90 }).toFile(out);
-    total += info.size; console.log('✓', f, info.size);
+    // 建築、家具：先裁掉四周透明邊，theme.json 的 w/h 就等於看得到的建築大小
+    const trim = group === 'buildings' || group === 'furniture';
+    const buf = trim ? await sharp(input).trim({ threshold: 1 }).png().toBuffer() : input;
+    const info = await sharp(buf).resize({ width: WIDTH[group], withoutEnlargement: true }).webp({ quality: 84, alphaQuality: 90 }).toFile(out);
+    total += info.size; console.log('✓', f, info.size, `${info.width}×${info.height}`, trim ? `（寬高比 ${(info.width / info.height).toFixed(3)}）` : '');
   }
 }
 console.log(`完成，共 ${(total / 1024 / 1024).toFixed(2)} MB。接著請更新 site/assets/art/${theme}/theme.json。`);

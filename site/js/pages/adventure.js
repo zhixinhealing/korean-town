@@ -1,10 +1,10 @@
 // 冒險中心：冒險地圖（章節與關卡）、星數與最佳成績、自由練習、我的單字練功場、匯入關卡包。
-import { h, pageHeader, toast, pickFile, readFileText } from '../core/ui.js';
+import { h, svg, pageHeader, toast, pickFile, readFileText } from '../core/ui.js';
 import * as art from '../core/art.js';
 import * as A from '../core/adventure.js';
 import * as db from '../core/db.js';
 import { starText } from '../core/games.js';
-import { setLast } from '../core/store.js';
+import { setLast, getSettings, saveSettings } from '../core/store.js';
 
 export async function render({ app }) {
   await setLast('#/adventure', '冒險中心・冒險地圖');
@@ -30,16 +30,58 @@ export async function render({ app }) {
       h('span', { class: 'level-stars', 'aria-label': p ? `最佳 ${p.bestStars} 顆星` : '尚未挑戰' }, p ? starText(p.bestStars || 0) : '—'));
   };
 
-  app.append(pageHeader('冒險中心・韓文闖關', '모험 센터'), art.interiorBanner('adventure'),
-    h('p', { class: 'note' }, '所有關卡都已開放，可以自由選擇。建議依順序挑戰；答對 60% 以上就算過關，可以無限次重玩。答錯的題目會自動加入錯題本。'),
-    h('a', { class: 'menu-card', href: vocabN >= 4 ? '#/level/my-practice' : '#/bookstore', style: 'margin:14px 0' },
-      h('strong', null, '我的單字練功場'), h('span', { class: 'small' }, vocabN >= 4 ? `用你學過的 ${vocabN} 個單字隨機出題` : '單字庫至少要有 4 個單字才能開始，先去讀每日教材或學一首歌吧')),
-    ...chs.map((c) => {
+  // 闖關地圖：主題有章節地圖圖片（adventureMaps.<章節 id>）時，關卡點放在圖上；
+  // 沒有圖片時，自動排成一條蜿蜒小路。座標單位都是百分比，之後換正式地圖不用改程式。
+  const AUTO_STEP = 92;
+  const mapView = (c) => {
+    const am = art.adventureMap(c.id);
+    const n = c.levels.length;
+    const custom = (am && am.nodes) || (c.map && c.map.nodes) || null;
+    const zig = [22, 50, 78, 50];
+    const autoH = n * AUTO_STEP + 24;
+    const pts = c.levels.map((l, i) => custom && custom[i] ? { x: custom[i][0], y: custom[i][1] } : { x: zig[i % 4], y: ((i * AUTO_STEP + 52) / autoH) * 100 });
+    const box = h('div', { class: 'adv-map' + (am ? ' has-art' : ''), style: am ? `aspect-ratio:${am.w || 3}/${am.h || 4}` : `height:${autoH}px` });
+    if (am) box.append(h('img', { class: 'adv-map-bg', src: am.srcUrl, alt: '', decoding: 'async', loading: 'lazy' }));
+    const H = am ? 100 : autoH;
+    const toY = (p) => (am ? p.y : (p.y / 100) * autoH);
+    box.append(svg(`<svg class="adv-trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((p) => `${p.x},${toY(p).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline points="${pts.map((p) => `${p.x},${toY(p).toFixed(1)}`).join(' ')}" fill="none" stroke="#FFF8EE" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`));
+    const nextIdx = c.levels.findIndex((l) => !(prog.get(l.id) || {}).bestStars);
+    c.levels.forEach((l, i) => {
+      const p = prog.get(l.id);
+      const stars = p ? p.bestStars || 0 : 0;
+      const pt = pts[i];
+      box.append(h('a', { class: 'adv-node' + (l.boss ? ' boss' : '') + (stars ? ' cleared' : '') + (i === nextIdx ? ' next' : ''), href: `#/level/${encodeURIComponent(l.id)}`,
+        style: `left:${pt.x}%;top:${pt.y}%`, 'aria-label': `第 ${i + 1} 關 ${l.title}${l.boss ? '（魔王關）' : ''}，${p ? `最佳 ${stars} 顆星` : '尚未挑戰'}` },
+        h('span', { class: 'adv-dot px' }, l.boss ? 'BOSS' : String(i + 1)),
+        h('span', { class: 'adv-cap' }, h('span', { class: 'adv-title' }, l.title), h('span', { class: 'adv-stars' }, p ? starText(stars) : '')),
+        i === nextIdx ? h('span', { class: 'adv-fox', 'aria-hidden': 'true' }, art.foxEl('cheer', 34)) : null));
+    });
+    return box;
+  };
+  const settings = await getSettings();
+  let view = settings.adventureView === 'list' ? 'list' : 'map';
+  const chapterBox = h('div');
+  const viewBar = h('div', { class: 'view-toggle', role: 'group', 'aria-label': '顯示方式', style: 'margin:0 0 12px' });
+  const drawChapters = () => {
+    viewBar.replaceChildren(...[['map', '闖關地圖'], ['list', '關卡清單']].map(([k, label]) => {
+      const b = h('button', { type: 'button', class: 'seg-btn' + (view === k ? ' on' : ''), 'aria-pressed': String(view === k) }, label);
+      b.addEventListener('click', async () => { view = k; await saveSettings({ adventureView: k }); drawChapters(); });
+      return b;
+    }));
+    chapterBox.replaceChildren(...chs.map((c) => {
       const cleared = c.levels.filter((l) => (prog.get(l.id) || {}).bestStars).length;
       return h('section', { class: 'card chapter' },
         h('div', { class: 'row gap' }, h('h2', { class: 'grow', style: 'margin:0' }, c.title), c.origin === 'user' ? h('span', { class: 'chip' }, '匯入') : null, h('span', { class: 'chip' }, `${cleared} / ${c.levels.length} 關`)),
         h('p', { class: 'muted small', lang: 'ko' }, c.ko || ''),
-        h('div', { class: 'level-path' }, ...c.levels.map(levelNode)));
-    }),
+        view === 'map' ? mapView(c) : h('div', { class: 'level-path' }, ...c.levels.map(levelNode)));
+    }));
+  };
+  drawChapters();
+
+  app.append(pageHeader('冒險中心・韓文闖關', '모험 센터'), art.sceneEl('adventure'),
+    h('p', { class: 'note' }, '所有關卡都已開放，可以自由選擇。建議依順序挑戰；答對 60% 以上就算過關，可以無限次重玩。答錯的題目會自動加入錯題本。'),
+    h('a', { class: 'menu-card', href: vocabN >= 4 ? '#/level/my-practice' : '#/bookstore', style: 'margin:14px 0' },
+      h('strong', null, '我的單字練功場'), h('span', { class: 'small' }, vocabN >= 4 ? `用你學過的 ${vocabN} 個單字隨機出題` : '單字庫至少要有 4 個單字才能開始，先去讀每日教材或學一首歌吧')),
+    viewBar, chapterBox,
     h('div', { class: 'row gap', style: 'margin-top:12px' }, importBtn, h('a', { class: 'btn btn-ghost btn-sm', href: '#/prompts?type=adventure' }, '用 AI 產生新關卡')));
 }

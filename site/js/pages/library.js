@@ -69,7 +69,7 @@ export async function render({ app, query }) {
   drawTabs();
   app.append(
     pageHeader('圖書館', '도서관'),
-    art.interiorBanner('library'),
+    art.sceneEl('library'),
     tabs,
     h('div', { class: 'stack' }, search,
       h('div', { class: 'row gap' }, h('div', { class: 'grow' }, famSel), h('div', { class: 'grow' }, srcSel), h('div', { class: 'grow' }, themeSel)),

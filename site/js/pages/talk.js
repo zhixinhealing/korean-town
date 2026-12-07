@@ -53,7 +53,7 @@ async function renderList(app, list) {
     await db.put('userPacks', { id: 'talk-' + (p.id || Date.now()), kind: 'talk-pack', data: p });
     toast(`已匯入 ${p.scenarios.length} 個情境`); location.reload();
   });
-  app.append(pageHeader('咖啡廳・情境會話', '카페'), art.interiorBanner('cafe'),
+  app.append(pageHeader('咖啡廳・情境會話', '카페'), art.sceneEl('cafe'),
     h('p', { class: 'note' }, '選一個情境，和店員、朋友或同事對話。每一題答錯都會說明原因；對話中可以切換敬語、半語與正式說法。基礎版本使用預設對話，未來可串接 AI 自由會話與語音辨識（尚未啟用）。'),
     h('div', { class: 'list', style: 'margin-top:14px' }, ...list.map((s) => {
       const p = prog.get(s.id);

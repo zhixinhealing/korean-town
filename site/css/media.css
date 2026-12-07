@@ -37,7 +37,8 @@
 .print-card { display: none; }
 @media print {
   body.printing-card > *:not(.print-card) { display: none !important; }
-  body.printing-card .print-card { display: block; width: 100%; max-width: 180mm; margin: 0 auto; }
+  body.printing-card .print-card { display: block; width: auto; height: auto; max-width: 180mm; max-height: 265mm; margin: 0 auto; }
+  @page { margin: 12mm; }
 }
 @media (min-width: 900px) {
   .player-layout { flex-direction: row; align-items: flex-start; }

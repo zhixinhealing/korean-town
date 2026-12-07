@@ -9,6 +9,18 @@ import { createSnapshot } from './core/backup.js';
 import { loadArt, iconEl } from './core/art.js';
 import { getSettings } from './core/store.js';
 
+// ---- 防呆：append / replaceChildren 收到 null、undefined、false 時直接略過 ----
+// 瀏覽器原本會把 null 當成文字「null」顯示在畫面上；這裡統一擋掉，避免任何頁面再出現 null 字樣。
+for (const proto of [Element.prototype, DocumentFragment.prototype]) {
+  for (const name of ['append', 'prepend', 'replaceChildren']) {
+    const orig = proto[name];
+    if (orig.nullSafe) continue; // 已經處理過（例如測試工具先裝了檢查版本）
+    const safe = function (...nodes) { return orig.apply(this, nodes.filter((n) => n !== null && n !== undefined && n !== false)); };
+    safe.nullSafe = true;
+    proto[name] = safe;
+  }
+}
+
 // ---- 路由表：group 決定底部導覽列哪一個按鈕亮起 ----
 route('', () => import('./pages/town.js'), 'town');
 route('town', () => import('./pages/town.js'), 'town');

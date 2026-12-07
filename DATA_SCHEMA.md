@@ -77,6 +77,7 @@
 
 - `town.json`：小鎮建築的功能設定（`id`、`ko`、`zh`、`desc`、`route`、`status: open|soon`、`version`、`featured` 名牌顏色、`icon`）。建築的圖片、位置與點擊範圍屬於美術主題，見 ART_SPEC.md 第八節
 - `greetings.json`：小狐狸問候（`when`、`mood`、`ko`、`zh`）
+- `scenes.json`：各建築室內頁的場景對話：`scenes.<建築id>` = `speaker`（`ko`、`zh`）、`character`（角色圖 id，`fox` 表示小狐狸）、`lines[]`（`ko`、`zh`）
 - `changelog.json`：網站內的更新紀錄與未來開發清單
 
 ---
@@ -97,7 +98,7 @@
 
 ### 冒險章節（`content/adventure/`）
 
-`index.json` 列出章節；每個章節：`kind: "adventure-chapter"`、`id`、`title`、`ko`、`levels[]`。關卡：`id`、`title`、`ko`、`intro`、`boss`、`stages[]`：
+`index.json` 列出章節；每個章節：`kind: "adventure-chapter"`、`id`、`title`、`ko`、`levels[]`，選填 `map.nodes`（闖關地圖上每關的 `[左%, 上%]`；美術主題的 `adventureMaps` 有設定時以主題為準，兩邊都沒有時自動排成蜿蜒小路）。關卡：`id`、`title`、`ko`、`intro`、`boss`、`stages[]`：
 
 - `{ "game": "match" | "memory", "pairs": [{ "ko", "zh" }] }`
 - `{ "game": "spell", "items": [{ "word", "zh" }] }`
@@ -126,7 +127,7 @@
 
 | 資料表 | 主鍵 | 內容 |
 | --- | --- | --- |
-| `kv` | `key` | `settings` 設定（含 `artTheme` 美術主題）、`profile` 程度與個人檔案、`deviceId` 裝置識別碼、`last` 上次學習位置、`lastBackupAt`、`appVersion` |
+| `kv` | `key` | `settings` 設定（含 `artTheme` 美術主題、`adventureView` 冒險中心顯示方式 map／list）、`profile` 程度與個人檔案、`deviceId` 裝置識別碼、`last` 上次學習位置、`lastBackupAt`、`appVersion` |
 | `vocab` | `id` = `v:原形` | `lemma`、`senses[]`（`meaning`、`pos`，同一單字的不同詞義）、`pronunciation`、`soundChange`、`collocations[]`、`conjugations[]`、`examples[]`、`sources[]`（`type`、`id`、`title`、`theme`）、`themes[]`、`familiarity`（0–4）、`notes`、`addedDate` |
 | `grammar` | `id` = `g:形式` | `form`、`meaning`、`altMeanings[]`、`usage`、`attach`、`batchim`、`mistakes[]`、`similar[]`、`examples[]`、`sources[]`、`familiarity`、`notes`、`addedDate` |
 | `srs` | `id` = `vocab:…`／`grammar:…` | `type`、`refId`、`stage`（0–4，對應 1、3、7、14、30 天）、`due`、`reps`、`lapses`、`correct`、`wrong`、`lastResult`、`mastered` |
@@ -143,7 +144,7 @@
 | `talkProgress` | `scenarioId` | `plays`、`bestAcc`、`lastRegister` |
 | `diary` | `id` | `date`、`mood`、`ko` 原始版本、`zhIntent`、`learned`、`wantWords`、`wantGrammar`、`reflection`、`revisions[]`（`ko`、`note`、`at`） |
 | `inventory` | `itemId` | 擁有的家具與配件（`source`：starter／shop） |
-| `room` | `key` | `state`：`layout`、`placed`（位置 → 物品）、`foxName`、`foxAcc` |
+| `room` | `key` | `state`：`layout`、`placed`（位置 → 物品）、`free`（選填，自由擺放：`free.<配置>.<位置>` = `[左%, 上%]`，沒有時用配置的預設位置）、`foxName`、`foxAcc` |
 | `userPacks` | `id` | 匯入的冒險章節（`adventure-chapter`）與會話情境包（`talk-pack`） |
 
 ### 規則

@@ -20,7 +20,7 @@ export async function render({ app }) {
   const themeSel = h('select', { class: 'select', 'aria-label': '選擇複習主題' }, ...Object.entries(THEMES).map(([k, v]) => h('option', { value: k }, v)));
 
   app.append(pageHeader('自習室', '공부방'),
-    art.interiorBanner('study'),
+    art.sceneEl('study'),
     h('div', { class: 'menu-grid' },
       card('#/review?mode=due', '今日待複習', due, due ? '依 1、3、7、14、30 天安排' : '今天沒有待複習項目'),
       card('#/mistakes', '錯題本', mistakes.length, '答錯的題目都在這裡'),

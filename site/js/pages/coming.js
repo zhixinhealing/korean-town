@@ -19,7 +19,7 @@ export async function render({ app, params }) {
   if (!b) { location.replace('#/'); return; }
   const a = art.building(b.id);
   app.append(pageHeader(`${b.zh}`, b.ko),
-    art.interiorBanner(b.id),
+    art.sceneEl(b.id),
     h('div', { class: 'card', style: 'text-align:center' },
       h('div', { class: 'row', style: 'justify-content:center;gap:16px;align-items:flex-end' },
         a ? h('img', { class: 'coming-bd', src: a.srcUrl, alt: '', width: 128, height: Math.round(128 * a.h / a.w) }) : null,

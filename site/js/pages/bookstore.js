@@ -34,7 +34,7 @@ export async function render({ app, query }) {
 
   app.append(
     pageHeader('書店・每日教材', '서점'),
-    art.interiorBanner('bookstore'),
+    art.sceneEl('bookstore'),
     h('div', { class: 'row gap', style: 'margin-bottom:12px' },
       h('div', { class: 'grow' }, themeSel), h('div', { class: 'grow' }, dateInput),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { date = ''; theme = ''; dateInput.value = ''; themeSel.value = ''; draw(); } }, '清除')),
