@@ -66,6 +66,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .hud-menu { width: 44px; height: 44px; border-radius: 12px; background: var(--forest-2); color: var(--cream); display: flex; align-items: center; justify-content: center; }
 
 /* ---- 主內容與底部導覽 ---- */
+main:focus, main:focus-visible { outline: none; }
 main { display: block; max-width: 1100px; margin: 0 auto; padding: 14px 14px calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom)); outline: none; }
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
