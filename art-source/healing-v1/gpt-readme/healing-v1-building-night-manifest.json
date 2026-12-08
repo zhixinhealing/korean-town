@@ -1,0 +1,105 @@
+{
+  "theme": "healing-v1",
+  "assets": [
+    {
+      "id": "adventure",
+      "filename": "bldg-adventure-night.png",
+      "day_source": "bldg-adventure.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_matches_day": true
+    },
+    {
+      "id": "bookstore",
+      "filename": "bldg-bookstore-night.png",
+      "day_source": "bldg-bookstore.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_matches_day": true
+    },
+    {
+      "id": "cafe",
+      "filename": "bldg-cafe-night.png",
+      "day_source": "bldg-cafe.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_matches_day": true
+    },
+    {
+      "id": "cinema",
+      "filename": "bldg-cinema-night.png",
+      "day_source": "bldg-cinema.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_matches_day": true
+    },
+    {
+      "id": "home",
+      "filename": "bldg-home-night.png",
+      "day_source": "bldg-home.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_matches_day": true
+    },
+    {
+      "id": "library",
+      "filename": "bldg-library-night.png",
+      "day_source": "bldg-library.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_matches_day": true
+    },
+    {
+      "id": "records",
+      "filename": "bldg-records-night.png",
+      "day_source": "bldg-records.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_matches_day": true
+    },
+    {
+      "id": "rooftop",
+      "filename": "bldg-rooftop-night.png",
+      "day_source": "bldg-rooftop.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_matches_day": true
+    },
+    {
+      "id": "shop",
+      "filename": "bldg-shop-night.png",
+      "day_source": "bldg-shop.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_matches_day": true
+    },
+    {
+      "id": "study",
+      "filename": "bldg-study-night.png",
+      "day_source": "bldg-study.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "color_mode": "RGBA",
+      "alpha_matches_day": true
+    }
+  ]
+}
