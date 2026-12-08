@@ -45,3 +45,36 @@
   .player-main { flex: 3; min-width: 0; }
   .player-side { flex: 2; min-width: 0; }
 }
+
+/* 唱片行首頁：精選歌曲卡片 */
+.song-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+@media (min-width: 720px) { .song-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.song-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--white); border: 2px solid var(--warm-gray); border-radius: var(--radius); overflow: hidden; transition: transform .15s, border-color .15s; }
+.song-card:hover, .song-card:focus-visible { border-color: var(--sage); transform: translateY(-2px); }
+.song-cover { position: relative; display: block; aspect-ratio: 16 / 9; background: var(--warm-gray); }
+.song-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.song-play { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; background: var(--forest); color: var(--cream); display: flex; align-items: center; justify-content: center; font-size: 14px; box-shadow: var(--shadow); }
+.song-meta { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; min-width: 0; }
+.song-title { font-weight: 700; color: var(--forest); font-size: 16px; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.song-artist { font-size: 13px; color: var(--muted); }
+.song-tags { margin-top: 4px; flex-wrap: wrap; gap: 4px; }
+.chip-diff { background: var(--cream); color: var(--wood); }
+.manage-box { margin-top: 14px; }
+.manage-box summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; color: var(--forest); }
+
+/* 播放頁：段落列、目前重點、播放鍵、換一首 */
+.cc-tip { margin: 0 0 8px; }
+.seg-list { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: thin; }
+.seg-chip { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px; border-radius: 999px; border: 2px solid var(--warm-gray); background: var(--white); cursor: pointer; font-size: 13px; color: var(--ink); }
+.seg-chip.on { border-color: var(--forest); background: var(--forest); color: var(--cream); }
+.seg-n { font-family: var(--font-px); font-weight: 700; }
+.seg-t { opacity: .7; font-size: 12px; }
+.seg-info { margin: 10px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seg-focus { margin: 6px 0 0; font-size: 17px; color: var(--wood); }
+.seg-focus[hidden] { display: none; }
+.self-made { background: var(--cream); color: var(--wood); font-weight: 400; }
+.transport .play-btn { flex: 1.4 1 auto; font-size: 17px; }
+.song-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.strip-item { flex: 0 0 132px; display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+.strip-item img { width: 132px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--warm-gray); }
+.strip-t { font-weight: 700; color: var(--forest); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -1,0 +1,235 @@
+{
+ "kind": "media",
+ "schemaVersion": 1,
+ "id": "builtin-you-were-beautiful",
+ "type": "song",
+ "builtin": true,
+ "title": {
+  "ko": "예뻤어",
+  "alt": "曾經很美 You Were Beautiful"
+ },
+ "artist": "DAY6 데이식스",
+ "youtube": "https://www.youtube.com/watch?v=BS7tz2rAOSA",
+ "cover": null,
+ "category": "抒情",
+ "difficulty": "初中級",
+ "group": "slow",
+ "intro": "DAY6 的代表抒情歌，回想過去的戀人與那段日子。適合學回憶、過去式和半語。",
+ "favorite": false,
+ "source": {
+  "lyrics": "none",
+  "note": "歌詞請看影片的韓文字幕（CC）。本站的例句、單字與文法解說都是自編，不含歌詞。"
+ },
+ "notes": "時間點為估計值，可在「編輯時間軸」微調。",
+ "segments": [
+  {
+   "id": "s1",
+   "start": 0,
+   "end": 50,
+   "label": "開頭",
+   "focus": "回憶浮現",
+   "ko": "가끔 그때 사진을 보면 기억이 떠올라요.",
+   "zh": "偶爾看那時候的照片，記憶就會浮現。",
+   "words": [
+    {
+     "lemma": "기억",
+     "meaning": "記憶",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "가끔",
+     "meaning": "偶爾",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "떠오르다",
+     "meaning": "浮現、想起",
+     "pos": "動詞（르不規則）"
+    },
+    {
+     "lemma": "그때",
+     "meaning": "那時候",
+     "pos": "名詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)면",
+     "meaning": "如果…、一…就…",
+     "note": "表示條件。也常用在「每次做A就會B」的習慣。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s2",
+   "start": 50,
+   "end": 100,
+   "label": "主歌一",
+   "focus": "你笑的樣子",
+   "ko": "어릴 때 자주 가던 빵집이 아직 있어요.",
+   "zh": "小時候常去的麵包店還在。",
+   "words": [
+    {
+     "lemma": "웃음",
+     "meaning": "笑容",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "모습",
+     "meaning": "樣子",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "눈빛",
+     "meaning": "眼神",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "기억나다",
+     "meaning": "記得、想起來",
+     "pos": "動詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-던",
+     "meaning": "（以前）常…的",
+     "note": "回想過去反覆發生、或沒有結束的事，用來修飾名詞。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s3",
+   "start": 100,
+   "end": 155,
+   "label": "副歌",
+   "focus": "「曾經很美」的變化",
+   "ko": "어제 본 하늘이 정말 예뻤어.",
+   "zh": "昨天看到的天空真的好美。",
+   "words": [
+    {
+     "lemma": "예쁘다",
+     "meaning": "漂亮",
+     "pos": "形容詞（으脫落）",
+     "example": {
+      "ko": "꽃이 예뻐요.",
+      "zh": "花很漂亮。"
+     }
+    },
+    {
+     "lemma": "정말",
+     "meaning": "真的",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "하늘",
+     "meaning": "天空",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "고맙다",
+     "meaning": "感謝",
+     "pos": "形容詞（ㅂ不規則）"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-았/었어",
+     "meaning": "過去式（半語）",
+     "note": "예쁘다＋었어：語幹的 ㅡ 脫落，變成 예뻤어。對朋友或親近的人說。"
+    }
+   ],
+   "chorus": true,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s4",
+   "start": 155,
+   "end": 215,
+   "label": "主歌二",
+   "focus": "時間過去了",
+   "ko": "한국어를 배운 지 일 년이 됐어요.",
+   "zh": "我學韓文已經一年了。",
+   "words": [
+    {
+     "lemma": "지나다",
+     "meaning": "經過、過去",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "시간",
+     "meaning": "時間",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "추억",
+     "meaning": "回憶",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "아직",
+     "meaning": "還、仍然",
+     "pos": "副詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)ㄴ 지 (시간)이 되다",
+     "meaning": "做…已經（多久）了",
+     "note": "表示從某件事開始到現在經過的時間。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s5",
+   "start": 215,
+   "end": 9999,
+   "label": "尾聲",
+   "focus": "多虧了那段日子",
+   "ko": "친구 덕분에 즐거운 하루를 보냈어요.",
+   "zh": "多虧朋友，我度過了開心的一天。",
+   "words": [
+    {
+     "lemma": "덕분",
+     "meaning": "多虧、托福",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "행복하다",
+     "meaning": "幸福",
+     "pos": "形容詞"
+    },
+    {
+     "lemma": "날들",
+     "meaning": "日子們",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "보내다",
+     "meaning": "度過（時間）",
+     "pos": "動詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "N 덕분에",
+     "meaning": "多虧了…",
+     "note": "把好結果歸功於某人或某事。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  }
+ ]
+}

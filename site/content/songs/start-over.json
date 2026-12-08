@@ -1,0 +1,240 @@
+{
+ "kind": "media",
+ "schemaVersion": 1,
+ "id": "builtin-start-over",
+ "type": "song",
+ "builtin": true,
+ "title": {
+  "ko": "시작",
+  "alt": "開始 Start Over"
+ },
+ "artist": "가호 Gaho",
+ "youtube": "https://www.youtube.com/watch?v=6LDg0YGYVw4",
+ "cover": null,
+ "category": "OST",
+ "difficulty": "中級",
+ "group": "ost",
+ "intro": "韓劇《梨泰院 Class》主題曲，充滿衝勁。適合學夢想、勇氣、堅持相關的詞。",
+ "favorite": false,
+ "source": {
+  "lyrics": "none",
+  "note": "歌詞請看影片的韓文字幕（CC）。本站的例句、單字與文法解說都是自編，不含歌詞。"
+ },
+ "notes": "時間點為估計值，可在「編輯時間軸」微調。",
+ "segments": [
+  {
+   "id": "s1",
+   "start": 0,
+   "end": 40,
+   "label": "開頭",
+   "focus": "新的開始讓人心動",
+   "ko": "봄은 늘 사람을 설레게 해요.",
+   "zh": "春天總是讓人心動。",
+   "words": [
+    {
+     "lemma": "새롭다",
+     "meaning": "新的",
+     "pos": "形容詞（ㅂ不規則）"
+    },
+    {
+     "lemma": "시작",
+     "meaning": "開始",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "설레다",
+     "meaning": "心動、期待",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "시계",
+     "meaning": "時鐘、手錶",
+     "pos": "名詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-게 하다",
+     "meaning": "使、讓（某人）…",
+     "note": "表示使役。例：웃게 해요（讓人笑）。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s2",
+   "start": 40,
+   "end": 80,
+   "label": "主歌一",
+   "focus": "界線與人生",
+   "ko": "길에서 뛰지 마세요.",
+   "zh": "請不要在路上奔跑。",
+   "words": [
+    {
+     "lemma": "선",
+     "meaning": "線、界線",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "넘다",
+     "meaning": "越過",
+     "pos": "動詞",
+     "example": {
+      "ko": "출발선을 넘으면 경기가 시작돼요.",
+      "zh": "越過起跑線比賽就開始了。"
+     }
+    },
+    {
+     "lemma": "삶",
+     "meaning": "人生、生活",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "원망하다",
+     "meaning": "埋怨",
+     "pos": "動詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-지 마세요",
+     "meaning": "請不要…",
+     "note": "禮貌的禁止。半語是 -지 마。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s3",
+   "start": 80,
+   "end": 130,
+   "label": "副歌",
+   "focus": "就算累也要勇氣",
+   "ko": "조금 지쳐도 오늘은 끝까지 해 볼래요.",
+   "zh": "就算有點累，今天也想做到最後。",
+   "words": [
+    {
+     "lemma": "지치다",
+     "meaning": "疲憊",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "쓰러지다",
+     "meaning": "倒下",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "이유",
+     "meaning": "理由",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "변명",
+     "meaning": "藉口",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "용기",
+     "meaning": "勇氣",
+     "pos": "名詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-아/어도",
+     "meaning": "即使…也",
+     "note": "表示讓步：前面的情況不影響後面的結果。"
+    }
+   ],
+   "chorus": true,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s4",
+   "start": 130,
+   "end": 175,
+   "label": "主歌二",
+   "focus": "夢想變得更堅定",
+   "ko": "계획한 대로 천천히 해 봐요.",
+   "zh": "照計畫慢慢來試試看。",
+   "words": [
+    {
+     "lemma": "꿈",
+     "meaning": "夢想",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "응원하다",
+     "meaning": "為…加油",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "빛나다",
+     "meaning": "發光、閃耀",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "단단하다",
+     "meaning": "堅固、結實",
+     "pos": "形容詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)ㄴ/는 대로",
+     "meaning": "照著…",
+     "note": "按照前面說的方式去做。過去用 -(으)ㄴ 대로。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s5",
+   "start": 175,
+   "end": 9999,
+   "label": "尾聲",
+   "focus": "再撐一下、重新開始",
+   "ko": "오늘은 일찍 자고 싶지 않아요.",
+   "zh": "今天不想早睡。",
+   "words": [
+    {
+     "lemma": "다시",
+     "meaning": "再、重新",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "버티다",
+     "meaning": "撐住、堅持",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "잃다",
+     "meaning": "失去",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "전부",
+     "meaning": "全部",
+     "pos": "名詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-고 싶지 않다",
+     "meaning": "不想…",
+     "note": "-고 싶다 的否定。也可以說 안 -고 싶다。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  }
+ ]
+}

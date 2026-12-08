@@ -1,0 +1,231 @@
+{
+ "kind": "media",
+ "schemaVersion": 1,
+ "id": "builtin-time-of-our-life",
+ "type": "song",
+ "builtin": true,
+ "title": {
+  "ko": "한 페이지가 될 수 있게",
+  "alt": "成為一頁 Time of Our Life"
+ },
+ "artist": "DAY6 데이식스",
+ "youtube": "https://www.youtube.com/watch?v=vnS_jn2uibs",
+ "cover": null,
+ "category": "舞曲",
+ "difficulty": "初中級",
+ "group": "upbeat",
+ "intro": "DAY6 的熱門快歌，像在說「讓我們的青春成為一頁回憶」。適合學提議、目的和「成為」。",
+ "favorite": false,
+ "source": {
+  "lyrics": "none",
+  "note": "歌詞請看影片的韓文字幕（CC）。本站的例句、單字與文法解說都是自編，不含歌詞。"
+ },
+ "notes": "時間點為估計值，可在「編輯時間軸」微調。",
+ "segments": [
+  {
+   "id": "s1",
+   "start": 0,
+   "end": 40,
+   "label": "開頭",
+   "focus": "成為…",
+   "ko": "이 여행이 좋은 추억이 됐어요.",
+   "zh": "這次旅行成了美好的回憶。",
+   "words": [
+    {
+     "lemma": "페이지",
+     "meaning": "頁",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "되다",
+     "meaning": "成為、變成",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "청춘",
+     "meaning": "青春",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "여행",
+     "meaning": "旅行",
+     "pos": "名詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "N이/가 되다",
+     "meaning": "成為…",
+     "note": "注意「成為」的對象要用助詞 이/가，不是 을/를。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s2",
+   "start": 40,
+   "end": 85,
+   "label": "主歌一",
+   "focus": "一起…吧（半語）",
+   "ko": "주말에 같이 영화 보자!",
+   "zh": "週末一起看電影吧！",
+   "words": [
+    {
+     "lemma": "달리다",
+     "meaning": "奔跑",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "끝",
+     "meaning": "盡頭、最後",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "함께",
+     "meaning": "一起",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "지금",
+     "meaning": "現在",
+     "pos": "副詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-자",
+     "meaning": "一起…吧（半語）",
+     "note": "對朋友提議一起做某事。敬語說法是 -(으)ㅂ시다 或 -아/어요。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s3",
+   "start": 85,
+   "end": 130,
+   "label": "副歌",
+   "focus": "為了能夠…",
+   "ko": "모두가 들을 수 있게 크게 말해 주세요.",
+   "zh": "請大聲說，讓大家都能聽到。",
+   "words": [
+    {
+     "lemma": "남다",
+     "meaning": "留下",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "이야기",
+     "meaning": "故事",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "우리",
+     "meaning": "我們",
+     "pos": "代名詞"
+    },
+    {
+     "lemma": "크게",
+     "meaning": "大聲地、大大地",
+     "pos": "副詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)ㄹ 수 있게",
+     "meaning": "為了能夠…、讓…可以",
+     "note": "-(으)ㄹ 수 있다（能）＋ -게（使…）。歌名就是這個結構：한 페이지가 될 수 있게。"
+    }
+   ],
+   "chorus": true,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s4",
+   "start": 130,
+   "end": 180,
+   "label": "主歌二",
+   "focus": "不留遺憾",
+   "ko": "후회하지 않도록 오늘 최선을 다할게요.",
+   "zh": "為了不後悔，今天我會盡全力。",
+   "words": [
+    {
+     "lemma": "후회하다",
+     "meaning": "後悔",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "순간",
+     "meaning": "瞬間",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "빛나다",
+     "meaning": "閃耀",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "최선을 다하다",
+     "meaning": "盡全力",
+     "pos": "片語"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-도록",
+     "meaning": "為了…、以便…",
+     "note": "表示目的或程度，常和 -지 않도록（為了不…）一起出現。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s5",
+   "start": 180,
+   "end": 9999,
+   "label": "尾聲",
+   "focus": "把今天記下來",
+   "ko": "오늘 일을 일기에 적어 둘게요.",
+   "zh": "我會把今天的事記在日記裡。",
+   "words": [
+    {
+     "lemma": "기록하다",
+     "meaning": "記錄",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "적다",
+     "meaning": "寫下",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "일기",
+     "meaning": "日記",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "추억",
+     "meaning": "回憶",
+     "pos": "名詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-아/어 두다",
+     "meaning": "（先）做好放著",
+     "note": "表示做完某事並保持那個狀態，方便之後使用。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  }
+ ]
+}

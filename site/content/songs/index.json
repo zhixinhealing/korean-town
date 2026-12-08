@@ -1,0 +1,33 @@
+{
+ "groups": {
+  "slow": "慢歌",
+  "ost": "韓劇 OST",
+  "upbeat": "節奏輕快"
+ },
+ "songs": [
+  {
+   "id": "builtin-night-letter",
+   "file": "night-letter.json"
+  },
+  {
+   "id": "builtin-you-were-beautiful",
+   "file": "you-were-beautiful.json"
+  },
+  {
+   "id": "builtin-every-moment",
+   "file": "every-moment.json"
+  },
+  {
+   "id": "builtin-start-over",
+   "file": "start-over.json"
+  },
+  {
+   "id": "builtin-cheer-up",
+   "file": "cheer-up.json"
+  },
+  {
+   "id": "builtin-time-of-our-life",
+   "file": "time-of-our-life.json"
+  }
+ ]
+}

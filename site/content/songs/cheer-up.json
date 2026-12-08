@@ -1,0 +1,240 @@
+{
+ "kind": "media",
+ "schemaVersion": 1,
+ "id": "builtin-cheer-up",
+ "type": "song",
+ "builtin": true,
+ "title": {
+  "ko": "CHEER UP",
+  "alt": "加油"
+ },
+ "artist": "TWICE 트와이스",
+ "youtube": "https://www.youtube.com/watch?v=c7rCyll5AeY",
+ "cover": null,
+ "category": "舞曲",
+ "difficulty": "初級",
+ "group": "upbeat",
+ "intro": "節奏輕快的經典女團歌，主題是「電話一直響，但要矜持一點」。初學者也能跟上。",
+ "favorite": false,
+ "source": {
+  "lyrics": "none",
+  "note": "歌詞請看影片的韓文字幕（CC）。本站的例句、單字與文法解說都是自編，不含歌詞。"
+ },
+ "notes": "時間點為估計值，可在「編輯時間軸」微調。",
+ "segments": [
+  {
+   "id": "s1",
+   "start": 0,
+   "end": 40,
+   "label": "開頭",
+   "focus": "電話響了沒接到",
+   "ko": "바빠서 전화를 못 받았어요.",
+   "zh": "因為很忙，沒能接電話。",
+   "words": [
+    {
+     "lemma": "전화",
+     "meaning": "電話",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "받다",
+     "meaning": "接、收到",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "바쁘다",
+     "meaning": "忙",
+     "pos": "形容詞"
+    },
+    {
+     "lemma": "미안하다",
+     "meaning": "抱歉",
+     "pos": "形容詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-아/어서",
+     "meaning": "因為…",
+     "note": "表示原因，後面不能接命令句。"
+    },
+    {
+     "form": "못 + 動詞",
+     "meaning": "沒能、不能",
+     "note": "表示能力不足或外在原因做不到。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s2",
+   "start": 40,
+   "end": 80,
+   "label": "主歌一",
+   "focus": "每天響個不停",
+   "ko": "아침에 일찍 일어나기 싫어요.",
+   "zh": "早上不想早起。",
+   "words": [
+    {
+     "lemma": "매일",
+     "meaning": "每天",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "울리다",
+     "meaning": "（鈴聲）響",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "배터리",
+     "meaning": "電池",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "낭비",
+     "meaning": "浪費",
+     "pos": "名詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-기 싫다",
+     "meaning": "不想做…",
+     "note": "比 -고 싶지 않다 更口語、更直接。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s3",
+   "start": 80,
+   "end": 120,
+   "label": "副歌",
+   "focus": "加油！不可以…",
+   "ko": "도서관에서 크게 말하면 안 돼요.",
+   "zh": "在圖書館不可以大聲說話。",
+   "words": [
+    {
+     "lemma": "힘내다",
+     "meaning": "加油、打起精神",
+     "pos": "動詞",
+     "example": {
+      "ko": "힘내세요!",
+      "zh": "加油！"
+     }
+    },
+    {
+     "lemma": "조금만",
+     "meaning": "稍微、只要一點",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "쉽게",
+     "meaning": "輕易地",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "마음을 주다",
+     "meaning": "交出真心",
+     "pos": "片語"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)면 안 되다",
+     "meaning": "不可以…",
+     "note": "表示禁止或不被允許。"
+    }
+   ],
+   "chorus": true,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s4",
+   "start": 120,
+   "end": 165,
+   "label": "主歌二",
+   "focus": "假裝不在意",
+   "ko": "졸린데 안 졸린 척했어요.",
+   "zh": "明明很睏卻假裝不睏。",
+   "words": [
+    {
+     "lemma": "티(를) 내다",
+     "meaning": "表現出來、露出",
+     "pos": "片語"
+    },
+    {
+     "lemma": "모르다",
+     "meaning": "不知道",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "졸리다",
+     "meaning": "睏",
+     "pos": "形容詞"
+    },
+    {
+     "lemma": "척",
+     "meaning": "假裝",
+     "pos": "依存名詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)ㄴ/는 척하다",
+     "meaning": "假裝…",
+     "note": "形容詞用 -(으)ㄴ 척，動詞現在用 -는 척。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s5",
+   "start": 165,
+   "end": 9999,
+   "label": "尾聲",
+   "focus": "好事就要來了",
+   "ko": "내일은 진짜 좋은 일이 있을 거예요.",
+   "zh": "明天一定會有好事發生。",
+   "words": [
+    {
+     "lemma": "곧",
+     "meaning": "馬上、很快",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "진짜",
+     "meaning": "真的",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "좋다",
+     "meaning": "好",
+     "pos": "形容詞"
+    },
+    {
+     "lemma": "기다리다",
+     "meaning": "等待",
+     "pos": "動詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)ㄹ 거예요",
+     "meaning": "將會…（推測／計畫）",
+     "note": "對未來的推測或打算。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  }
+ ]
+}

@@ -1,0 +1,260 @@
+{
+ "kind": "media",
+ "schemaVersion": 1,
+ "id": "builtin-night-letter",
+ "type": "song",
+ "builtin": true,
+ "title": {
+  "ko": "밤편지",
+  "alt": "夜信 Through the Night"
+ },
+ "artist": "IU 아이유",
+ "youtube": "https://www.youtube.com/watch?v=BzYnNdJhZQw",
+ "cover": null,
+ "category": "抒情",
+ "difficulty": "初中級",
+ "group": "slow",
+ "intro": "像在深夜寫給喜歡的人的一封信。適合學夜晚、月光、說晚安的溫柔用語。",
+ "favorite": false,
+ "source": {
+  "lyrics": "none",
+  "note": "歌詞請看影片的韓文字幕（CC）。本站的例句、單字與文法解說都是自編，不含歌詞。"
+ },
+ "notes": "時間點為估計值，可在「編輯時間軸」微調。",
+ "segments": [
+  {
+   "id": "s1",
+   "start": 0,
+   "end": 50,
+   "label": "開頭",
+   "focus": "安靜夜晚的單字",
+   "ko": "조용한 밤에 편지를 쓰고 싶어요.",
+   "zh": "在安靜的夜晚，我想寫一封信。",
+   "words": [
+    {
+     "lemma": "밤",
+     "meaning": "夜晚",
+     "pos": "名詞",
+     "example": {
+      "ko": "밤에 별이 많아요.",
+      "zh": "晚上星星很多。"
+     }
+    },
+    {
+     "lemma": "편지",
+     "meaning": "信",
+     "pos": "名詞",
+     "example": {
+      "ko": "친구에게 편지를 받았어요.",
+      "zh": "我收到朋友的信。"
+     }
+    },
+    {
+     "lemma": "쓰다",
+     "meaning": "寫",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "조용하다",
+     "meaning": "安靜",
+     "pos": "形容詞",
+     "example": {
+      "ko": "도서관은 조용해요.",
+      "zh": "圖書館很安靜。"
+     }
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-고 싶다",
+     "meaning": "想要（做某事）",
+     "note": "接在動詞語幹後面表示自己的願望。例：가고 싶어요（想去）。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s2",
+   "start": 50,
+   "end": 100,
+   "label": "主歌一",
+   "focus": "月光、光和寄送",
+   "ko": "오늘 밤 달빛을 편지에 담아 보낼게요.",
+   "zh": "今晚我會把月光裝進信裡寄給你。",
+   "words": [
+    {
+     "lemma": "달",
+     "meaning": "月亮",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "빛",
+     "meaning": "光",
+     "pos": "名詞",
+     "example": {
+      "ko": "창문으로 빛이 들어와요.",
+      "zh": "光從窗戶照進來。"
+     }
+    },
+    {
+     "lemma": "반딧불",
+     "meaning": "螢火蟲（的光）",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "담다",
+     "meaning": "裝、盛",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "보내다",
+     "meaning": "寄、送",
+     "pos": "動詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)ㄹ게요",
+     "meaning": "我會…（向對方承諾）",
+     "note": "說話者答應對方要做的事。例：연락할게요（我會聯絡你）。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s3",
+   "start": 100,
+   "end": 150,
+   "label": "副歌",
+   "focus": "說晚安、祝好夢",
+   "ko": "오늘은 좋은 꿈을 꿨으면 좋겠어요.",
+   "zh": "希望你今天做個好夢。",
+   "words": [
+    {
+     "lemma": "꿈",
+     "meaning": "夢",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "꿈을 꾸다",
+     "meaning": "做夢",
+     "pos": "片語"
+    },
+    {
+     "lemma": "잘 자다",
+     "meaning": "睡個好覺",
+     "pos": "片語",
+     "example": {
+      "ko": "잘 자요!",
+      "zh": "晚安！"
+     }
+    },
+    {
+     "lemma": "마음",
+     "meaning": "心、心意",
+     "pos": "名詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-았/었으면 좋겠다",
+     "meaning": "希望…就好了",
+     "note": "表達對未來的期望，用過去形更有「但願」的語感。例：비가 그쳤으면 좋겠어요。"
+    }
+   ],
+   "chorus": true,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s4",
+   "start": 150,
+   "end": 210,
+   "label": "主歌二",
+   "focus": "思念與「每當」",
+   "ko": "창문을 열 때마다 네 생각이 나요.",
+   "zh": "每當我打開窗戶，就會想起你。",
+   "words": [
+    {
+     "lemma": "생각이 나다",
+     "meaning": "想起",
+     "pos": "片語"
+    },
+    {
+     "lemma": "창문",
+     "meaning": "窗戶",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "자꾸",
+     "meaning": "一直、老是",
+     "pos": "副詞",
+     "example": {
+      "ko": "자꾸 웃음이 나요.",
+      "zh": "一直忍不住笑。"
+     }
+    },
+    {
+     "lemma": "보고 싶다",
+     "meaning": "想念（想見）",
+     "pos": "片語"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)ㄹ 때마다",
+     "meaning": "每當…的時候",
+     "note": "動詞語幹＋ㄹ 때마다。例：이 노래를 들을 때마다（每次聽這首歌）。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s5",
+   "start": 210,
+   "end": 9999,
+   "label": "尾聲",
+   "focus": "溫柔的請求",
+   "ko": "내일 다시 따뜻하게 인사해 주세요.",
+   "zh": "明天請再溫暖地跟我打招呼。",
+   "words": [
+    {
+     "lemma": "따뜻하다",
+     "meaning": "溫暖",
+     "pos": "形容詞"
+    },
+    {
+     "lemma": "인사하다",
+     "meaning": "打招呼",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "천천히",
+     "meaning": "慢慢地",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "내일",
+     "meaning": "明天",
+     "pos": "名詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-아/어 주세요",
+     "meaning": "請（為我）做…",
+     "note": "禮貌地請對方幫忙。例：도와주세요（請幫幫我）。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  }
+ ]
+}

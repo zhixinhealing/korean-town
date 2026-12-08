@@ -1,0 +1,235 @@
+{
+ "kind": "media",
+ "schemaVersion": 1,
+ "id": "builtin-every-moment",
+ "type": "song",
+ "builtin": true,
+ "title": {
+  "ko": "모든 날, 모든 순간",
+  "alt": "每一天，每一刻"
+ },
+ "artist": "폴킴 Paul Kim",
+ "youtube": "https://www.youtube.com/watch?v=1q_t6RNuH8c",
+ "cover": null,
+ "category": "OST",
+ "difficulty": "初中級",
+ "group": "ost",
+ "intro": "韓劇《先接吻好嗎？》OST，這支是官方歌詞影片。旋律溫柔，適合學「每天」「守護」「謝謝你」。",
+ "favorite": false,
+ "source": {
+  "lyrics": "none",
+  "note": "歌詞請看影片的韓文字幕（CC）。本站的例句、單字與文法解說都是自編，不含歌詞。"
+ },
+ "notes": "時間點為估計值，可在「編輯時間軸」微調。",
+ "segments": [
+  {
+   "id": "s1",
+   "start": 0,
+   "end": 45,
+   "label": "開頭",
+   "focus": "能不能…",
+   "ko": "커피 없이 아침을 시작할 수 있을까요?",
+   "zh": "沒有咖啡能開始早晨嗎？",
+   "words": [
+    {
+     "lemma": "웃다",
+     "meaning": "笑",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "없이",
+     "meaning": "沒有…地",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "눈물",
+     "meaning": "眼淚",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "생각하다",
+     "meaning": "想",
+     "pos": "動詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)ㄹ 수 있다",
+     "meaning": "能、可以",
+     "note": "表示能力或可能性。疑問句 -(으)ㄹ 수 있을까요? 帶有「真的可以嗎」的猶豫。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s2",
+   "start": 45,
+   "end": 95,
+   "label": "主歌一",
+   "focus": "換我來守護",
+   "ko": "제가 점심을 살 테니까 같이 가요.",
+   "zh": "我請午餐，一起去吧。",
+   "words": [
+    {
+     "lemma": "힘들다",
+     "meaning": "辛苦",
+     "pos": "形容詞"
+    },
+    {
+     "lemma": "지키다",
+     "meaning": "守護、遵守",
+     "pos": "動詞",
+     "example": {
+      "ko": "약속을 지켜요.",
+      "zh": "遵守約定。"
+     }
+    },
+    {
+     "lemma": "이제",
+     "meaning": "現在、如今",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "사다",
+     "meaning": "買；請客",
+     "pos": "動詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-(으)ㄹ 테니까",
+     "meaning": "我會…所以（你就…）",
+     "note": "說話者表明自己的意志，後面接對對方的提議或請求。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s3",
+   "start": 95,
+   "end": 150,
+   "label": "副歌",
+   "focus": "每一天、每一刻",
+   "ko": "주말마다 함께 산책해요.",
+   "zh": "每個週末一起散步。",
+   "words": [
+    {
+     "lemma": "모든",
+     "meaning": "所有的",
+     "pos": "冠形詞"
+    },
+    {
+     "lemma": "날",
+     "meaning": "日子、天",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "순간",
+     "meaning": "瞬間、時刻",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "함께",
+     "meaning": "一起",
+     "pos": "副詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "N마다",
+     "meaning": "每個…",
+     "note": "接在名詞後面表示「每一」。例：날마다（每天）、아침마다（每天早上）。"
+    }
+   ],
+   "chorus": true,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s4",
+   "start": 150,
+   "end": 200,
+   "label": "主歌二",
+   "focus": "懷抱與感謝",
+   "ko": "늘 응원해 줘서 고마워요.",
+   "zh": "謝謝你一直為我加油。",
+   "words": [
+    {
+     "lemma": "품",
+     "meaning": "懷抱",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "항상",
+     "meaning": "總是",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "곁",
+     "meaning": "身邊",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "응원하다",
+     "meaning": "加油、支持",
+     "pos": "動詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-아/어 줘서 고마워요",
+     "meaning": "謝謝你為我…",
+     "note": "把對方為自己做的事放在前面，表達感謝。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  },
+  {
+   "id": "s5",
+   "start": 200,
+   "end": 9999,
+   "label": "尾聲",
+   "focus": "約定與決定",
+   "ko": "우리는 매일 일기를 쓰기로 했어요.",
+   "zh": "我們決定每天寫日記。",
+   "words": [
+    {
+     "lemma": "영원히",
+     "meaning": "永遠",
+     "pos": "副詞"
+    },
+    {
+     "lemma": "약속",
+     "meaning": "約定",
+     "pos": "名詞"
+    },
+    {
+     "lemma": "기억하다",
+     "meaning": "記得",
+     "pos": "動詞"
+    },
+    {
+     "lemma": "매일",
+     "meaning": "每天",
+     "pos": "副詞"
+    }
+   ],
+   "grammar": [
+    {
+     "form": "-기로 하다",
+     "meaning": "決定（要做…）",
+     "note": "表示自己或和別人一起做的決定。"
+    }
+   ],
+   "chorus": false,
+   "speech": null,
+   "quiz": []
+  }
+ ]
+}

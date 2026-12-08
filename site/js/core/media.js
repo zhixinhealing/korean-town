@@ -48,12 +48,32 @@ export function normalize(m) {
   return out;
 }
 
-export async function listMedia(type) {
-  return (await db.all('media')).filter((m) => !type || m.type === type)
+export async function listMedia(type, { includeBuiltin = true } = {}) {
+  return (await db.all('media')).filter((m) => (!type || m.type === type) && (includeBuiltin || !isBuiltin(m.id)))
     .sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite) || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
 }
 
-export async function getMedia(id) { const m = await db.get('media', id); return m ? normalize(m) : null; }
+// ---- 網站內建歌曲（content/songs/，不用匯入就能看到）----
+export const SONG_GROUPS = { slow: '慢歌', ost: '韓劇 OST', upbeat: '節奏輕快' };
+let builtinCache = null;
+export function isBuiltin(id) { return String(id || '').startsWith('builtin-'); }
+export function listBuiltin() {
+  if (!builtinCache) {
+    builtinCache = fetch('content/songs/index.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : { songs: [] }))
+      .then((idx) => Promise.all((idx.songs || []).map((e) => fetch(`content/songs/${e.file}`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null))))
+      .then((list) => list.filter(Boolean).map((m) => normalize({ ...m, builtin: true })))
+      .catch(() => { builtinCache = null; return []; });
+  }
+  return builtinCache;
+}
+
+// 先找使用者自己的資料（含自訂過的內建歌），找不到再找網站內建歌曲
+export async function getMedia(id) {
+  const m = await db.get('media', id);
+  if (m) return normalize(m);
+  if (isBuiltin(id)) return (await listBuiltin()).find((x) => x.id === id) || null;
+  return null;
+}
 export async function saveMedia(m) { const n = normalize(m); delete n.youtubeId; return db.put('media', n); }
 export async function deleteMedia(id) { await db.del('media', id); await db.del('mediaProgress', id); }
 

@@ -41,13 +41,13 @@ const ERR = {
 };
 
 // 建立播放器。回傳控制物件；所有方法在播放器未就緒時安全地不做事。
-export async function createPlayer(el, videoId, { onReady, onState, onError, onTime } = {}) {
+export async function createPlayer(el, videoId, { onReady, onState, onError, onTime, captions = false, start = 0 } = {}) {
   const YT = await loadApi();
   let player = null, timer = null, ready = false;
   await new Promise((resolve) => {
     player = new YT.Player(el, {
       videoId, width: '100%', height: '100%',
-      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0 },
+      playerVars: captions ? { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 1, cc_lang_pref: 'ko', hl: 'ko', start: Math.floor(start) } : { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0 },
       events: {
         onReady: () => { ready = true; resolve(); onReady && onReady(); },
         onStateChange: (e) => onState && onState(e.data),
