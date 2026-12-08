@@ -367,3 +367,6 @@ html[data-art-rendering="pixelated"] .coming-bd, html[data-art-rendering="pixela
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* 舊版瀏覽器提示 */
+.old-browser { background: #FFF1D2; color: #5E4A1E; border-bottom: 2px solid #E3B860; padding: 10px 14px; font-size: 14px; text-align: center; }

@@ -1,5 +1,6 @@
 // 每日教材閱讀頁：短文、翻譯、重點、單字、文法、書面語與口語、會話、測驗、造句、舊單字複習、筆記、PDF。
 import { h, svg, pageHeader, toast, ensureCss, safeUrl, ICON, clear } from '../core/ui.js';
+import * as art from '../core/art.js';
 import { getLesson, THEMES } from '../core/content.js';
 import { speak, ttsAvailable } from '../core/speech.js';
 import { runQuiz } from '../core/quiz.js';
@@ -29,6 +30,8 @@ export async function render({ app, params, query }) {
   const src = L.source || {};
   const srcUrl = safeUrl(src.url || '');
   const head = h('header', { class: 'lesson-head' },
+    // 學習夥伴陪讀（「讀書」動作；列印時不顯示）
+    h('span', { class: 'lesson-buddy no-print', 'aria-hidden': 'true' }, art.foxEl('happy', 56, 'reading')),
     h('div', { class: 'row gap' }, h('span', { class: 'chip' }, THEMES[L.theme] || L.theme), h('span', { class: 'chip' }, L.level || ''), h('span', { class: 'chip' }, prettyDate(L.date))),
     h('h1', { class: 'lesson-title', lang: 'ko' }, L.title.ko),
     h('p', { class: 'lesson-title-zh' }, L.title.zh),

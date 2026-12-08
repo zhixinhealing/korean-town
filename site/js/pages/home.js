@@ -77,7 +77,7 @@ export async function render({ app }) {
     const mood = new Date().getHours() >= 22 || new Date().getHours() < 6 ? 'sleepy' : weekDays >= 3 ? 'cheer' : patted ? 'happy' : 'normal';
     const acc = st.foxAcc && byId.get(st.foxAcc);
     const accUrl = acc && art.furnitureUrl(acc.id);
-    room.append(h('div', { class: 'room-fox' }, art.foxEl(mood, 64), acc ? (accUrl ? h('img', { class: 'fox-acc-img', src: accUrl, alt: acc.name, title: acc.name }) : h('span', { class: 'fox-acc' }, acc.name)) : null));
+    room.append(h('div', { class: 'room-fox' }, art.foxEl(mood, 64, mood === 'sleepy' ? 'sleeping' : null), acc ? (accUrl ? h('img', { class: 'fox-acc-img', src: accUrl, alt: acc.name, title: acc.name }) : h('span', { class: 'fox-acc' }, acc.name)) : null));
   };
 
   const setFree = async (slot, xy) => {

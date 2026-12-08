@@ -12,14 +12,29 @@ import { getSettings } from './core/store.js';
 
 // ---- 防呆：append / replaceChildren 收到 null、undefined、false 時直接略過 ----
 // 瀏覽器原本會把 null 當成文字「null」顯示在畫面上；這裡統一擋掉，避免任何頁面再出現 null 字樣。
+// 舊版瀏覽器（Chrome 86、Safari 14 以前）沒有 replaceChildren：補上相同功能
+for (const proto of [Element.prototype, DocumentFragment.prototype]) {
+  if (!proto.replaceChildren) {
+    proto.replaceChildren = function (...nodes) { while (this.lastChild) this.removeChild(this.lastChild); this.append(...nodes); };
+  }
+}
 for (const proto of [Element.prototype, DocumentFragment.prototype]) {
   for (const name of ['append', 'prepend', 'replaceChildren']) {
     const orig = proto[name];
-    if (orig.nullSafe) continue; // 已經處理過（例如測試工具先裝了檢查版本）
+    if (!orig || orig.nullSafe) continue; // 瀏覽器沒有這個方法，或已經處理過（例如測試工具先裝了檢查版本）
     const safe = function (...nodes) { return orig.apply(this, nodes.filter((n) => n !== null && n !== undefined && n !== false)); };
     safe.nullSafe = true;
     proto[name] = safe;
   }
+}
+
+// ---- 舊版瀏覽器提示：版面需要 CSS aspect-ratio（Chrome 88、Safari 15 以上）----
+if (!(window.CSS && CSS.supports && CSS.supports('aspect-ratio', '1 / 1'))) {
+  const warn = document.createElement('div');
+  warn.className = 'old-browser';
+  warn.setAttribute('role', 'alert');
+  warn.textContent = '這個瀏覽器版本較舊，部分畫面可能排版錯亂。建議更新到最新版 Chrome（88 以上）或 Safari（15 以上）。';
+  document.body.prepend(warn);
 }
 
 // ---- 路由表：group 決定底部導覽列哪一個按鈕亮起 ----
