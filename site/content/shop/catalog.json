@@ -44,7 +44,7 @@
   },
   {
    "id": "coffee",
-   "name": "咖啡用品"
+   "name": "茶具"
   },
   {
    "id": "candle",
@@ -223,7 +223,7 @@
   },
   {
    "id": "record-player-01",
-   "name": "復古唱片機",
+   "name": "復古唱片機箱",
    "slot": "recordPlayer",
    "price": 150,
    "starter": false,
@@ -232,12 +232,12 @@
   },
   {
    "id": "coffee-set-01",
-   "name": "手沖咖啡組",
+   "name": "午茶茶具組",
    "slot": "coffee",
    "price": 60,
    "starter": false,
    "color": "#8A6A4E",
-   "desc": "讀書前來一杯咖啡。"
+   "desc": "一壺花草茶和兩只杯子。"
   },
   {
    "id": "candle-01",
@@ -300,7 +300,8 @@
    "price": 80,
    "starter": false,
    "color": "#F2E3B0",
-   "desc": "像午後陽光一樣的牆。"
+   "desc": "像午後陽光一樣的牆。",
+   "tint": "#F3DC8E"
   },
   {
    "id": "wall-03",
@@ -309,7 +310,8 @@
    "price": 80,
    "starter": false,
    "color": "#C8D2BE",
-   "desc": "安靜的森林色調。"
+   "desc": "安靜的森林色調。",
+   "tint": "#9FB48F"
   },
   {
    "id": "floor-02",
@@ -318,7 +320,8 @@
    "price": 90,
    "starter": false,
    "color": "#E5E2DB",
-   "desc": "清爽的格紋地板。"
+   "desc": "清爽的格紋地板。",
+   "tint": "plaid"
   },
   {
    "id": "fox-scarf-01",
@@ -331,7 +334,7 @@
   },
   {
    "id": "fox-hat-01",
-   "name": "夥伴毛帽",
+   "name": "夥伴花朵貝雷帽",
    "slot": "foxAcc",
    "price": 70,
    "starter": false,
@@ -340,7 +343,7 @@
   },
   {
    "id": "fox-glasses-01",
-   "name": "夥伴眼鏡",
+   "name": "夥伴圓框眼鏡",
    "slot": "foxAcc",
    "price": 70,
    "starter": false,

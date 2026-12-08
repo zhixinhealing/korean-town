@@ -91,6 +91,7 @@ export function companionUrl(id, expr = 'neutral', action = null) {
   return null;
 }
 // 這位夥伴現在能不能選：內建角色（小狐狸）一定可以；其他角色要主題至少有「平常」表情圖片
+export function themeInfo() { return state ? state.theme : null; }
 export function companionAvailable(id) { return CP.info(id).builtin || !!companionUrl(id, 'neutral'); }
 
 // 目前選擇的學習夥伴。action（reading、listening…）沒有圖片時改用表情；

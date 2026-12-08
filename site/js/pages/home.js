@@ -28,7 +28,14 @@ export async function render({ app }) {
     const bg = art.resolve('interiors', 'home-empty');
     room.style.setProperty('--wall', wall.color || '#F6F3EB');
     room.style.setProperty('--floor', floor.color || '#D8C3A5');
-    if (bg) room.append(h('img', { class: 'room-bg', src: bg, alt: '' }));
+    if (bg) {
+      // 空房間背景：牆面、地板商品用半透明疊色表現（預設的奶油白牆與原木地板就是背景本身的顏色）
+      const line = (art.themeInfo && art.themeInfo().room && art.themeInfo().room.wallLine) || 66.5;
+      room.style.setProperty('--wall-line', line + '%');
+      room.append(h('img', { class: 'room-bg', src: bg, alt: '' }));
+      if (wall.tint) room.append(h('div', { class: 'room-tint room-tint-wall', style: `background:${wall.tint}` }));
+      if (floor.tint) room.append(h('div', { class: 'room-tint room-tint-floor' + (floor.tint === 'plaid' ? ' plaid' : ''), style: floor.tint === 'plaid' ? '' : `background:${floor.tint}` }));
+    }
     else room.append(h('div', { class: 'room-wall' }), h('div', { class: 'room-floor' }), h('div', { class: 'room-window', 'aria-hidden': 'true' }));
     const pos = cat.layouts[st.layout].pos;
     const free = (st.free && st.free[st.layout]) || {};
@@ -69,7 +76,8 @@ export async function render({ app }) {
     }
     const mood = new Date().getHours() >= 22 || new Date().getHours() < 6 ? 'sleepy' : weekDays >= 3 ? 'cheer' : patted ? 'happy' : 'normal';
     const acc = st.foxAcc && byId.get(st.foxAcc);
-    room.append(h('div', { class: 'room-fox' }, art.foxEl(mood, 64), acc ? h('span', { class: 'fox-acc' }, acc.name) : null));
+    const accUrl = acc && art.furnitureUrl(acc.id);
+    room.append(h('div', { class: 'room-fox' }, art.foxEl(mood, 64), acc ? (accUrl ? h('img', { class: 'fox-acc-img', src: accUrl, alt: acc.name, title: acc.name }) : h('span', { class: 'fox-acc' }, acc.name)) : null));
   };
 
   const setFree = async (slot, xy) => {

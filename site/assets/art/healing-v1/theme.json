@@ -2,7 +2,7 @@
  "id": "healing-v1",
  "name": "韓系療癒像素 v1",
  "version": 1,
- "note": "GPT 製作的正式美術（2026-12-08）：十棟建築、20 張雙角色、十個室內場景、冒險地圖、家具與裝飾、遊戲道具、16 個介面圖示。小鎮背景地圖與夜晚版尚未提供，地圖暫用 placeholder（座標沿用 390 寬）。商店裡沒有對應圖片的家具（立燈、窗簾、唱片機、咖啡組、蠟燭、雲朵床、大書桌、高書櫃）以色塊顯示。",
+ "note": "GPT 製作的正式美術（2026-12-08）：十棟建築、雙角色 20 張、店員 8 位、十個室內場景與小屋空房間、冒險地圖、家具裝飾道具、介面圖示。小鎮總覽地圖與夜晚建築是韓屋風格、與白天建築不同，等使用者決定後再套用（原始檔在 art-source/healing-v1/town-overview、night-hanok）。小鎮地圖暫用 placeholder（座標沿用 390 寬）。",
  "rendering": "smooth",
  "map": {
   "width": 390,
@@ -262,7 +262,8 @@
   "records": "interiors/interior-records.webp",
   "rooftop": "interiors/interior-rooftop.webp",
   "shop": "interiors/interior-shop.webp",
-  "study": "interiors/interior-study.webp"
+  "study": "interiors/interior-study.webp",
+  "home-empty": "interiors/interior-home-empty.webp"
  },
  "furniture": {
   "bed-01": "furniture/furn-bed.webp",
@@ -284,7 +285,21 @@
   "cushion-01": "furniture/furn-floor-cushion.webp",
   "garland-01": "furniture/furn-floral-garland.webp",
   "books-01": "items/item-study-book.webp",
-  "crystal-01": "items/item-knowledge-crystal.webp"
+  "crystal-01": "items/item-knowledge-crystal.webp",
+  "lamp-02": "furniture/furn-floor-lamp.webp",
+  "curtain-01": "furniture/furn-curtains.webp",
+  "record-player-01": "furniture/furn-record-player.webp",
+  "coffee-set-01": "furniture/furn-coffee-set.webp",
+  "candle-01": "furniture/furn-candle.webp",
+  "bed-02": "furniture/furn-cloud-bed.webp",
+  "desk-02": "furniture/furn-large-desk.webp",
+  "bookshelf-02": "furniture/furn-tall-bookshelf.webp",
+  "wall-01": "furniture/furn-wall-cream.webp",
+  "wall-03": "furniture/furn-wall-sage.webp",
+  "floor-01": "furniture/furn-floor-oak.webp",
+  "fox-scarf-01": "furniture/furn-acc-scarf.webp",
+  "fox-hat-01": "furniture/furn-acc-beret.webp",
+  "fox-glasses-01": "furniture/furn-acc-glasses.webp"
  },
  "icons": {
   "home": "icons/icon-home.webp",
@@ -493,5 +508,19 @@
     ]
    }
   }
+ },
+ "characters": {
+  "npc-bookstore": "characters/npc-bookstore.webp",
+  "npc-librarian": "characters/npc-librarian.webp",
+  "npc-tutor": "characters/npc-tutor.webp",
+  "npc-records": "characters/npc-records.webp",
+  "npc-barista": "characters/npc-barista.webp",
+  "npc-cinema": "characters/npc-cinema.webp",
+  "npc-guide": "characters/npc-guide.webp",
+  "npc-shop": "characters/npc-shop.webp"
+ },
+ "room": {
+  "wallLine": 66.5,
+  "note": "小屋空房間背景：牆面與地板交界約在高度 66.5%（以 4:3 顯示、左右裁切後）。牆面、地板商品有 tint 時用半透明疊色。"
  }
 }

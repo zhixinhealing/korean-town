@@ -114,6 +114,8 @@ def main(dirs):
             manifest = json.loads((r / 'assets-manifest.json').read_text())
             for a in manifest['assets']:
                 names = a.get('items') or a.get('icons')
+                if not names or not (d / a['file']).exists():
+                    continue  # 不是這一類的物件表（例如補充包的其他檔案）
                 sheet = Image.open(d / a['file']).convert('RGBA')
                 parts = components(sheet, names, cols, rows)
                 (OUT / group).mkdir(parents=True, exist_ok=True)
@@ -123,6 +125,31 @@ def main(dirs):
                         side = round(max(im.size) * 1.12)
                         sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.alpha_composite(im, ((side - im.size[0]) // 2, (side - im.size[1]) // 2)); im = sq
                     im.save(OUT / group / f'{prefix}{name}.png'); log.append(f'{prefix}{name}.png {im.size[0]}×{im.size[1]}')
+        # 補充包（2026-12-08）：店員角色、商店缺少的 14 件物品、小屋空房間、小鎮總覽地圖、夜晚建築
+        sup = [
+            ('npcs/shopkeepers-8.png', 'characters', 4, 2, ['npc-bookstore', 'npc-librarian', 'npc-tutor', 'npc-records', 'npc-barista', 'npc-cinema', 'npc-guide', 'npc-shop']),
+            ('items/shop-items-14.png', 'furniture', 4, 4, ['furn-floor-lamp', 'furn-curtains', 'furn-record-player', 'furn-coffee-set', 'furn-candle', 'furn-cloud-bed', 'furn-large-desk', 'furn-tall-bookshelf',
+                                                         'furn-wall-cream', 'furn-wall-sage', 'furn-floor-oak', 'furn-acc-scarf', 'furn-acc-beret', 'furn-acc-glasses']),
+            ('buildings/night-buildings-10.png', 'night-hanok', 5, 2, ['bldg-bookstore-night', 'bldg-library-night', 'bldg-study-night', 'bldg-cinema-night', 'bldg-cafe-night',
+                                                                      'bldg-adventure-night', 'bldg-home-night', 'bldg-shop-night', 'bldg-rooftop-night', 'bldg-records-night']),
+        ]
+        for rel, group, cols, rows, names in sup:
+            f = r / rel
+            if not f.exists():
+                continue
+            sheet = Image.open(f).convert('RGBA')
+            parts = components(sheet, names, cols, rows)
+            (OUT / group).mkdir(parents=True, exist_ok=True)
+            for name, im in parts.items():
+                if group == 'characters':  # 店員：和學習夥伴一樣放進正方形、腳底對齊
+                    im, _ = place(im, max_h=0.92)
+                im.save(OUT / group / f'{name}.png'); log.append(f'{group}/{name}.png {im.size[0]}×{im.size[1]}')
+        f = r / 'interiors' / 'my-room-empty.png'
+        if f.exists():
+            (OUT / 'interiors').mkdir(parents=True, exist_ok=True); shutil.copy(f, OUT / 'interiors' / 'interior-home-empty.png'); log.append('interior-home-empty.png')
+        f = r / 'maps' / 'town-overview.png'
+        if f.exists():  # 小鎮總覽地圖：風格與白天建築不同，先保存、不放上網站（見 ART_SPEC 整合紀錄）
+            (OUT / 'town-overview').mkdir(parents=True, exist_ok=True); shutil.copy(f, OUT / 'town-overview' / 'town-overview.png'); log.append('town-overview.png')
     print('\n'.join(log)); print(f'共 {len(log)} 個檔案 → {OUT}')
 
 

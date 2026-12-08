@@ -1,0 +1,62 @@
+{
+  "theme": "healing-v1",
+  "category": "supplemental-assets",
+  "asset_count": 5,
+  "assets": [
+    {
+      "file": "maps/town-overview.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "background": "opaque",
+      "alpha_min_max": [
+        255,
+        255
+      ]
+    },
+    {
+      "file": "buildings/night-buildings-10.png",
+      "width": 1774,
+      "height": 887,
+      "format": "PNG",
+      "background": "transparent",
+      "alpha_min_max": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "npcs/shopkeepers-8.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "background": "transparent",
+      "alpha_min_max": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "items/shop-items-14.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "background": "transparent",
+      "alpha_min_max": [
+        0,
+        255
+      ]
+    },
+    {
+      "file": "interiors/my-room-empty.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG",
+      "background": "opaque",
+      "alpha_min_max": [
+        255,
+        255
+      ]
+    }
+  ]
+}
