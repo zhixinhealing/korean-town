@@ -116,3 +116,9 @@
 .src-chip { color: var(--wood); }
 .word-wrap:has(.word-card[aria-expanded="true"]) { grid-column: 1 / -1; }
 .player-layout + .card { margin-top: 14px; }
+.drill[hidden] { display: none; }
+.drill-head { align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.drill-done { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; }
+.drill-done .row { justify-content: center; flex-wrap: wrap; }
+.keys { flex-wrap: wrap; }
+.keys .key-btn { flex: 1 1 40%; }

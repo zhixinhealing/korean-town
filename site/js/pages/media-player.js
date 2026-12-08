@@ -64,6 +64,8 @@ export async function render({ app, params, query = {} }) {
   const track = h('div', { class: 'fox-track time-track', role: 'slider', tabindex: '0', 'aria-label': '播放進度', 'aria-valuemin': '0' },
     h('div', { class: 'fox-fill' }), h('div', { class: 'seg-marks' }), h('div', { class: 'ab-mark', hidden: true }), h('div', { class: 'fox-runner' }, art.foxEl('happy', 36, 'listening')));
   const stage = h('div', { class: 'stage' });
+  const drillBox = h('div', { class: 'drill', hidden: true });
+  let drill = null; // 練這句：{ seg, i, resumeT }
   const allList = h('div', { class: 'all-words', hidden: true });
 
   const say = (txt) => ttsAvailable() ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': '朗讀', onclick: () => speak(txt, settings.ttsRate) }, svg(ICON.speaker)) : null;
@@ -187,7 +189,7 @@ export async function render({ app, params, query = {} }) {
     drawKeys();
   });
   const allBtn = h('button', { class: 'btn btn-ghost key-btn', type: 'button', 'aria-pressed': 'false' }, '☰ 整首單字');
-  allBtn.addEventListener('click', () => { showAll = !showAll; allList.hidden = !showAll; stage.hidden = showAll; if (showAll) drawAll(); drawKeys(); });
+  allBtn.addEventListener('click', () => { if (drill) resume(); showAll = !showAll; allList.hidden = !showAll; stage.hidden = showAll; if (showAll) drawAll(); drawKeys(); });
   const zhBtn = h('button', { class: 'btn btn-ghost key-btn', type: 'button' }, showZh ? '隱藏翻譯' : '顯示翻譯');
   zhBtn.addEventListener('click', () => { showZh = !showZh; zhBtn.textContent = showZh ? '隱藏翻譯' : '顯示翻譯'; stage.querySelectorAll('.line-zh').forEach((e) => { e.hidden = !showZh; }); });
   const rateSel = h('select', { class: 'select', 'aria-label': '播放速度', style: 'width:auto' }, ...RATES.map((r) => h('option', { value: String(r), selected: r === 1 }, `速度 ${r}×`)));
@@ -236,6 +238,67 @@ export async function render({ app, params, query = {} }) {
     sync(sec);
   };
   let saveTimer = setInterval(() => { M.saveProgress(prog); }, 5000);
+
+  // ---- 練這句：用目前片段的單字做短練習，練完或跳過都回到同一個播放位置 ----
+  const drillQuestions = (s) => {
+    const pool = segs.flatMap((x) => x.words || []);
+    const others = (w, key) => shuffle(pool.filter((x) => x.lemma !== w.lemma).map((x) => x[key]).filter((v, k, a) => v && a.indexOf(v) === k && v !== w[key])).slice(0, 3);
+    const ws = shuffle(s.words || []).slice(0, 3);
+    const qs = ws.map((w, k) => k % 2 === 0
+      ? { id: `drill-m-${s.id}-${w.lemma}`, type: 'choice', prompt: `「${w.lemma}」是什麼意思？`, promptLang: 'ko', tts: w.lemma, options: [w.meaning, ...others(w, 'meaning')], answer: 0, explain: w.example ? `${w.example.ko}（${w.example.zh}）` : '' }
+      : { id: `drill-k-${s.id}-${w.lemma}`, type: 'choice', prompt: `「${w.meaning}」的韓文是？`, options: [w.lemma, ...others(w, 'lemma')], answer: 0, optionLang: 'ko', explain: w.example ? `${w.example.ko}（${w.example.zh}）` : '' });
+    const g = (s.grammar || [])[0];
+    if (g && qs.length < 3) {
+      const wrong = shuffle([...segs.flatMap((x) => x.grammar || []).filter((x) => x.form !== g.form).map((x) => x.meaning), ...G_DISTRACT]).filter((x, k, a) => x && x !== g.meaning && a.indexOf(x) === k).slice(0, 3);
+      qs.push({ id: `drill-g-${s.id}`, type: 'choice', prompt: `「${g.form}」是什麼意思？`, options: [g.meaning, ...wrong], answer: 0, explain: g.note || '' });
+    }
+    return qs.filter((q) => q.options.length >= 2).map((q) => { const order = shuffle(q.options.map((_, k) => k)); return { ...q, options: order.map((k) => q.options[k]), answer: order.indexOf(0) }; });
+  };
+  const resume = () => {
+    const back = drill ? drill.resumeT : t;
+    drill = null; drillBox.hidden = true; drillBox.replaceChildren(); stage.hidden = showAll; allList.hidden = !showAll;
+    drillBtn.classList.remove('btn-soft');
+    seekPlay(back);
+    try { (m.youtubeId ? videoBox : stage).scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { /* 舊瀏覽器 */ }
+  };
+  const openDrill = () => {
+    if (drill) { resume(); return; }
+    let i = M.segAt(segs, t);
+    if (i < 0) { for (let k = segs.length - 1; k >= 0; k--) if (segs[k].start <= t) { i = k; break; } }
+    if (i < 0) { toast(segs.length ? '還沒唱到有學習卡的地方，先聽一下再練。' : '這首還沒有學習卡。'); return; }
+    const s = segs[i];
+    const qs = drillQuestions(s);
+    if (!qs.length) { toast('這一段沒有標記單字，換一段再練。'); return; }
+    if (player && player.ready && player.playing()) player.pause();
+    drill = { seg: s, i, resumeT: t };
+    stage.hidden = true; allList.hidden = true; drillBox.hidden = false; drillBtn.classList.add('btn-soft');
+    const quizEl = h('div');
+    const skip = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: resume }, `跳過，繼續聽（${fmt(drill.resumeT)}）`);
+    drillBox.replaceChildren(
+      h('div', { class: 'row gap drill-head' }, h('span', { class: 'chip chip-on' }, `練這句・第 ${i + 1} 段`), h('span', { class: 'muted small grow' }, `${s.focus || ''}　${fmt(s.start)}–${fmt(s.end)}`), skip),
+      quizEl);
+    runQuiz(quizEl, qs, {
+      ttsRate: settings.ttsRate, label: () => '練這句',
+      onAnswer: async (q, ok, given) => { if (!ok) await lib.addMistake({ source: isVideo ? 'video' : 'song', sourceId: m.id, sourceLabel: `${m.title.ko}・${fmt(s.start)}・練這句`, category: '練這句', q, given }); },
+      onFinish: async (res) => {
+        const right = res.filter((r) => r.correct).length, total = res.filter((r) => !r.skipped).length;
+        await store.touchActivity(isVideo ? 'video' : 'song');
+        const saveAll = h('button', { class: 'btn btn-soft', type: 'button' }, '收藏這段的單字');
+        saveAll.addEventListener('click', async () => {
+          for (const w of s.words || []) { const rec = await lib.upsertVocab({ lemma: w.lemma, meaning: w.meaning, pos: w.pos, examples: w.example ? [{ ...w.example, label: kindZh }] : [] }, source(s)); await srs.ensure('vocab', rec.id); }
+          saveAll.textContent = '已收藏 ✓'; saveAll.disabled = true; toast(`已收進圖書館，可從單字頁回到 ${m.title.ko} ${fmt(s.start)}`);
+        });
+        clear(quizEl).append(h('div', { class: 'drill-done' },
+          h('p', { class: 'result-big' }, total ? `${right} / ${total}` : '已略過'),
+          h('p', { class: 'muted small' }, right < total ? '答錯的題目已加入錯題本。' : total ? '全部答對！' : ''),
+          h('div', { class: 'row gap' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: resume }, `▶ 繼續聽（${fmt(drill.resumeT)}）`), saveAll)));
+        skip.hidden = true;
+      }
+    });
+    try { drillBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { /* 舊瀏覽器 */ }
+  };
+  const drillBtn = h('button', { class: 'btn btn-ghost key-btn drill-btn', type: 'button' }, '✏️ 練這句');
+  drillBtn.addEventListener('click', openDrill);
 
   const goSong = (id) => { if (player && player.playing()) autoplayNext = true; location.hash = `#/media/${encodeURIComponent(id)}`; };
   const switcher = others.length ? h('div', { class: 'card' }, h('h2', null, '換一首'),
@@ -333,9 +396,9 @@ export async function render({ app, params, query = {} }) {
           h('div', { class: 'row gap' }, counter, h('span', { class: 'grow' }), timeEl),
           track,
           h('div', { class: 'row gap ctrl-row transport' }, prevBtn, playBtn, nextBtn),
-          h('div', { class: 'row gap ctrl-row keys' }, oneBtn, abBtn, allBtn),
+          h('div', { class: 'row gap ctrl-row keys' }, oneBtn, abBtn, allBtn, segs.length ? drillBtn : null),
           h('div', { class: 'row gap ctrl-row small' }, rateSel, nextSong ? endSel : null, segs.some((s) => s.zh) ? zhBtn : null))),
-      h('div', { class: 'player-side' }, h('div', { class: 'card stage-card' }, stage, allList))),
+      h('div', { class: 'player-side' }, h('div', { class: 'card stage-card' }, stage, allList, drillBox))),
     switcher,
     segs.length ? h('div', { class: 'card', style: 'margin-top:14px' }, h('h2', null, '練習與測驗'), statusEl, practiceBtns,
       h('div', { class: 'row gap', style: 'margin-top:10px' },
