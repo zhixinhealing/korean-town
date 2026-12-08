@@ -1,11 +1,41 @@
 {
-  "kind": "content-index",
-  "schemaVersion": 1,
-  "note": "教材目錄。新增每日教材：把教材 JSON 放到 lessons/年-月/ 資料夾，再在下方 lessons 加一筆。詳見 SOP.md。",
-  "placement": "placement/placement-v1.json",
-  "lessons": [
-    { "id": "2026-12-09", "date": "2026-12-09", "theme": "growth", "level": "初中級", "titleKo": "완벽하지 않아도 괜찮아요", "titleZh": "不完美也沒關係", "file": "lessons/2026-12/2026-12-09.json" },
-    { "id": "2026-12-08", "date": "2026-12-08", "theme": "culture", "level": "初中級", "titleKo": "김장, 겨울을 준비하는 날", "titleZh": "김장：準備過冬的日子", "file": "lessons/2026-12/2026-12-08.json" },
-    { "id": "2026-12-07", "date": "2026-12-07", "theme": "daily", "level": "初中級", "titleKo": "아침 루틴을 바꿔 봤어요", "titleZh": "我試著改變了早晨習慣", "file": "lessons/2026-12/2026-12-07.json" }
-  ]
+ "kind": "content-index",
+ "schemaVersion": 1,
+ "note": "教材目錄。每日教材由 tools/publish-daily.mjs 從 queue/ 自動發布到 lessons/（臺灣時間每天 06:00）；網站在當天 06:00 前不顯示當日教材。詳見 SOP.md。",
+ "placement": "placement/placement-v1.json",
+ "lessons": [
+  {
+   "id": "2026-12-09",
+   "date": "2026-12-09",
+   "theme": "growth",
+   "level": "初中級",
+   "titleKo": "완벽하지 않아도 괜찮아요",
+   "titleZh": "不完美也沒關係",
+   "file": "lessons/2026-12/2026-12-09.json",
+   "topic": "心情表達",
+   "minutes": 10
+  },
+  {
+   "id": "2026-12-08",
+   "date": "2026-12-08",
+   "theme": "culture",
+   "level": "初中級",
+   "titleKo": "김장, 겨울을 준비하는 날",
+   "titleZh": "김장：準備過冬的日子",
+   "file": "lessons/2026-12/2026-12-08.json",
+   "topic": "韓國生活",
+   "minutes": 10
+  },
+  {
+   "id": "2026-12-07",
+   "date": "2026-12-07",
+   "theme": "daily",
+   "level": "初中級",
+   "titleKo": "아침 루틴을 바꿔 봤어요",
+   "titleZh": "我試著改變了早晨習慣",
+   "file": "lessons/2026-12/2026-12-07.json",
+   "topic": "早晨習慣",
+   "minutes": 10
+  }
+ ]
 }

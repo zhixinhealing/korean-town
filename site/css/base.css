@@ -370,3 +370,11 @@ html[data-art-rendering="pixelated"] .coming-bd, html[data-art-rendering="pixela
 
 /* 舊版瀏覽器提示 */
 .old-browser { background: #FFF1D2; color: #5E4A1E; border-bottom: 2px solid #E3B860; padding: 10px 14px; font-size: 14px; text-align: center; }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; align-items: center; }
+@media (min-width: 720px) { .filters { grid-template-columns: 1fr 1fr 1fr auto; } }
+.badge.st-reading { background: var(--butter); color: #5A4632; }
+.badge.st-new { background: var(--warm-gray); color: var(--ink); }
+.src-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+.src-dl dt { color: var(--muted); }
+.src-dl dd { margin: 0; word-break: break-all; }
+.note.warn { background: var(--bad-bg); color: var(--ink); border-color: var(--bad); }

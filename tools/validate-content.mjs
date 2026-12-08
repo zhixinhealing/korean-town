@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = new URL('../site/', import.meta.url).pathname;
-const THEMES = ['daily', 'culture', 'growth', 'travel', 'news', 'lifestyle', 'weekly'];
+const THEMES = ['daily', 'culture', 'growth', 'travel', 'news', 'lifestyle', 'weekly', 'song'];
 let problems = 0;
 const fail = (file, msg) => { problems++; console.log(`✗ ${file}：${msg}`); };
 
@@ -27,7 +27,7 @@ for (const meta of index.lessons) {
   ids.add(L.id);
   if (L.id !== meta.id || L.date !== meta.date) fail(file, 'index.json 裡的 id／date 與檔案內容不一致');
   if (!THEMES.includes(L.theme)) fail(file, `theme 不正確：${L.theme}`);
-  if (L.source?.type === 'cited' && !L.source.url) fail(file, '引用真實文章必須附 source.url');
+  if ((L.source?.type === 'cited' || L.source?.type === 'news') && !L.source.url) fail(file, '引用文章或新聞必須附 source.url');
   if ((L.body?.ko || []).length !== (L.body?.zh || []).length) fail(file, 'body.ko 與 body.zh 段落數不同');
   (L.vocab || []).forEach((v, i) => { if (!v.lemma || !v.meaning || !v.pos) fail(file, `vocab[${i}] 缺少 lemma／meaning／pos`); });
   if (!L.grammar?.form) fail(file, '缺少 grammar.form');

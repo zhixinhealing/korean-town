@@ -82,17 +82,48 @@ JSON 格式：
 
 修改 `site/content/` 後，執行 `node tools/validate-content.mjs` 檢查，或直接請 Claude 收錄。
 
-## 四、每日教材自動化（目前為手動）
+## 四、每日教材自動發布（2026-12-08 起）
 
-V1.0 不使用付費 AI API，每日流程如下（約 5 分鐘）：
+### 教材怎麼產生、什麼時候更新
 
-1. 網站「AI 提示詞產生器」選「每日教材」，日期與主題會自動帶入當天。
-2. 複製提示詞到 GPT／Claude／Gemini。
-3. 檢查 AI 產生的內容；引用真實文章時確認網址打得開。
-4. 在網站管理貼上 JSON，按「檢查並儲存」。
-5. 想讓每台裝置都看到時，照「一、方式 B」放進 GitHub。
+| 星期 | 內容 | 來源 |
+|---|---|---|
+| 一、三、五 | 日常短文（上班、點餐、購物、旅行、心情） | 自編 |
+| 二、四 | 韓國生活、文化或音樂新聞 | 依可靠新聞改寫，附原文連結、事件日期、新聞發布日期，標示「學習改寫」 |
+| 六 | 唱片行歌曲推薦 | 自編例句與解說（不含歌詞），連到歌曲與時間點 |
+| 日 | 本週複習 | **自動產生**：只從本週實際發布的教材出題，題量依內容 |
 
-未來若要全自動，需要另外的後端服務與 API 金鑰（可能產生費用），啟用前會先徵求同意。
+1. **寫好的教材先放進佇列**：`site/content/queue/日期.json`（每天一篇，檔名就是日期）。
+2. **每天臺灣時間 06:00 前後**，GitHub Actions「每日教材發布」（`.github/workflows/daily.yml`）會：
+   - 執行 `node tools/publish-daily.mjs`：日期已到的教材驗證後移到 `site/content/lessons/`，更新 `site/content/index.json`；週日自動產生複習。
+   - 把結果寫進 `site/content/publish-status.json`，推回 `main`，再重新部署網站。
+   - 排程在 05:40 跑一次、07:20 補跑一次（GitHub 排程可能延遲）；重跑不會重複建立。漏跑的日子下次會一起補上。
+3. **網站本身**也會等到臺灣時間 06:00 才顯示當天教材；還沒發布時，首頁顯示最新一篇和它的實際日期。
+4. **失敗時**：已發布的教材不受影響。網站「我的 › 網站管理」會顯示最後成功時間、失敗原因與最近紀錄；Actions 那一次會標紅色。
+
+### 發布前會檢查
+
+日期與檔名、主題、程度、閱讀分鐘、5～8 句短文且每句有翻譯、3～8 個單字、文法、1～12 題選擇題且答案索引正確、選項不重複；
+新聞須有 https 來源、新聞發布日期、事件日期、eventKey（同一事件或同一網址不會重複發布）、「學習改寫」標示；
+歌曲教材須連到唱片行已有的歌，時間點不超過歌曲長度，並註明不含歌詞。
+日期還沒到的教材有問題時只會「提醒」，到了那天仍未修正才算失敗。
+
+### 補充下週教材
+
+- 佇列目前排到哪一天：網站管理頁「待發布」，或看 `site/content/queue/`。
+- 補充方式：請 Claude 寫下週一到週六的教材放進 `site/content/queue/`（新聞要先查證來源），執行 `node tools/publish-daily.mjs --check` 沒有問題再推上 `main`。
+- 已設定 Claude 的每週排程任務自動補充（見下方），也可以手動請 Claude 補。
+- 手動試跑：Actions › 每日教材發布 › Run workflow（可指定日期）。本機模擬：`node tools/publish-daily.mjs --date=2026-12-10`。
+
+### 需要的設定
+
+- Settings › Pages › Source：GitHub Actions（已設定）。
+- Settings › Actions › General › Workflow permissions：選「Read and write permissions」，Actions 才能把發布結果推回 main。
+- 不使用付費 API。GitHub Actions 在公開專案免費；Claude 排程任務使用你現有的 Claude 方案額度，不另外收費。
+
+### 注意：main 每天會有機器人的提交
+
+`dev/v1` 開發前請先合併 `main`（`git merge origin/main`），避免覆蓋已發布的教材與發布紀錄。
 
 ## 五、網站維護流程
 

@@ -1,0 +1,64 @@
+# 每日教材自動發布（臺灣時間每天 06:00）
+# 1. 把 site/content/queue/ 裡日期已到的教材驗證後移到 site/content/lessons/，週日自動產生本週複習。
+# 2. 結果寫進 site/content/publish-status.json（網站「我的 › 網站管理」會顯示）。
+# 3. 推回 main，並重新部署 GitHub Pages。
+# GitHub 的排程可能延遲幾分鐘到一小時，所以 05:40 先跑一次、07:20 再補跑一次；重跑不會重複建立教材。
+# 網站本身也會等到臺灣時間 06:00 才顯示當天的教材。
+# 手動執行：Actions › 每日教材發布 › Run workflow。
+name: 每日教材發布
+
+on:
+  schedule:
+    - cron: '40 21 * * *'   # 臺灣時間 05:40
+    - cron: '20 23 * * *'   # 臺灣時間 07:20（補跑）
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '指定發布日期（YYYY-MM-DD，留空＝臺灣今天）'
+        required: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 發布今天的教材
+        id: publish
+        continue-on-error: true
+        run: node tools/publish-daily.mjs ${{ github.event.inputs.date && format('--date={0}', github.event.inputs.date) || '' }}
+      - name: 推回 main（教材與發布紀錄）
+        run: |
+          git config user.name "korean-town-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/content
+          if git diff --cached --quiet; then echo "沒有變更"; else git commit -m "每日教材發布 $(TZ=Asia/Taipei date +%F)" && git push origin HEAD:main; fi
+      - name: 檢查網站內容
+        run: node tools/validate-content.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: 發布失敗時標示紅色（已發布的內容不受影響）
+        if: steps.publish.outcome == 'failure'
+        run: |
+          echo "::error::每日教材發布有問題，請看 site/content/publish-status.json 或網站「網站管理」頁"
+          exit 1

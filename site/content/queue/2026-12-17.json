@@ -1,0 +1,154 @@
+{
+ "kind": "lesson",
+ "schemaVersion": 2,
+ "id": "2026-12-17",
+ "date": "2026-12-17",
+ "theme": "news",
+ "topic": "K-pop 音樂新聞",
+ "level": "初中級",
+ "minutes": 7,
+ "title": {
+  "ko": "케이팝 가수들의 겨울 노래 선물",
+  "zh": "K-pop 歌手的冬日歌曲禮物"
+ },
+ "source": {
+  "type": "news",
+  "name": "The Korea Times",
+  "url": "https://www.koreatimes.co.kr/entertainment/k-pop/20261202/k-pop-stars-ring-in-holiday-season-with-new-carols",
+  "articleDate": "2026-12-02",
+  "eventDate": "2026-11-30～2026-12-08",
+  "eventKey": "kpop-holiday-songs-2026",
+  "note": "學習改寫：依新聞內容改寫成初中級短文，細節以原文為準。"
+ },
+ "body": {
+  "ko": [
+   "11월 말부터 12월 초까지 여러 케이팝 가수들이 겨울 노래를 발표했어요.",
+   "TXT는 5년 전에 팬들에게 처음 들려준 노래 'Sweet Dreams'를 정식으로 발표했어요.",
+   "효린은 'My Santa'를 내고, 12월 5일과 6일에 서울 마포구에서 팝업 공간도 열었어요.",
+   "악뮤(AKMU)는 첫 크리스마스 싱글 'The Guest'를 발표했어요.",
+   "츄의 'Christmas Tree'는 12월 8일에 나왔어요.",
+   "이런 노래들은 팬들에게 주는 연말 선물 같은 의미가 있어요.",
+   "여러분은 겨울에 어떤 노래를 듣고 싶어요?"
+  ],
+  "zh": [
+   "從 11 月底到 12 月初，許多 K-pop 歌手發表了冬季歌曲。",
+   "TXT 正式發行了 5 年前第一次唱給粉絲聽的歌曲〈Sweet Dreams〉。",
+   "孝琳推出〈My Santa〉，並在 12 月 5 日和 6 日於首爾麻浦區開設了快閃空間。",
+   "AKMU 發表了第一首聖誕單曲〈The Guest〉。",
+   "Chuu 的〈Christmas Tree〉在 12 月 8 日推出。",
+   "這些歌就像送給粉絲的年末禮物。",
+   "大家冬天想聽什麼樣的歌呢?"
+  ]
+ },
+ "vocab": [
+  {
+   "lemma": "발표하다",
+   "pos": "動詞",
+   "pronunciation": "[발표하다]",
+   "meaning": "發表、發行",
+   "examples": [
+    {
+     "ko": "새 앨범을 발표했어요.",
+     "zh": "發行了新專輯。",
+     "label": "教學示例"
+    }
+   ]
+  },
+  {
+   "lemma": "정식으로",
+   "pos": "副詞",
+   "pronunciation": "[정시그로]",
+   "meaning": "正式地",
+   "examples": [
+    {
+     "ko": "다음 달에 정식으로 문을 열어요.",
+     "zh": "下個月正式開幕。",
+     "label": "教學示例"
+    }
+   ]
+  },
+  {
+   "lemma": "팬",
+   "pos": "名詞",
+   "pronunciation": "[팬]",
+   "meaning": "粉絲",
+   "examples": [
+    {
+     "ko": "팬들이 공항에 모였어요.",
+     "zh": "粉絲們聚集在機場。",
+     "label": "教學示例"
+    }
+   ]
+  },
+  {
+   "lemma": "선물",
+   "pos": "名詞",
+   "pronunciation": "[선물]",
+   "meaning": "禮物",
+   "examples": [
+    {
+     "ko": "생일 선물을 받았어요.",
+     "zh": "收到了生日禮物。",
+     "label": "教學示例"
+    }
+   ]
+  },
+  {
+   "lemma": "연말",
+   "pos": "名詞",
+   "pronunciation": "[연말]",
+   "meaning": "年末、年底",
+   "examples": [
+    {
+     "ko": "연말에는 가족과 시간을 보내요.",
+     "zh": "年底和家人一起度過。",
+     "label": "教學示例"
+    }
+   ]
+  }
+ ],
+ "grammar": {
+  "form": "-아/어 주다",
+  "meaning": "為（別人）做……",
+  "attach": "動詞語幹＋아／어 주다（들려주다＝讓人聽）",
+  "usage": "為別人做某件事。修飾名詞時用 -아/어 준：팬들에게 들려준 노래（唱給粉絲聽的歌）。",
+  "examples": [
+   {
+    "ko": "친구가 사진을 찍어 줬어요.",
+    "zh": "朋友幫我拍了照。"
+   },
+   {
+    "ko": "제가 길을 알려 줄게요.",
+    "zh": "我來告訴你路。"
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "id": "q1",
+   "type": "choice",
+   "prompt": "TXT의 'Sweet Dreams'는 언제 팬들에게 처음 들려준 노래예요?",
+   "options": [
+    "5년 전",
+    "작년",
+    "지난주",
+    "10년 전"
+   ],
+   "answer": 0,
+   "explain": "短文第 2 句。"
+  },
+  {
+   "id": "q2",
+   "type": "choice",
+   "prompt": "효린의 팝업 공간은 어디에서 열렸어요?",
+   "options": [
+    "서울 마포구",
+    "부산",
+    "서울 강남구",
+    "제주도"
+   ],
+   "answer": 0,
+   "explain": "短文第 3 句。"
+  }
+ ]
+}

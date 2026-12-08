@@ -14,9 +14,10 @@ export function validateLesson(L) {
   if (!THEMES[L.theme]) errors.push(`theme 須為：${Object.keys(THEMES).join(', ')}`);
   if (!L.title || !isStr(L.title.ko) || !isStr(L.title.zh)) errors.push('缺少 title.ko 或 title.zh');
   const src = L.source || {};
-  if (!['original', 'cited'].includes(src.type)) errors.push('source.type 須為 "original"（自編教學示例）或 "cited"（引用真實文章）');
-  if (src.type === 'cited' && !isStr(src.url)) errors.push('引用真實文章時必須提供 source.url，以便查核');
-  if (src.type === 'cited' && !isStr(src.name)) errors.push('引用真實文章時必須提供 source.name');
+  if (!['original', 'cited', 'news', 'song'].includes(src.type)) errors.push('source.type 須為 "original"（自編）、"cited"（引用文章）、"news"（新聞學習改寫）或 "song"（歌曲教材）');
+  if ((src.type === 'cited' || src.type === 'news') && !isStr(src.url)) errors.push('引用文章或新聞時必須提供 source.url，以便查核');
+  if ((src.type === 'cited' || src.type === 'news') && !isStr(src.name)) errors.push('引用文章或新聞時必須提供 source.name');
+  if (src.type === 'news' && !isStr(src.eventDate)) errors.push('新聞教材須提供 source.eventDate（事件日期）');
   if (!L.body || !isArr(L.body.ko) || !L.body.ko.length) errors.push('缺少 body.ko（韓文段落陣列）');
   else if (!isArr(L.body.zh) || L.body.zh.length !== L.body.ko.length) errors.push('body.zh 的段落數須與 body.ko 相同');
   if (!isArr(L.keyPoints) || L.keyPoints.length < 1) warns.push('建議提供 keyPoints（文章重點）');

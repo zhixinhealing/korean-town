@@ -15,10 +15,13 @@ if ('speechSynthesis' in window) {
 
 export function ttsAvailable() { return 'speechSynthesis' in window; }
 
-export function speak(text, rate = 0.9) {
+export function stopSpeak() { if (ttsAvailable()) speechSynthesis.cancel(); }
+
+export function speak(text, rate = 0.9, onend) {
   if (!ttsAvailable()) return false;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
+  if (onend) { u.onend = () => onend(true); u.onerror = () => onend(false); }
   u.lang = 'ko-KR';
   u.rate = rate;
   if (voice || pickVoice()) u.voice = voice;

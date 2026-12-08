@@ -6,6 +6,7 @@ import * as M from '../core/media.js';
 import { setLast } from '../core/store.js';
 import { thumbUrl, parseYouTubeId } from '../core/youtube.js';
 import { today } from '../core/date.js';
+import { todayPick } from '../core/content.js';
 
 let tab = 'new', q = '', diff = '', group = '', listSel = ''; // 這次開網站時記住
 
@@ -20,6 +21,10 @@ export async function render({ app, query = {} }) {
   const prog = new Map();
   for (const m of all) prog.set(m.id, await M.getProgress(m.id));
   let lists = isVideo ? [] : await M.getLists();
+  // 週六的歌曲教材是「今日推薦」；其他天照樣自由選歌，閱讀教材與聽歌的進度分開保存
+  const pick = isVideo ? null : await todayPick().catch(() => null);
+  const rec = pick && pick.isToday && pick.lesson.theme === 'song' && pick.lesson.songId ? pick.lesson : null;
+  const recSong = rec ? all.find((m) => m.id === rec.songId) : null;
 
   // ---- 歌卡：能學什麼＋開始聽 ----
   const card = (m, compact = false) => {
@@ -31,7 +36,7 @@ export async function render({ app, query = {} }) {
     return h('article', { class: 'song-card' + (compact ? ' compact' : '') },
       h('a', { class: 'song-cover', href: `#/song/${encodeURIComponent(m.id)}`, 'aria-label': `${m.title.ko} 的歌曲介紹` },
         cover ? h('img', { src: cover, alt: '', loading: 'lazy' }) : h('span', { class: 'song-cover-empty', 'aria-hidden': 'true' }, isVideo ? '▶' : '♪'),
-        m.builtin && !isVideo ? h('span', { class: 'song-badge' }, '有教材') : null),
+        recSong && recSong.id === m.id ? h('span', { class: 'song-badge rec-badge' }, '今日推薦') : m.builtin && !isVideo ? h('span', { class: 'song-badge' }, '有教材') : null),
       h('div', { class: 'song-meta' },
         h('a', { class: 'song-title', lang: 'ko', href: `#/song/${encodeURIComponent(m.id)}` }, m.title.ko || '（未命名）'),
         h('span', { class: 'song-artist' }, [m.artist, m.difficulty].filter(Boolean).join('・')),
@@ -134,7 +139,11 @@ export async function render({ app, query = {} }) {
   if (isVideo && !all.length) manage.open = true;
 
   app.append(pageHeader(`${T.zh}・${isVideo ? '韓文影音學習' : '聽歌學韓文'}`, T.ko),
-    ...[art.sceneEl(T.id), continueEl, tabsEl, body, manage].filter(Boolean),
+    ...[art.sceneEl(T.id), recSong ? h('div', { class: 'card rec-card' },
+      h('p', { style: 'margin:0' }, h('b', null, '今日推薦'), '（週六歌曲教材）：', h('span', { lang: 'ko' }, recSong.title.ko), `・${recSong.artist}`),
+      h('p', { class: 'muted small', style: 'margin:4px 0 8px' }, '也可以自由挑其他歌；讀教材和聽歌的進度會分開保存。'),
+      h('div', { class: 'row gap wrap' }, h('a', { class: 'btn btn-primary btn-sm', href: `#/media/${encodeURIComponent(recSong.id)}` }, '▶ 開始聽'), h('a', { class: 'btn btn-soft btn-sm', href: `#/lesson/${encodeURIComponent(rec.id)}` }, '讀今天的歌曲教材'))) : null,
+      continueEl, tabsEl, body, manage].filter(Boolean),
     h('p', { class: 'note', style: 'margin-top:14px' }, `著作權提醒：只使用 YouTube 合法嵌入播放，不下載或重新上傳影片；網站不放歌詞，內建教材的例句與解說都是自編。有些影片的擁有者不允許嵌入播放，這時仍可用文字與朗讀學習。`));
   drawTab();
 }

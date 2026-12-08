@@ -59,7 +59,7 @@
 .song-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .song-cover-empty { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 30px; color: var(--forest); background: var(--warm-gray); }
 .song-cover-empty.big { aspect-ratio: 16 / 9; border-radius: var(--radius); }
-.song-badge { position: absolute; left: 8px; top: 8px; background: var(--butter); color: var(--wood); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+.song-badge { position: absolute; left: 8px; top: 8px; background: var(--butter); color: #5A4632; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
 .song-meta { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px 10px; min-width: 0; flex: 1; }
 .song-title { font-weight: 700; color: var(--forest); font-size: 16px; line-height: 1.35; text-decoration: none; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .song-artist { font-size: 13px; color: var(--muted); }
@@ -95,8 +95,8 @@
 .stage-empty { text-align: center; padding: 18px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .stage-empty p { margin: 0; }
 .seg-info { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.seg-focus { margin: 6px 0 0; font-size: 17px; color: var(--wood); }
-.self-made { background: var(--cream); color: var(--wood); font-weight: 400; }
+.seg-focus { margin: 6px 0 0; font-size: 17px; color: #5A4632; }
+.self-made { background: var(--cream); color: #5A4632; font-weight: 400; }
 .stage .grammar-card { margin-top: 8px; align-items: center; }
 .stage .word-grid { margin-top: 6px; }
 .all-row { border-top: 1px dashed var(--warm-gray); padding: 8px 0; }
@@ -106,14 +106,14 @@
 .all-words-row { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 30px; }
 .chip-word, .chip-gram { border: 0; cursor: pointer; min-height: 32px; }
 .chip-word small { color: var(--muted); }
-.chip-gram { background: var(--cream); color: var(--wood); }
+.chip-gram { background: var(--cream); color: #5A4632; }
 .seg-n { font-family: var(--font-px); font-weight: 700; min-width: 22px; text-align: center; }
 .seg-t { opacity: .75; font-size: 12px; white-space: nowrap; }
 .song-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
 .strip-item { flex: 0 0 132px; display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
 .strip-item img, .strip-empty { width: 132px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--warm-gray); display: flex; align-items: center; justify-content: center; }
 .strip-t { font-weight: 700; color: var(--forest); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.src-chip { color: var(--wood); }
+.src-chip { color: #5A4632; }
 .word-wrap:has(.word-card[aria-expanded="true"]) { grid-column: 1 / -1; }
 .player-layout + .card { margin-top: 14px; }
 .drill[hidden] { display: none; }
@@ -124,3 +124,5 @@
 .keys .key-btn { flex: 1 1 40%; }
 .stuck-box[hidden] { display: none; }
 .stuck-box { margin: 6px 0 10px; }
+.rec-badge { background: #8A6A4A; color: #FFF8EE; }
+.rec-card { border: 2px solid #8A6A4A; background: var(--butter); margin-top: 12px; }

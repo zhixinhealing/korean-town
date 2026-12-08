@@ -197,3 +197,24 @@
 - `kv.songLists`：我的歌單 `[{ id, name, songs: [mediaId], createdAt }]`
 - `mediaProgress` 新增 `lastTime`（上次聽到幾秒）、`lastAt`（上次聽的時間）、`finishedAt`
 - 單字／文法的 `sources[]` 若來自歌曲或影片：`{ type: 'song'|'video', id, title, t }`，`t` 是那一段教材的開始秒數，圖書館用它連回 `#/media/:id?t=秒`。
+
+
+## 每日教材 v2（`schemaVersion: 2`，2026-12-08）
+
+沿用原本的 lesson 格式，新增／調整：
+
+| 欄位 | 說明 |
+|---|---|
+| `theme` | `daily`／`news`／`song`／`weekly`（舊主題仍可用） |
+| `topic` | 主題，例如「點餐」「韓國傳統文化」 |
+| `minutes` | 預估閱讀分鐘（3～15） |
+| `body.ko`／`body.zh` | 5～8 句，一句一個元素（逐句朗讀） |
+| `quiz` | 2 題選擇題（週日複習依實際資料最多 12 題） |
+| `source`（新聞） | `{ type: 'news', name, url, articleDate, eventDate（可「起～迄」）, eventKey, note: '學習改寫：…' }` |
+| `source`（歌曲） | `{ type: 'song', name, note: '…不含歌詞…' }`，另有 `song: { id, title, artist, points: [{ t, label }] }` |
+| `reviewOf` | 週日複習：出題來源的教材 id |
+
+- 佇列：`site/content/queue/日期.json`，由 `tools/publish-daily.mjs` 發布到 `site/content/lessons/年-月/日期.json` 並寫入 `index.json`（新聞另記 `sourceUrl`、`eventKey`；歌曲記 `songId`）。
+- 發布紀錄：`site/content/publish-status.json`：`lastAttempt`、`lastSuccess`、`lastSuccessTarget`、`lastResult`、`lastError`、`warnings`、`queue { count, until }`、`history[]`。
+- `lessonProgress` 新增：`started`、`startedAt`、`lastOpenAt`、`lastSection`、`seen[]`、`quizAt`、`quizAnswers[]`。
+- 設定 `guideCollapsed`：首頁導覽是否收合（沒有值＝第一次使用，展開）。

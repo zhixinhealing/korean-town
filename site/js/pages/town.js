@@ -1,6 +1,6 @@
 // 小鎮首頁：可點選建築的像素小鎮地圖、小狐狸問候、今日任務、快速前往。
 import { h, svg, ensureCss, confirmDialog, ICON } from '../core/ui.js';
-import { fetchJSON, getIndex } from '../core/content.js';
+import { fetchJSON, getIndex, todayPick, THEMES, lessonStatus, STATUS_ZH, PUBLISH_HOUR, taipeiNow } from '../core/content.js';
 import * as art from '../core/art.js';
 import * as store from '../core/store.js';
 import * as db from '../core/db.js';
@@ -113,6 +113,7 @@ export async function render({ app, query }) {
     map.append(h('a', { class: 'bd-label', href, tabindex: '-1', 'aria-hidden': 'true', style: `left:${pct(lb.x, W)};top:${pct(lb.y, H)}` },
       h('span', { class: 'nm', style: b.featured ? `border-color:${b.featured};box-shadow:0 2px 0 ${b.featured}` : null },
         buildingIcon(b.icon), b.icon ? ' ' : null, h('span', { lang: 'ko', class: 'nm-ko' }, b.ko), ' ', b.zh),
+      b.tag ? h('span', { class: 'nm-tag' }, b.tag) : null,
       open ? null : h('span', { class: 'soon-tag' }, '施工中・即將開放')));
   }
 
@@ -152,9 +153,10 @@ export async function render({ app, query }) {
 
   // ---- 今日任務 ----
   const t = today();
-  const lessons = idx.lessons || [];
+  void idx;
   const progress = new Map((await db.all('lessonProgress')).map((p) => [p.lessonId, p]));
-  const todayLesson = lessons.find((l) => l.date === t) || lessons.filter((l) => !(progress.get(l.id) || {}).done).sort((a, b) => b.date.localeCompare(a.date))[0] || lessons[0];
+  const pick = await todayPick();
+  const todayLesson = pick.lesson;
   const due = await dueCount();
   const tasks = [];
   if (todayLesson) {
@@ -194,11 +196,58 @@ export async function render({ app, query }) {
     h('div', { class: 'quick-grid' },
       ...[['每日教材', '#/bookstore'], ['單字庫', '#/library'], ['文法庫', '#/library?tab=grammar'], ['今日複習', '#/review?mode=due'], ['錯題本', '#/mistakes'], ['程度測試', '#/placement']]
         .map(([l, href]) => h('a', { class: 'quick-btn', href }, l)),
-      h('a', { class: 'quick-btn', href: '#/records' }, '聽歌學韓文')));
+      h('a', { class: 'quick-btn quick-records', href: '#/records' }, '♪ 去唱片行聽歌')));
 
-  app.append(h('div', { class: 'town' },
-    h('div', { class: 'town-map-col' }, top, timeBar, map),
-    h('div', { class: 'town-side' }, h('p', { class: 'muted small today-line' }, `今天是 ${prettyDate(t)}`), taskCard, quick)));
+  // ---- 今日一篇 ----
+  const tp = todayLesson ? progress.get(todayLesson.id) : null;
+  const st = lessonStatus(tp);
+  const tn = taipeiNow();
+  const lessonHref = todayLesson ? `#/lesson/${encodeURIComponent(todayLesson.id)}${st === 'reading' && tp.lastSection && tp.lastSection !== 'text' ? `?section=${tp.lastSection}` : ''}` : '#/bookstore';
+  const todayCard = h('section', { class: 'card today-card', 'aria-label': '今日一篇' },
+    h('div', { class: 'row gap today-head' }, h('h2', null, '今日一篇', h('span', { class: 'muted small', lang: 'ko' }, ' 오늘의 한 편')), h('span', { class: 'grow' }), h('span', { class: 'muted small' }, prettyDate(pick.today))),
+    todayLesson ? [
+      pick.isToday ? null : h('p', { class: 'today-note' }, tn.getUTCHours() < PUBLISH_HOUR && pick.today === tn.toISOString().slice(0, 10) ? `今天的教材 ${String(PUBLISH_HOUR).padStart(2, '0')}:00 發布，先讀最新一篇：` : '今天的教材還沒準備好，先讀最新一篇：', h('b', null, `${prettyDate(todayLesson.date)}`)),
+      h('a', { class: 'today-title', href: lessonHref }, h('span', { lang: 'ko' }, todayLesson.titleKo), h('span', { class: 'muted' }, todayLesson.titleZh)),
+      h('div', { class: 'row gap wrap today-chips' }, ...[THEMES[todayLesson.theme], todayLesson.topic, todayLesson.level, todayLesson.minutes ? `約 ${todayLesson.minutes} 分鐘` : null].filter(Boolean).map((x) => h('span', { class: 'chip' }, x)),
+        h('span', { class: `badge st-${st}` + (st === 'done' ? ' badge-ok' : '') }, STATUS_ZH[st])),
+      h('div', { class: 'row gap' }, h('a', { class: 'btn btn-primary grow', href: lessonHref }, st === 'reading' ? '繼續閱讀' : st === 'done' ? '再讀一次' : '開始閱讀'),
+        h('a', { class: 'btn btn-ghost', href: '#/bookstore' }, '所有教材'))
+    ] : h('p', { class: 'muted' }, '還沒有教材。'));
+
+  // ---- 第一次來？小鎮怎麼逛（首次展開，之後記住收合狀態）----
+  let gCollapsed = settings.guideCollapsed === true;
+  const gBody = h('div', { class: 'guide-body', id: 'guide-body' });
+  const byId = Object.fromEntries(town.buildings.map((b) => [b.id, b]));
+  gBody.append(
+    h('div', { class: 'guide-quick' },
+      h('a', { class: 'gq', href: lessonHref }, h('b', null, '只有 5 分鐘'), h('span', null, '→ 今日一篇')),
+      h('a', { class: 'gq', href: '#/records' }, h('b', null, '想輕鬆聽歌'), h('span', null, '→ 唱片行')),
+      h('a', { class: 'gq', href: '#/study' }, h('b', null, '想複習'), h('span', null, '→ 自習室'))),
+    h('div', { class: 'guide-grid' }, ...(town.guideOrder || town.buildings.map((b) => b.id)).map((id) => byId[id]).filter(Boolean).map((b) => {
+      const a = art.building(b.id);
+      return h('a', { class: 'guide-card', href: b.status === 'open' ? b.route : `#/coming/${b.id}` },
+        a ? h('img', { src: a.srcUrl, alt: '', loading: 'lazy' }) : null,
+        h('span', { class: 'gc-text' }, h('b', null, b.zh, ' ', h('span', { lang: 'ko', class: 'muted small' }, b.ko)), h('span', { class: 'small' }, b.guide || b.desc)));
+    })));
+  gBody.hidden = gCollapsed;
+  const gToggle = h('button', { class: 'task-toggle', type: 'button', 'aria-expanded': String(!gCollapsed), 'aria-controls': 'guide-body' },
+    h('span', { class: 'task-title' }, '第一次來？小鎮怎麼逛'), h('span', { class: 'small accent' }, gCollapsed ? '展開 ▼' : '收合 ▲'));
+  gToggle.addEventListener('click', async () => {
+    gCollapsed = !gCollapsed; gBody.hidden = gCollapsed;
+    gToggle.setAttribute('aria-expanded', String(!gCollapsed)); gToggle.lastChild.textContent = gCollapsed ? '展開 ▼' : '收合 ▲';
+    await store.saveSettings({ guideCollapsed: gCollapsed });
+  });
+  const guide = h('section', { class: 'card tasks guide', 'aria-label': '小鎮導覽' }, gToggle, gBody);
+  const intro = h('div', { class: 'town-intro' }, todayCard, guide);
+
+  // 手機：今日一篇與導覽放在時間切換列和地圖之前；電腦：放在右側任務區最上方
+  const mapCol = h('div', { class: 'town-map-col' }, top, timeBar, map);
+  const side = h('div', { class: 'town-side' }, h('p', { class: 'muted small today-line' }, `今天是 ${prettyDate(t)}`), taskCard, quick);
+  const mql = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
+  const place = () => { if (mql && mql.matches) side.prepend(intro); else mapCol.insertBefore(intro, timeBar); };
+  place();
+  if (mql) mql.addEventListener ? mql.addEventListener('change', place) : mql.addListener(place);
+  app.append(h('div', { class: 'town' }, mapCol, side));
 
   // ---- 第一次使用：詢問是否先做程度測試 ----
   const profile = await store.getProfile();
@@ -213,4 +262,5 @@ export async function render({ app, query }) {
       if (yes) location.hash = '#/placement';
     }, 300);
   }
+  return () => { if (mql) mql.removeEventListener ? mql.removeEventListener('change', place) : mql.removeListener(place); };
 }

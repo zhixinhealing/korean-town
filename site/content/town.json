@@ -8,7 +8,9 @@
    "zh": "書店",
    "desc": "每日韓文教材",
    "route": "#/bookstore",
-   "status": "open"
+   "status": "open",
+   "tag": "每日短文",
+   "guide": "每天讀一篇短文，學單字與文法"
   },
   {
    "id": "library",
@@ -16,7 +18,9 @@
    "zh": "圖書館",
    "desc": "單字庫與文法庫",
    "route": "#/library",
-   "status": "open"
+   "status": "open",
+   "tag": "單字・文法收藏",
+   "guide": "收藏單字、文法，回顧學習來源"
   },
   {
    "id": "study",
@@ -24,7 +28,9 @@
    "zh": "自習室",
    "desc": "程度測試、複習與錯題",
    "route": "#/study",
-   "status": "open"
+   "status": "open",
+   "tag": "複習・測驗",
+   "guide": "複習單字、練錯題、測試程度"
   },
   {
    "id": "cafe",
@@ -32,7 +38,9 @@
    "zh": "咖啡廳",
    "desc": "日常情境會話",
    "status": "open",
-   "route": "#/talk"
+   "route": "#/talk",
+   "tag": "情境會話",
+   "guide": "練點餐、購物等情境會話"
   },
   {
    "id": "records",
@@ -42,7 +50,9 @@
    "status": "open",
    "featured": "#B5715A",
    "icon": "note",
-   "route": "#/records"
+   "route": "#/records",
+   "tag": "聽歌學韓文",
+   "guide": "自由選歌，邊看 MV 邊學韓文"
   },
   {
    "id": "cinema",
@@ -50,7 +60,9 @@
    "zh": "電影院",
    "desc": "韓劇與影音學習",
    "status": "open",
-   "route": "#/cinema"
+   "route": "#/cinema",
+   "tag": "影片學說法",
+   "guide": "看影片，學日常說法與對話"
   },
   {
    "id": "shop",
@@ -58,7 +70,9 @@
    "zh": "商店",
    "desc": "用學習金幣兌換家具",
    "status": "open",
-   "route": "#/shop"
+   "route": "#/shop",
+   "tag": "金幣兌換",
+   "guide": "用學習金幣兌換家具與配件"
   },
   {
    "id": "adventure",
@@ -68,7 +82,9 @@
    "status": "open",
    "featured": "#D98B57",
    "icon": "flag",
-   "route": "#/adventure"
+   "route": "#/adventure",
+   "tag": "韓文闖關",
+   "guide": "玩韓文闖關，挑戰不同題型"
   },
   {
    "id": "home",
@@ -76,7 +92,9 @@
    "zh": "我的小屋",
    "desc": "布置小屋、照顧學習夥伴",
    "status": "open",
-   "route": "#/home"
+   "route": "#/home",
+   "tag": "布置・夥伴",
+   "guide": "布置房間，和學習夥伴互動"
   },
   {
    "id": "rooftop",
@@ -84,7 +102,21 @@
    "zh": "屋頂",
    "desc": "韓文日記與自由練習",
    "status": "open",
-   "route": "#/diary"
+   "route": "#/diary",
+   "tag": "韓文日記",
+   "guide": "寫韓文日記，記錄想說的話"
   }
+ ],
+ "guideOrder": [
+  "bookstore",
+  "library",
+  "study",
+  "records",
+  "cinema",
+  "cafe",
+  "adventure",
+  "home",
+  "shop",
+  "rooftop"
  ]
 }

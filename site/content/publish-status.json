@@ -1,0 +1,24 @@
+{
+ "lastAttempt": "2026-12-08T12:03:10.383Z",
+ "lastTarget": "2026-12-08",
+ "lastResult": "ok",
+ "lastSuccess": "2026-12-08T12:03:10.383Z",
+ "lastSuccessTarget": "2026-12-08",
+ "lastError": null,
+ "queue": {
+  "count": 9,
+  "until": "2026-12-19"
+ },
+ "history": [
+  {
+   "at": "2026-12-08T12:03:10.383Z",
+   "target": "2026-12-08",
+   "ok": true,
+   "published": [],
+   "skipped": [
+    "2026-12-08（今天的教材先前已發布，這次不重複建立）"
+   ],
+   "errors": []
+  }
+ ]
+}

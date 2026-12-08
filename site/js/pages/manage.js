@@ -71,8 +71,26 @@ export async function render({ app }) {
     if (ok) { toast(`完成 ${ok} 筆教材`); drawList(); drawPacks(); }
   };
 
+  // ---- 每日教材自動發布狀態（content/publish-status.json，由 GitHub Actions 每天更新）----
+  const pubBox = h('div', { class: 'card stack pub-status' }, h('h2', null, '每日教材自動發布'), h('p', { class: 'muted small' }, '讀取中…'));
+  (async () => {
+    let st = null;
+    try { const r = await fetch('content/publish-status.json', { cache: 'no-cache' }); if (r.ok) st = await r.json(); } catch { /* 沒有狀態檔 */ }
+    const fmt = (iso) => (iso ? new Date(iso).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }) : '—');
+    const kids = !st ? [h('p', null, '還沒有發布紀錄。部署後由 GitHub Actions 每天臺灣時間 06:00 前後執行。')] : [
+      h('dl', { class: 'src-dl' },
+        h('dt', null, '最後成功'), h('dd', null, `${fmt(st.lastSuccess)}${st.lastSuccessTarget ? `（發布 ${st.lastSuccessTarget}）` : ''}`),
+        h('dt', null, '最後執行'), h('dd', null, `${fmt(st.lastAttempt)}・${st.lastResult === 'ok' ? '成功' : '失敗'}`),
+        h('dt', null, '待發布'), h('dd', null, st.queue && st.queue.count ? `${st.queue.count} 篇，排到 ${st.queue.until}` : '佇列是空的（需要補充教材）')),
+      st.lastResult !== 'ok' && st.lastError ? h('div', { class: 'note warn' }, h('b', null, '失敗原因'), h('pre', { class: 'small', style: 'white-space:pre-wrap;margin:6px 0 0' }, st.lastError), h('p', { class: 'small', style: 'margin:6px 0 0' }, '已發布的教材不受影響，網站會繼續顯示最新一篇。')) : null,
+      (st.warnings || []).length ? h('div', { class: 'note' }, h('b', null, '提醒：之後要發布的教材有問題'), h('pre', { class: 'small', style: 'white-space:pre-wrap;margin:6px 0 0' }, st.warnings.join('\n'))) : null,
+      h('details', null, h('summary', null, '最近執行紀錄'), h('ul', { class: 'small' }, ...(st.history || []).slice(0, 10).map((x) => h('li', null, `${fmt(x.at)}｜目標 ${x.target}｜${x.ok ? '成功' : '失敗'}${x.published.length ? `｜發布 ${x.published.join('、')}` : ''}${x.skipped.length ? `｜略過 ${x.skipped.join('、')}` : ''}${x.errors.length ? `｜${x.errors.join('；')}` : ''}`))))];
+    pubBox.replaceChildren(pubBox.firstChild, ...kids.filter(Boolean));
+  })();
+
   app.append(pageHeader('網站管理', '관리', '#/me'),
-    h('div', { class: 'card stack' }, h('h2', null, '教材匯入與題庫管理'),
+    pubBox,
+    h('div', { class: 'card stack', style: 'margin-top:14px' }, h('h2', null, '教材匯入與題庫管理'),
       h('p', { class: 'small' }, '可以匯入或貼上 GPT、Claude、Gemini 依照範本產生的 JSON：每日教材、歌曲／影片時間軸、冒險關卡章節、會話情境包都可以，網站會自動辨識類型並檢查格式。引用真實文章時必須附上來源網址。'),
       h('a', { class: 'btn btn-soft', href: '#/prompts' }, '開啟 AI 提示詞產生器'),
       h('div', { class: 'row gap' },
