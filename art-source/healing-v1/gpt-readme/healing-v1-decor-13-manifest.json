@@ -1,0 +1,26 @@
+{
+  "theme": "healing-v1",
+  "category": "decor",
+  "asset_count": 1,
+  "assets": [
+    {
+      "file": "decor-set-01.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "background": "transparent",
+      "sprite_count": 9,
+      "items": [
+        "potted-plant",
+        "cherry-blossom-vase",
+        "hanging-ivy-planter",
+        "framed-landscape",
+        "wall-lantern",
+        "round-woven-rug",
+        "floor-cushion",
+        "floral-garland",
+        "flower-vase"
+      ]
+    }
+  ]
+}

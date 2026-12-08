@@ -1,0 +1,26 @@
+{
+  "theme": "healing-v1",
+  "category": "items",
+  "asset_count": 1,
+  "assets": [
+    {
+      "file": "game-items-set-01.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "background": "transparent",
+      "sprite_count": 9,
+      "items": [
+        "study-book",
+        "practice-journal",
+        "learning-flashcards",
+        "pencil",
+        "reward-token",
+        "knowledge-crystal",
+        "learner-backpack",
+        "gift-box",
+        "blank-scroll"
+      ]
+    }
+  ]
+}

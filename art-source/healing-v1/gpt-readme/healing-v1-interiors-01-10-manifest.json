@@ -1,0 +1,67 @@
+{
+  "theme": "healing-v1",
+  "category": "interiors",
+  "asset_count": 10,
+  "assets": [
+    {
+      "file": "adventure-center.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    },
+    {
+      "file": "bookstore.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    },
+    {
+      "file": "cafe.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    },
+    {
+      "file": "cinema.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    },
+    {
+      "file": "library.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    },
+    {
+      "file": "my-room.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    },
+    {
+      "file": "record-store.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    },
+    {
+      "file": "rooftop-garden.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    },
+    {
+      "file": "shop.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    },
+    {
+      "file": "study-room.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    }
+  ]
+}

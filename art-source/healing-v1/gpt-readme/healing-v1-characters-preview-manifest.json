@@ -1,0 +1,156 @@
+[
+  {
+    "path": "healing-v1/characters/fox/actions/celebrating.png",
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/fox/actions/listening.png",
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/fox/actions/reading.png",
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/fox/actions/sleeping.png",
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/fox/expressions/cheer.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/fox/expressions/happy.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/fox/expressions/neutral.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/fox/expressions/sleepy.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/fox/expressions/surprised.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/fox/expressions/wink.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/fox/expressions-sheet.png",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/actions/celebrating.png",
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/actions/listening.png",
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/actions/reading.png",
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/actions/sleeping.png",
+    "width": 1024,
+    "height": 1024,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/expressions/cheer.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/expressions/happy.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/expressions/neutral.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/expressions/sleepy.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/expressions/surprised.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/expressions/wink.png",
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "has_transparency": true
+  },
+  {
+    "path": "healing-v1/characters/penguin/expressions-sheet.png",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGBA",
+    "has_transparency": true
+  }
+]

@@ -203,7 +203,18 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
 .view-toggle .seg-btn { min-height: 42px; border: 0; border-radius: 9px; background: transparent; font-size: 14px; color: var(--muted); cursor: pointer; }
 .view-toggle .seg-btn.on { background: var(--forest); color: var(--cream); font-weight: 700; }
 .adv-map { position: relative; margin: 10px auto 0; max-width: 560px; border-radius: 14px; background: linear-gradient(180deg, #DCE6D4, #C9D6BE); overflow: hidden; color: #D9C9A8; }
-.adv-map.has-art { background: var(--warm-gray); }
+.adv-map-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; border-radius: 14px; }
+.adv-map.has-art { background: var(--warm-gray); max-width: 760px; min-width: 620px; margin-top: 0; }
+@media (min-width: 700px) { .adv-map.has-art { min-width: 0; } }
+.adv-map.has-art .adv-node { width: auto; }
+.adv-map.has-art .adv-dot { width: 32px; height: 32px; font-size: 14px; border-width: 2px; box-shadow: 0 2px 0 var(--forest); }
+.adv-map.has-art .adv-node.boss .adv-dot { width: 40px; height: 40px; font-size: 10px; }
+.adv-map.has-art .adv-cap { padding: 0 4px; }
+.adv-map.has-art .adv-cap:not(:has(.adv-stars:not(:empty))) { display: none; }
+.adv-map.has-art .adv-fox { left: calc(50% + 12px); top: -26px; }
+.adv-next { display: flex; align-items: center; gap: 8px; margin: 8px auto 0; max-width: 760px; padding: 10px 12px; border-radius: 12px; background: var(--paper); border: 2px solid var(--forest); color: var(--forest); text-decoration: none; font-weight: 600; min-height: 44px; }
+.adv-next.done { justify-content: center; font-weight: 400; }
+@media (min-width: 700px) { .adv-map.has-art .adv-dot { width: 42px; height: 42px; font-size: 16px; } .adv-map.has-art .adv-node.boss .adv-dot { width: 52px; height: 52px; font-size: 12px; } }
 .adv-map-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .adv-trail { position: absolute; inset: 0; width: 100%; height: 100%; }
 .adv-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--ink); width: 34%; }
@@ -310,8 +321,10 @@ label.field > span { display: block; font-size: 13px; color: var(--muted); margi
 .scene-next { background: none; border: none; color: var(--forest); font-size: 13px; min-height: 36px; padding: 0 4px; cursor: pointer; }
 /* 有室內場景圖時：上方大圖、下方對話框（像遊戲） */
 .scene:has(.scene-stage.has-bg) { flex-direction: column; }
-.scene-stage.has-bg { flex: none; width: 100%; aspect-ratio: 12 / 5; }
+.scene-stage.has-bg { flex: none; width: 100%; aspect-ratio: 12 / 5; max-height: 260px; }
 .scene-stage.has-bg .scene-char { width: 24%; right: 6%; }
+.scene-stage.has-bg .scene-avatar { width: 40px; height: 40px; right: 10px; bottom: 10px; font-size: 18px; box-shadow: 0 2px 0 var(--forest); }
+.scene-stage.has-bg .scene-fox { width: 22%; max-width: 110px; right: 4%; bottom: 0; }
 @media (min-width: 700px) { .scene-stage { flex-basis: 140px; min-height: 120px; } }
 .ui-icon { display: block; object-fit: contain; }
 .fox-img { display: block; object-fit: contain; }

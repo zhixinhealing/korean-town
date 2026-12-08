@@ -1,0 +1,26 @@
+{
+  "theme": "healing-v1",
+  "category": "furniture",
+  "asset_count": 1,
+  "assets": [
+    {
+      "file": "furniture-set-01.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "background": "transparent",
+      "sprite_count": 9,
+      "items": [
+        "bed",
+        "writing-desk",
+        "chair",
+        "wardrobe",
+        "bookshelf",
+        "sofa",
+        "low-round-table",
+        "bedside-cabinet",
+        "standing-mirror"
+      ]
+    }
+  ]
+}

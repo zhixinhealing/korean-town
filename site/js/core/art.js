@@ -166,12 +166,24 @@ export const interiorBanner = sceneEl;
 
 // 家具：主題有圖片就用圖片（去背、已裁邊），沒有就由小屋頁面畫色塊
 export function furnitureUrl(id) { return resolve('furniture', id); }
-// 冒險地圖背景：adventureMaps.<章節 id>，可附 nodes（關卡點座標，單位 %）
-export function adventureMap(chapterId) {
+// 冒險地圖背景：adventureMaps.<章節 id>，沒有就用 adventureMaps.default。
+// nodes（關卡點座標，單位 %）可以是一串座標，或依關卡數量分組：{ "10": [...], "8": [...] }。
+export function adventureMap(chapterId, levelCount) {
   if (!state) return null;
   for (const t of [state.theme, state.fallback]) {
-    const m = t.adventureMaps && t.adventureMaps[chapterId];
-    if (m) return typeof m === 'string' ? { srcUrl: url(t, m) } : { ...m, srcUrl: url(t, m.src) };
+    const m = t.adventureMaps && (t.adventureMaps[chapterId] || t.adventureMaps.default);
+    if (!m) continue;
+    if (typeof m === 'string') return { srcUrl: url(t, m) };
+    return { ...m, srcUrl: url(t, m.src), nodes: pickNodes(m.nodes, levelCount) };
   }
   return null;
+}
+function pickNodes(nodes, n) {
+  if (!nodes) return null;
+  if (Array.isArray(nodes)) return nodes.length >= n ? nodes : null;
+  if (nodes[n]) return nodes[n];
+  // 沒有剛好的組數：從最長的一組平均挑出 n 個點（保留第一個與最後一個）
+  const longest = Object.values(nodes).sort((a, b) => b.length - a.length)[0];
+  if (!longest || longest.length < n || n < 2) return longest && n === 1 ? [longest[longest.length - 1]] : null;
+  return Array.from({ length: n }, (_, i) => longest[Math.round((i * (longest.length - 1)) / (n - 1))]);
 }

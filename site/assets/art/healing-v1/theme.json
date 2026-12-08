@@ -1,8 +1,8 @@
 {
  "id": "healing-v1",
- "name": "韓系療癒像素 v1（建築完成，地圖製作中）",
+ "name": "韓系療癒像素 v1",
  "version": 1,
- "note": "GPT 製作的正式美術。第一批：十棟建築（2026-12-08）。地圖、小狐狸、室內場景、家具尚未提供，由 placeholder 補上；地圖暫用 placeholder，所以座標沿用 390 寬。建築圖片已裁掉透明邊，w/h 等於看得到的建築大小。 學習夥伴雙角色（fox、penguin）的圖片放在 companions，目前尚未提供：小狐狸用內建像素圖，小企鵝暫時不能選。",
+ "note": "GPT 製作的正式美術（2026-12-08）：十棟建築、20 張雙角色、十個室內場景、冒險地圖、家具與裝飾、遊戲道具、16 個介面圖示。小鎮背景地圖與夜晚版尚未提供，地圖暫用 placeholder（座標沿用 390 寬）。商店裡沒有對應圖片的家具（立燈、窗簾、唱片機、咖啡組、蠟燭、雲朵床、大書桌、高書櫃）以色塊顯示。",
  "rendering": "smooth",
  "map": {
   "width": 390,
@@ -252,9 +252,64 @@
   "moods": {},
   "actions": {}
  },
- "interiors": {},
- "furniture": {},
- "icons": {},
+ "interiors": {
+  "adventure": "interiors/interior-adventure.webp",
+  "bookstore": "interiors/interior-bookstore.webp",
+  "cafe": "interiors/interior-cafe.webp",
+  "cinema": "interiors/interior-cinema.webp",
+  "home": "interiors/interior-home.webp",
+  "library": "interiors/interior-library.webp",
+  "records": "interiors/interior-records.webp",
+  "rooftop": "interiors/interior-rooftop.webp",
+  "shop": "interiors/interior-shop.webp",
+  "study": "interiors/interior-study.webp"
+ },
+ "furniture": {
+  "bed-01": "furniture/furn-bed.webp",
+  "desk-01": "furniture/furn-writing-desk.webp",
+  "chair-01": "furniture/furn-chair.webp",
+  "bookshelf-01": "furniture/furn-bookshelf.webp",
+  "plant-01": "furniture/furn-potted-plant.webp",
+  "plant-02": "furniture/furn-hanging-ivy-planter.webp",
+  "lamp-01": "furniture/furn-wall-lantern.webp",
+  "rug-01": "furniture/furn-round-woven-rug.webp",
+  "wall-frame-01": "furniture/furn-framed-landscape.webp",
+  "wardrobe-01": "furniture/furn-wardrobe.webp",
+  "sofa-01": "furniture/furn-sofa.webp",
+  "table-01": "furniture/furn-low-round-table.webp",
+  "nightstand-01": "furniture/furn-bedside-cabinet.webp",
+  "mirror-01": "furniture/furn-standing-mirror.webp",
+  "vase-01": "furniture/furn-cherry-blossom-vase.webp",
+  "vase-02": "furniture/furn-flower-vase.webp",
+  "cushion-01": "furniture/furn-floor-cushion.webp",
+  "garland-01": "furniture/furn-floral-garland.webp",
+  "books-01": "items/item-study-book.webp",
+  "crystal-01": "items/item-knowledge-crystal.webp"
+ },
+ "icons": {
+  "home": "icons/icon-home.webp",
+  "study-book": "icons/icon-study-book.webp",
+  "vocabulary-cards": "icons/icon-vocabulary-cards.webp",
+  "headphones": "icons/icon-headphones.webp",
+  "speech-bubble": "icons/icon-speech-bubble.webp",
+  "writing-practice": "icons/icon-writing-practice.webp",
+  "quiz-checklist": "icons/icon-quiz-checklist.webp",
+  "adventure-map": "icons/icon-adventure-map.webp",
+  "reward-medal": "icons/icon-reward-medal.webp",
+  "backpack": "icons/icon-backpack.webp",
+  "shop-bag": "icons/icon-shop-bag.webp",
+  "garden-flower": "icons/icon-garden-flower.webp",
+  "calendar": "icons/icon-calendar.webp",
+  "progress-chart": "icons/icon-progress-chart.webp",
+  "settings": "icons/icon-settings.webp",
+  "help-lightbulb": "icons/icon-help-lightbulb.webp",
+  "tab-town": "icons/icon-home.webp",
+  "tab-learn": "icons/icon-study-book.webp",
+  "tab-games": "icons/icon-adventure-map.webp",
+  "tab-me": "icons/icon-backpack.webp",
+  "menu": "icons/icon-settings.webp",
+  "coin": "items/item-reward-token.webp"
+ },
  "lighting": {
   "morning": {
    "tint": "#FFF1D2",
@@ -311,12 +366,132 @@
  },
  "companions": {
   "fox": {
-   "expressions": {},
-   "actions": {}
+   "expressions": {
+    "neutral": "characters/fox-neutral.webp",
+    "happy": "characters/fox-happy.webp",
+    "wink": "characters/fox-wink.webp",
+    "surprised": "characters/fox-surprised.webp",
+    "cheer": "characters/fox-cheer.webp",
+    "sleepy": "characters/fox-sleepy.webp"
+   },
+   "actions": {
+    "reading": "characters/fox-reading.webp",
+    "listening": "characters/fox-listening.webp",
+    "celebrating": "characters/fox-celebrating.webp",
+    "sleeping": "characters/fox-sleeping.webp"
+   }
   },
   "penguin": {
-   "expressions": {},
-   "actions": {}
+   "expressions": {
+    "neutral": "characters/penguin-neutral.webp",
+    "happy": "characters/penguin-happy.webp",
+    "wink": "characters/penguin-wink.webp",
+    "surprised": "characters/penguin-surprised.webp",
+    "cheer": "characters/penguin-cheer.webp",
+    "sleepy": "characters/penguin-sleepy.webp"
+   },
+   "actions": {
+    "reading": "characters/penguin-reading.webp",
+    "listening": "characters/penguin-listening.webp",
+    "celebrating": "characters/penguin-celebrating.webp",
+    "sleeping": "characters/penguin-sleeping.webp"
+   }
+  }
+ },
+ "items": {
+  "study-book": "items/item-study-book.webp",
+  "practice-journal": "items/item-practice-journal.webp",
+  "learning-flashcards": "items/item-learning-flashcards.webp",
+  "pencil": "items/item-pencil.webp",
+  "reward-token": "items/item-reward-token.webp",
+  "knowledge-crystal": "items/item-knowledge-crystal.webp",
+  "learner-backpack": "items/item-learner-backpack.webp",
+  "gift-box": "items/item-gift-box.webp",
+  "blank-scroll": "items/item-blank-scroll.webp"
+ },
+ "adventureMaps": {
+  "default": {
+   "src": "adventure/adventure-course-map.webp",
+   "w": 1200,
+   "h": 800,
+   "nodes": {
+    "10": [
+     [
+      11,
+      86
+     ],
+     [
+      16.5,
+      68
+     ],
+     [
+      31,
+      69
+     ],
+     [
+      46,
+      66
+     ],
+     [
+      51,
+      52
+     ],
+     [
+      39,
+      40
+     ],
+     [
+      54,
+      40
+     ],
+     [
+      64,
+      35
+     ],
+     [
+      79,
+      28
+     ],
+     [
+      88,
+      17
+     ]
+    ],
+    "8": [
+     [
+      11,
+      86
+     ],
+     [
+      16.5,
+      68
+     ],
+     [
+      46,
+      66
+     ],
+     [
+      51,
+      52
+     ],
+     [
+      39,
+      40
+     ],
+     [
+      64,
+      35
+     ],
+     [
+      79,
+      28
+     ],
+     [
+      88,
+      17
+     ]
+    ]
+   }
   }
  }
 }

@@ -1,0 +1,34 @@
+{
+  "theme": "healing-v1",
+  "category": "ui-icons",
+  "asset_count": 1,
+  "assets": [
+    {
+      "file": "ui-icons-4x4.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "background": "transparent",
+      "grid": "4x4",
+      "icon_count": 16,
+      "icons": [
+        "home",
+        "study-book",
+        "vocabulary-cards",
+        "headphones",
+        "speech-bubble",
+        "writing-practice",
+        "quiz-checklist",
+        "adventure-map",
+        "reward-medal",
+        "backpack",
+        "shop-bag",
+        "garden-flower",
+        "calendar",
+        "progress-chart",
+        "settings",
+        "help-lightbulb"
+      ]
+    }
+  ]
+}

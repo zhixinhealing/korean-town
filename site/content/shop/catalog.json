@@ -1,6 +1,6 @@
 {
  "kind": "shop-catalog",
- "note": "商店與小屋家具。id 對應美術主題 furniture 的鍵（例如 furniture/furn-bed-01.webp 的鍵為 bed-01）；沒有圖片時以色塊與名稱顯示。starter 為初始擁有。所有道具都是虛擬獎勵，不需要真實付費。",
+ "note": "商店與小屋家具。id 對應美術主題 theme.json 的 furniture 鍵（例如 bed-01）；沒有圖片時以色塊與名稱顯示。starter 為初始擁有。所有道具都是虛擬獎勵，不需要真實付費。",
  "slots": [
   {
    "id": "bed",
@@ -57,6 +57,38 @@
   {
    "id": "wallDecor",
    "name": "牆面裝飾"
+  },
+  {
+   "id": "wardrobe",
+   "name": "衣櫃"
+  },
+  {
+   "id": "sofa",
+   "name": "沙發"
+  },
+  {
+   "id": "table",
+   "name": "小圓桌"
+  },
+  {
+   "id": "nightstand",
+   "name": "床頭櫃"
+  },
+  {
+   "id": "mirror",
+   "name": "立鏡"
+  },
+  {
+   "id": "vase",
+   "name": "花瓶"
+  },
+  {
+   "id": "cushion",
+   "name": "坐墊"
+  },
+  {
+   "id": "garland",
+   "name": "垂飾"
   },
   {
    "id": "wall",
@@ -137,21 +169,21 @@
   },
   {
    "id": "plant-02",
-   "name": "龜背芋",
+   "name": "吊掛常春藤",
    "slot": "plant",
    "price": 80,
    "starter": false,
    "color": "#5E7559",
-   "desc": "讓房間更有生命力。"
+   "desc": "掛在窗邊、垂下來的常春藤。"
   },
   {
    "id": "lamp-01",
-   "name": "暖光檯燈",
+   "name": "壁掛燈籠",
    "slot": "lamp",
    "price": 50,
    "starter": false,
    "color": "#F2E3B0",
-   "desc": "夜晚讀書的好夥伴。"
+   "desc": "牆上一盞溫暖的小燈籠。"
   },
   {
    "id": "lamp-02",
@@ -182,7 +214,7 @@
   },
   {
    "id": "books-01",
-   "name": "韓文書堆",
+   "name": "韓文課本",
    "slot": "books",
    "price": 30,
    "starter": false,
@@ -218,12 +250,12 @@
   },
   {
    "id": "crystal-01",
-   "name": "水晶擺飾",
+   "name": "知識水晶",
    "slot": "crystal",
    "price": 80,
    "starter": false,
    "color": "#C9B8D8",
-   "desc": "閃閃發亮的小擺飾。"
+   "desc": "學習累積的閃亮水晶。"
   },
   {
    "id": "wall-frame-01",
@@ -314,6 +346,87 @@
    "starter": false,
    "color": "#3A2E26",
    "desc": "看起來很會讀書。"
+  },
+  {
+   "id": "wardrobe-01",
+   "name": "櫻花衣櫃",
+   "slot": "wardrobe",
+   "price": 160,
+   "starter": false,
+   "color": "#A9764A",
+   "desc": "門上畫著櫻花的木衣櫃。"
+  },
+  {
+   "id": "sofa-01",
+   "name": "鼠尾草綠沙發",
+   "slot": "sofa",
+   "price": 180,
+   "starter": false,
+   "color": "#8FA383",
+   "desc": "坐下來聽首歌、讀本書。"
+  },
+  {
+   "id": "table-01",
+   "name": "原木小圓桌",
+   "slot": "table",
+   "price": 90,
+   "starter": false,
+   "color": "#B98A5A",
+   "desc": "放杯茶剛剛好。"
+  },
+  {
+   "id": "nightstand-01",
+   "name": "床頭櫃",
+   "slot": "nightstand",
+   "price": 70,
+   "starter": false,
+   "color": "#A9764A",
+   "desc": "放著小燈和睡前讀的書。"
+  },
+  {
+   "id": "mirror-01",
+   "name": "木框立鏡",
+   "slot": "mirror",
+   "price": 80,
+   "starter": false,
+   "color": "#C9A27A",
+   "desc": "出門前照一照。"
+  },
+  {
+   "id": "vase-01",
+   "name": "櫻花瓶",
+   "slot": "vase",
+   "price": 50,
+   "starter": false,
+   "color": "#E8B4BE",
+   "desc": "插著一枝盛開的櫻花。"
+  },
+  {
+   "id": "vase-02",
+   "name": "玻璃花瓶",
+   "slot": "vase",
+   "price": 50,
+   "starter": false,
+   "color": "#F3D9DE",
+   "desc": "清透玻璃瓶裡的小花束。"
+  },
+  {
+   "id": "cushion-01",
+   "name": "花紋坐墊",
+   "slot": "cushion",
+   "price": 40,
+   "starter": false,
+   "color": "#8FA383",
+   "desc": "坐在地上看書也很舒服。"
+  },
+  {
+   "id": "garland-01",
+   "name": "花草垂飾",
+   "slot": "garland",
+   "price": 40,
+   "starter": false,
+   "color": "#C8D5B9",
+   "desc": "掛在牆上的花草裝飾。"
   }
  ],
  "layouts": {
@@ -403,6 +516,54 @@
      10,
      16,
      18
+    ],
+    "wardrobe": [
+     17,
+     18,
+     12,
+     38
+    ],
+    "sofa": [
+     72,
+     80,
+     24,
+     16
+    ],
+    "table": [
+     46,
+     66,
+     10,
+     8
+    ],
+    "nightstand": [
+     0,
+     64,
+     8,
+     14
+    ],
+    "mirror": [
+     2,
+     20,
+     8,
+     18
+    ],
+    "vase": [
+     77,
+     44,
+     5,
+     10
+    ],
+    "cushion": [
+     36,
+     84,
+     12,
+     10
+    ],
+    "garland": [
+     30,
+     2,
+     26,
+     10
     ]
    }
   },
@@ -492,6 +653,54 @@
      10,
      16,
      18
+    ],
+    "wardrobe": [
+     86,
+     16,
+     12,
+     36
+    ],
+    "sofa": [
+     4,
+     80,
+     22,
+     16
+    ],
+    "table": [
+     60,
+     80,
+     12,
+     10
+    ],
+    "nightstand": [
+     90,
+     62,
+     8,
+     14
+    ],
+    "mirror": [
+     24,
+     26,
+     8,
+     18
+    ],
+    "vase": [
+     62,
+     46,
+     5,
+     10
+    ],
+    "cushion": [
+     30,
+     86,
+     12,
+     10
+    ],
+    "garland": [
+     54,
+     2,
+     26,
+     10
     ]
    }
   },
@@ -581,6 +790,54 @@
      12,
      16,
      18
+    ],
+    "wardrobe": [
+     86,
+     14,
+     12,
+     36
+    ],
+    "sofa": [
+     2,
+     62,
+     22,
+     16
+    ],
+    "table": [
+     24,
+     82,
+     12,
+     10
+    ],
+    "nightstand": [
+     56,
+     64,
+     8,
+     14
+    ],
+    "mirror": [
+     52,
+     22,
+     8,
+     18
+    ],
+    "vase": [
+     28,
+     50,
+     5,
+     10
+    ],
+    "cushion": [
+     12,
+     86,
+     12,
+     10
+    ],
+    "garland": [
+     24,
+     2,
+     28,
+     10
     ]
    }
   }

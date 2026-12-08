@@ -1,0 +1,13 @@
+{
+  "theme": "healing-v1",
+  "category": "maps",
+  "asset_count": 1,
+  "assets": [
+    {
+      "file": "adventure-course-map.png",
+      "width": 1536,
+      "height": 1024,
+      "format": "PNG"
+    }
+  ]
+}

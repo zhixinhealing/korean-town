@@ -34,9 +34,9 @@ export async function render({ app }) {
   // 沒有圖片時，自動排成一條蜿蜒小路。座標單位都是百分比，之後換正式地圖不用改程式。
   const AUTO_STEP = 92;
   const mapView = (c) => {
-    const am = art.adventureMap(c.id);
+    const am = art.adventureMap(c.id, c.levels.length);
     const n = c.levels.length;
-    const custom = (am && am.nodes) || (c.map && c.map.nodes) || null;
+    const custom = (c.map && c.map.nodes && c.map.nodes.length >= c.levels.length ? c.map.nodes : null) || (am && am.nodes) || null;
     const zig = [22, 50, 78, 50];
     const autoH = n * AUTO_STEP + 24;
     const pts = c.levels.map((l, i) => custom && custom[i] ? { x: custom[i][0], y: custom[i][1] } : { x: zig[i % 4], y: ((i * AUTO_STEP + 52) / autoH) * 100 });
@@ -44,7 +44,7 @@ export async function render({ app }) {
     if (am) box.append(h('img', { class: 'adv-map-bg', src: am.srcUrl, alt: '', decoding: 'async', loading: 'lazy' }));
     const H = am ? 100 : autoH;
     const toY = (p) => (am ? p.y : (p.y / 100) * autoH);
-    box.append(svg(`<svg class="adv-trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((p) => `${p.x},${toY(p).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline points="${pts.map((p) => `${p.x},${toY(p).toFixed(1)}`).join(' ')}" fill="none" stroke="#FFF8EE" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`));
+    if (!am) box.append(svg(`<svg class="adv-trail" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((p) => `${p.x},${toY(p).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><polyline points="${pts.map((p) => `${p.x},${toY(p).toFixed(1)}`).join(' ')}" fill="none" stroke="#FFF8EE" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`));
     const nextIdx = c.levels.findIndex((l) => !(prog.get(l.id) || {}).bestStars);
     c.levels.forEach((l, i) => {
       const p = prog.get(l.id);
@@ -53,10 +53,18 @@ export async function render({ app }) {
       box.append(h('a', { class: 'adv-node' + (l.boss ? ' boss' : '') + (stars ? ' cleared' : '') + (i === nextIdx ? ' next' : ''), href: `#/level/${encodeURIComponent(l.id)}`,
         style: `left:${pt.x}%;top:${pt.y}%`, 'aria-label': `第 ${i + 1} 關 ${l.title}${l.boss ? '（魔王關）' : ''}，${p ? `最佳 ${stars} 顆星` : '尚未挑戰'}` },
         h('span', { class: 'adv-dot px' }, l.boss ? 'BOSS' : String(i + 1)),
-        h('span', { class: 'adv-cap' }, h('span', { class: 'adv-title' }, l.title), h('span', { class: 'adv-stars' }, p ? starText(stars) : '')),
+        h('span', { class: 'adv-cap' }, am ? null : h('span', { class: 'adv-title' }, l.title), h('span', { class: 'adv-stars' }, p ? starText(stars) : '')),
         i === nextIdx ? h('span', { class: 'adv-fox', 'aria-hidden': 'true' }, art.foxEl('cheer', 34)) : null));
     });
-    return box;
+    if (!am) return box;
+    // 正式地圖上的關卡點只顯示編號與星星；下方列出下一關，標題完整
+    const nx = nextIdx >= 0 ? c.levels[nextIdx] : null;
+    // 手機螢幕較窄：地圖放大成至少 620 寬、可以左右滑動，並自動捲到下一關
+    const scroller = h('div', { class: 'adv-map-scroll' }, box);
+    if (nextIdx >= 0) requestAnimationFrame(() => { const x = (pts[nextIdx].x / 100) * box.clientWidth - scroller.clientWidth / 2; scroller.scrollLeft = Math.max(0, x); });
+    return h('div', null, scroller, nx
+      ? h('a', { class: 'adv-next', href: `#/level/${encodeURIComponent(nx.id)}` }, h('span', { class: 'chip' }, `第 ${nextIdx + 1} 關`), h('span', { class: 'grow' }, nx.title, nx.boss ? '（魔王關）' : ''), '開始 ▸')
+      : h('p', { class: 'adv-next done' }, '這一章全部過關了！可以重玩拿更多星星。'));
   };
   const settings = await getSettings();
   let view = settings.adventureView === 'list' ? 'list' : 'map';

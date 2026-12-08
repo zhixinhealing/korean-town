@@ -65,6 +65,25 @@ GPT 會一次提供 ZIP 素材包、檔案目錄與整合說明，Claude 收到�
 | 家具、生活裝飾、遊戲道具 | 依商店清單 | `furniture.<物品id>`（id 見 `site/content/shop/catalog.json`） |
 | 介面圖示 | 16 個 | `icons.<名稱>`（見下方第 8 節） |
 
+### 整合紀錄：第二批（2026-12-08）
+
+已整合 GPT 交付的 7 個素材包（交接說明：`art-source/healing-v1/HANDOFF-2026-12-08.md`；各包原始 README 在 `art-source/healing-v1/gpt-readme/`）。整理工具：`python3 tools/prepare-healing-v1.py <解壓縮資料夾…>`，再執行 `node tools/optimize-art.mjs healing-v1`。
+
+| 類別 | 網站檔案（`site/assets/art/healing-v1/`） | 處理方式 |
+| --- | --- | --- |
+| 角色 20 張 | `characters/fox-<表情或動作>.webp`、`characters/penguin-…` | 裁透明邊後放進正方形、腳底對齊 95%；同一角色的 6 個表情用同一縮放比例；輸出 320×320 |
+| 室內場景 10 張 | `interiors/interior-<建築id>.webp` | 檔名對應：adventure-center→adventure、my-room→home、record-store→records、rooftop-garden→rooftop、study-room→study；輸出寬 960 |
+| 冒險地圖 | `adventure/adventure-course-map.webp` | 所有章節共用（`adventureMaps.default`）；10 關與 8 關的關卡點沿小路排列，含 5 個圓形平台；手機上地圖放大到 620 寬、可左右滑動 |
+| 家具 9＋裝飾 9 | `furniture/furn-<名稱>.webp` | 依透明區塊切開、裁邊 |
+| 道具 9 | `items/item-<名稱>.webp` | 切開後放進正方形；`reward-token` 當作金幣圖示，`study-book`、`knowledge-crystal` 也當作小屋擺飾 |
+| 介面圖示 16 | `icons/icon-<名稱>.webp` | 切開後放進正方形；底部選單：小鎮＝home、學習＝study-book、遊戲＝adventure-map、我的＝backpack（中性圖案），右上設定＝settings |
+
+商店對應：初始家具（床、書桌、椅子、書櫃）、小盆栽、吊掛常春藤（原龜背芋）、壁掛燈籠（原暖光檯燈）、圓形編織地毯、韓文課本、知識水晶、小鎮插畫掛畫都已有圖片；並新增 9 件有圖片的商品（櫻花衣櫃、鼠尾草綠沙發、原木小圓桌、床頭櫃、木框立鏡、櫻花瓶、玻璃花瓶、花紋坐墊、花草垂飾）與對應的小屋位置。商品 id 不變，已購買的紀錄不受影響。
+
+**仍以色塊顯示（沒有對應圖片）**：木質立燈、鼠尾草綠窗簾、復古唱片機、手沖咖啡組、香氛蠟燭、雲朵床、原木大書桌、高大書櫃、淡黃色／鼠尾草綠牆面、格紋地板、三種夥伴配件。
+
+**尚未提供**：小鎮背景地圖（地圖仍用暫用素材）、各建築夜晚版、場景對話的店員角色（`npc-…`，目前用名字縮寫圓章）、小屋空房間 `interior-home-empty`（目前小屋用純色牆面與地板；`my-room` 已有床與書桌，只用在小屋頁頂端的場景圖）。
+
 ## 三、素材清單與規格
 
 GPT 的圖片尺寸只能是 **1024×1024（正方形）、1536×1024（橫向）、1024×1536（直向）** 三種，以下規格都配合這三種尺寸。
@@ -449,7 +468,8 @@ GPT 的圖片尺寸只能是 **1024×1024（正方形）、1536×1024（橫向�
 | `characters.<角色id>` | 場景對話裡的角色（id 見 `content/scenes.json` 的 `character`） |
 | `adventureMaps.<章節id>` | 闖關地圖：`src`、`w`、`h`、`nodes`（每關的 `[左%, 上%]`）；沒有時自動畫小路 |
 | `furniture.<id>` | 家具（我的小屋可自由拖曳擺放） |
-| `icons.<名稱>` | 介面圖示 |
+| `icons.<名稱>` | 介面圖示（`tab-town`、`tab-learn`、`tab-games`、`tab-me`、`menu`、`coin` 可指向任一張圖示或道具圖） |
+| `items.<名稱>` | 遊戲道具（之後的獎勵、關卡道具使用） |
 | `lighting` | 每個時段的 `tint` 疊色、`opacity` 濃度、`glow` 路燈亮度；`glows` 路燈位置；`glowSize`、`glowColor` |
 
 - 新主題缺少的素材會使用 `placeholder` 主題的素材。
