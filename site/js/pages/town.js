@@ -99,7 +99,7 @@ export async function render({ app, query }) {
     const hit = a.hit;
     const desc = `${b.ko} ${b.zh}：${b.desc}${open ? '' : '（施工中，即將開放）'}`;
     // 建築圖片放在點擊範圍裡面，以點擊範圍為基準換算位置
-    const img = h('img', { class: 'bd-img', src: a.srcUrl, alt: '', loading: 'lazy', decoding: 'async',
+    const img = h('img', { class: 'bd-img' + (a.nightUrl ? ' has-night' : ''), src: a.srcUrl, alt: '', loading: 'lazy', decoding: 'async',
       style: `left:${pct(a.x - hit.x, hit.w)};top:${pct(a.y - hit.y, hit.h)};width:${pct(a.w, hit.w)};height:${pct(a.h, hit.h)}` });
     if (a.nightUrl) nightImgs.push({ img, day: a.srcUrl, night: a.nightUrl });
     map.append(h('a', { class: 'bd' + (open ? '' : ' soon') + (debug ? ' debug' : ''), href, 'aria-label': desc,

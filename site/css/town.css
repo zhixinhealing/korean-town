@@ -23,6 +23,8 @@ html[data-art-rendering="pixelated"] .map img, html[data-art-rendering="pixelate
 .bd:hover .bd-img, .bd:focus-visible .bd-img { transform: translateY(-3px); }
 .bd.debug { outline: 2px dashed #E0464B; background: rgba(224, 70, 75, .12); }
 .t-night .bd-img { filter: brightness(.8) saturate(.85); }
+/* 主題有夜晚版建築圖時，光線由圖片本身表現，不再調暗 */
+.t-night .bd-img.has-night { filter: none; }
 .t-evening .bd-img { filter: saturate(1.1) sepia(.12); }
 .sign { position: absolute; height: auto; pointer-events: none; }
 .bd-label { position: absolute; width: max-content; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; }
