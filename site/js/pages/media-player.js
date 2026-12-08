@@ -136,7 +136,7 @@ export async function render({ app, params, query = {} }) {
     }
     const s = segs[i];
     stage.replaceChildren(...[
-      h('p', { class: 'seg-info' }, h('span', { class: 'chip chip-on' }, `學習重點 ${i + 1} / ${segs.length}${s.label ? '・' + s.label : ''}`), ' ', h('span', { class: 'muted small' }, `${fmt(s.start)}–${fmt(s.end)}`)),
+      h('p', { class: 'seg-info' }, h('span', { class: 'chip chip-on' }, `教材卡 ${i + 1} / ${segs.length}${s.label ? '・' + s.label : ''}`), ' ', h('span', { class: 'muted small' }, `${fmt(s.start)}–${fmt(s.end)}`)),
       s.focus ? h('h3', { class: 'seg-focus' }, s.focus) : null,
       h('p', { class: 'line-ko', lang: 'ko' }, ...[selfMade ? h('span', { class: 'chip self-made' }, '自編例句（非歌詞）') : null, selfMade ? h('br') : null, s.ko, ' ', say(s.ko)].filter(Boolean)),
       s.zh ? h('p', { class: 'line-zh', hidden: !showZh }, s.zh) : null,
@@ -162,7 +162,7 @@ export async function render({ app, params, query = {} }) {
   // ---- 播放控制 ----
   const seekPlay = (sec, play = true) => {
     t = sec;
-    if (player && player.ready) { player.seek(sec); if (play) player.play(); }
+    if (player && player.ready) { player.seek(sec); if (play) { askPlay(); player.play(); } }
     else if (play && ttsAvailable()) { const i = M.segAt(segs, sec); if (i >= 0) speak(segs[i].ko, settings.ttsRate); }
     sync(sec, true);
   };
@@ -172,19 +172,19 @@ export async function render({ app, params, query = {} }) {
   const playBtn = h('button', { class: 'btn btn-primary play-btn', type: 'button', 'aria-label': '播放' }, '▶ 播放');
   const setPlayIcon = (on) => { playBtn.textContent = on ? '❚❚ 暫停' : '▶ 播放'; playBtn.setAttribute('aria-label', on ? '暫停' : '播放'); };
   playBtn.addEventListener('click', () => {
-    if (player && player.ready) { if (player.playing()) player.pause(); else player.play(); }
+    if (player && player.ready) { if (player.playing()) player.pause(); else { askPlay(); player.play(); } }
     else { const i = M.segAt(segs, t); if (i >= 0 && ttsAvailable()) speak(segs[i].ko, settings.ttsRate); else toast('影片還沒載入好，請稍等'); }
   });
   const oneBtn = h('button', { class: 'btn btn-ghost key-btn', type: 'button', 'aria-pressed': 'false' }, '🔂 單句重複');
   oneBtn.addEventListener('click', () => {
     loopOne = !loopOne; if (loopOne) { ab = null; if (uIdx < 0) uIdx = Math.max(0, M.lineAt(units, t)); }
-    toast(loopOne ? `重複第 ${uIdx + 1} 句，再按一次取消` : '已取消單句重複'); drawKeys();
+    toast(loopOne ? `重複播放片段 ${uIdx + 1}，再按一次取消` : '已取消單句重複'); drawKeys();
   });
   const abBtn = h('button', { class: 'btn btn-ghost key-btn', type: 'button', 'aria-pressed': 'false' }, 'A–B 重播');
   abBtn.addEventListener('click', () => {
     const k = Math.max(0, uIdx);
-    if (!ab) { ab = { a: k, b: -1 }; loopOne = false; toast(`起點設在第 ${k + 1} 句，播到想停的句子再按一次`); }
-    else if (ab.b < 0) { ab = { a: Math.min(ab.a, k), b: Math.max(ab.a, k) }; toast(`重播第 ${ab.a + 1} 到 ${ab.b + 1} 句，再按一次取消`); seekPlay(units[ab.a].start); }
+    if (!ab) { ab = { a: k, b: -1 }; loopOne = false; toast(`起點設在播放片段 ${k + 1}，播到想停的地方再按一次`); }
+    else if (ab.b < 0) { ab = { a: Math.min(ab.a, k), b: Math.max(ab.a, k) }; toast(`重播播放片段 ${ab.a + 1}–${ab.b + 1}，再按一次取消`); seekPlay(units[ab.a].start); }
     else { ab = null; toast('已取消 A–B 重播'); }
     drawKeys();
   });
@@ -198,7 +198,7 @@ export async function render({ app, params, query = {} }) {
   endSel.addEventListener('change', () => { endMode = endSel.value; lsSet('kt-end-mode', endMode); });
   const drawKeys = () => {
     oneBtn.setAttribute('aria-pressed', String(loopOne)); oneBtn.classList.toggle('btn-soft', loopOne);
-    abBtn.setAttribute('aria-pressed', String(!!ab)); abBtn.classList.toggle('btn-soft', !!ab); abBtn.textContent = ab ? (ab.b < 0 ? 'A–B：等 B 點' : `A–B：${ab.a + 1}–${ab.b + 1} 句`) : 'A–B 重播';
+    abBtn.setAttribute('aria-pressed', String(!!ab)); abBtn.classList.toggle('btn-soft', !!ab); abBtn.textContent = ab ? (ab.b < 0 ? 'A–B：等 B 點' : `A–B：片段 ${ab.a + 1}–${ab.b + 1}`) : 'A–B 重播';
     allBtn.setAttribute('aria-pressed', String(showAll)); allBtn.classList.toggle('btn-soft', showAll);
     prevBtn.disabled = nextBtn.disabled = !units.length; oneBtn.disabled = abBtn.disabled = !units.length;
     const mk = track.querySelector('.ab-mark');
@@ -210,7 +210,7 @@ export async function render({ app, params, query = {} }) {
     t = sec;
     const k = M.lineAt(units, sec);
     if (k !== uIdx && !loopOne) uIdx = k;
-    counter.textContent = units.length ? `第 ${Math.max(1, uIdx + 1)} / ${units.length} ${lines.length ? '句' : '段'}` : '整首播放';
+    counter.textContent = units.length ? `播放片段 ${Math.max(1, uIdx + 1)} / ${units.length}` : '整首播放';
     timeEl.textContent = dur ? `${fmt(sec)} / ${fmt(dur)}` : fmt(sec);
     const pct = dur ? Math.min(100, sec / dur * 100) : 0;
     track.firstChild.style.width = pct + '%';
@@ -238,6 +238,34 @@ export async function render({ app, params, query = {} }) {
     sync(sec);
   };
   let saveTimer = setInterval(() => { M.saveProgress(prog); }, 5000);
+
+  // ---- 播放檢查：按了播放但秒數不動時，說明可能原因並提供替代方式 ----
+  const ytLink = () => `https://www.youtube.com/watch?v=${m.youtubeId}&t=${Math.floor(t)}s`;
+  const stuckBox = h('div', { class: 'note stuck-box', hidden: true, role: 'status' });
+  let wantPlay = false, still = 0, lastCt = -1, waitStart = 0;
+  const showStuck = (why) => {
+    stuckBox.hidden = false;
+    stuckBox.replaceChildren(h('b', null, why), h('br'),
+      '可以試試：直接點影片畫面上的播放鍵、重新整理頁面，或確認網路與 YouTube 能不能開。有些瀏覽器（例如自動化測試或擋廣告的瀏覽器）不讓 YouTube 在其他網站播放。',
+      h('div', { class: 'row gap', style: 'margin-top:8px' },
+        h('a', { class: 'btn btn-soft btn-sm', href: ytLink(), target: '_blank', rel: 'noopener' }, `在 YouTube 開啟（${fmt(t)}）`),
+        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => location.reload() }, '重新整理')),
+      h('p', { class: 'muted small', style: 'margin:6px 0 0' }, `播放器狀態：${player ? player.state() : '未載入'}・秒數 ${player ? player.time().toFixed(1) : '-'}`));
+  };
+  const watch = setInterval(() => {
+    if (!player || !player.ready || drill) return;
+    const st = player.state(), ct = player.time();
+    if (st === 1 || st === 3) {
+      if (Math.abs(ct - lastCt) < 0.05) still++; else { still = 0; if (!stuckBox.hidden && ct > 0) stuckBox.hidden = true; }
+      lastCt = ct; wantPlay = false;
+      if (st === 1 && ct !== t && !loopOne && !ab) sync(ct); // 有些瀏覽器的時間更新較慢，這裡補一次
+      if (still === 8) showStuck(`影片好像卡在 ${fmt(ct)}，秒數沒有往前走。`);
+    } else {
+      still = 0;
+      if (wantPlay && Date.now() - waitStart > 6000) { wantPlay = false; showStuck('按了播放，但影片沒有開始。'); }
+    }
+  }, 1000);
+  const askPlay = () => { wantPlay = true; waitStart = Date.now(); };
 
   // ---- 練這句：用目前片段的單字做短練習，練完或跳過都回到同一個播放位置 ----
   const drillQuestions = (s) => {
@@ -275,7 +303,7 @@ export async function render({ app, params, query = {} }) {
     const quizEl = h('div');
     const skip = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: resume }, `跳過，繼續聽（${fmt(drill.resumeT)}）`);
     drillBox.replaceChildren(
-      h('div', { class: 'row gap drill-head' }, h('span', { class: 'chip chip-on' }, `練這句・第 ${i + 1} 段`), h('span', { class: 'muted small grow' }, `${s.focus || ''}　${fmt(s.start)}–${fmt(s.end)}`), skip),
+      h('div', { class: 'row gap drill-head' }, h('span', { class: 'chip chip-on' }, `練這句・教材卡 ${i + 1}`), h('span', { class: 'muted small grow' }, `${s.focus || ''}　${fmt(s.start)}–${fmt(s.end)}`), skip),
       quizEl);
     runQuiz(quizEl, qs, {
       ttsRate: settings.ttsRate, label: () => '練這句',
@@ -390,7 +418,7 @@ export async function render({ app, params, query = {} }) {
   app.append(...[header,
     h('div', { class: 'player-layout' },
       h('div', { class: 'player-main' },
-        m.youtubeId ? [videoBox, videoMsg] : h('p', { class: 'note' }, '這份教材沒有 YouTube 網址，可以用文字與朗讀學習。'),
+        m.youtubeId ? [videoBox, videoMsg, stuckBox] : h('p', { class: 'note' }, '這份教材沒有 YouTube 網址，可以用文字與朗讀學習。'),
         subsTip,
         h('div', { class: 'card now-card' },
           h('div', { class: 'row gap' }, counter, h('span', { class: 'grow' }), timeEl),
@@ -432,5 +460,5 @@ export async function render({ app, params, query = {} }) {
       }
     } catch (e) { videoMsg.textContent = e.message + (segs.length ? ' 仍可用文字與朗讀學習。' : ''); }
   }
-  return () => { clearInterval(saveTimer); M.saveProgress(prog); if (player) player.destroy(); };
+  return () => { clearInterval(saveTimer); clearInterval(watch); M.saveProgress(prog); if (player) player.destroy(); };
 }

@@ -122,3 +122,5 @@
 .drill-done .row { justify-content: center; flex-wrap: wrap; }
 .keys { flex-wrap: wrap; }
 .keys .key-btn { flex: 1 1 40%; }
+.stuck-box[hidden] { display: none; }
+.stuck-box { margin: 6px 0 10px; }

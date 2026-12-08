@@ -47,7 +47,7 @@ export async function createPlayer(el, videoId, { onReady, onState, onError, onT
   await new Promise((resolve) => {
     player = new YT.Player(el, {
       videoId, width: '100%', height: '100%',
-      playerVars: captions ? { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 1, cc_lang_pref: 'ko', hl: 'ko', start: Math.floor(start) } : { playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 0 },
+      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, ...(/^https?:$/.test(location.protocol) ? { origin: location.origin } : {}), ...(captions ? { cc_load_policy: 1, cc_lang_pref: 'ko', hl: 'ko', start: Math.floor(start) } : { cc_load_policy: 0 }) },
       events: {
         onReady: () => { ready = true; resolve(); onReady && onReady(); },
         onStateChange: (e) => onState && onState(e.data),
@@ -66,6 +66,7 @@ export async function createPlayer(el, videoId, { onReady, onState, onError, onT
     rates: () => (ready && player.getAvailablePlaybackRates ? player.getAvailablePlaybackRates() : [1]),
     setRate: (r) => ready && player.setPlaybackRate(r),
     playing: () => ready && player.getPlayerState() === 1,
+    state: () => (ready && player.getPlayerState ? player.getPlayerState() : -2),
     destroy: () => { clearInterval(timer); try { player.destroy(); } catch { /* 忽略 */ } }
   };
 }

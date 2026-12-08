@@ -33,7 +33,7 @@ export async function render({ app, params }) {
       m.youtubeId ? h('img', { src: thumbUrl(m.youtubeId), alt: '' }) : h('div', { class: 'song-cover-empty big' }, '♪'),
       h('div', { class: 'stack' },
         m.intro ? h('p', null, m.intro) : null,
-        h('div', { class: 'row gap wrap' }, ...[m.difficulty ? `難度：${m.difficulty}` : null, M.SONG_GROUPS[m.group] || m.category, SUBS[m.subs], m.segments.length ? `${m.segments.length} 段學習重點` : '還沒有學習卡', p.completed ? '已完成' : null].filter(Boolean).map((x) => h('span', { class: 'chip' }, x))),
+        h('div', { class: 'row gap wrap' }, ...[m.difficulty ? `難度：${m.difficulty}` : null, M.SONG_GROUPS[m.group] || m.category, SUBS[m.subs], m.segments.length ? `${m.segments.length} 張教材卡` : '還沒有學習卡', p.completed ? '已完成' : null].filter(Boolean).map((x) => h('span', { class: 'chip' }, x))),
         h('div', { class: 'row gap' }, h('a', { class: 'btn btn-primary', href: play(0) }, '▶ 開始聽（從 0:00 播到最後）'), addBtn),
         listBox)),
     m.segments.length ? h('section', { class: 'card' },

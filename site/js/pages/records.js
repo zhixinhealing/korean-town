@@ -39,7 +39,7 @@ export async function render({ app, query = {} }) {
           : h('p', { class: 'song-learn muted' }, '還沒有學習卡，可以先聽整首'),
         h('div', { class: 'row gap song-actions' },
           h('a', { class: 'btn btn-primary btn-sm', href: `#/media/${encodeURIComponent(m.id)}` }, '▶ 開始聽'),
-          p.completed ? h('span', { class: 'badge badge-ok' }, '已完成') : seen && n ? h('span', { class: 'muted small' }, `重點 ${seen}/${n}`) : null)));
+          p.completed ? h('span', { class: 'badge badge-ok' }, '已完成') : seen && n ? h('span', { class: 'muted small' }, `教材卡 ${seen}/${n}`) : null)));
   };
 
   const body = h('div', { class: 'stack' });
