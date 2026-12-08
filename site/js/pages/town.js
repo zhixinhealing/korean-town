@@ -116,14 +116,16 @@ export async function render({ app, query }) {
       open ? null : h('span', { class: 'soon-tag' }, '施工中・即將開放')));
   }
 
-  // 時段光影：主題有夜晚版圖片就換圖，沒有就用 CSS 疊色與路燈光暈
+  // 時段光影：底圖有這個時段的版本（variants.morning／afternoon／evening／night）就換圖，
+  // 換圖的時段不再疊色、不畫路燈光暈；沒有就用白天底圖加上 CSS 疊色與路燈光暈。
+  // 建築目前只有夜晚版（variants.night）。
   function applyPeriod() {
     map.className = `map t-${period}`;
     const p = L[period] || { opacity: 0, glow: 0 };
     const useNight = period === 'night';
     let swapped = false;
     for (const { sec, img } of sections) {
-      const v = useNight && sec.variants && sec.variants.night ? 'night' : null;
+      const v = sec.variants && sec.variants[period] ? period : null;
       if (v) swapped = true;
       img.src = art.mapUrl(sec, v);
     }

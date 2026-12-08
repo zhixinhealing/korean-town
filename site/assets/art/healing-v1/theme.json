@@ -1,7 +1,7 @@
 {
  "id": "healing-v1",
  "name": "韓系療癒像素 v1",
- "version": 3,
+ "version": 4,
  "note": "GPT 製作的正式美術（2026-12-08）：小鎮日夜底圖、十棟建築、雙角色 20 張、店員 8 位、十個室內場景與小屋空房間、冒險地圖、家具裝飾道具、介面圖示。小鎮沿用原有建築與點擊座標（390×1300 座標）。十棟建築夜晚版已提供（與白天圖逐像素相同透明度、相同裁切範圍）。韓屋風格素材保存在 art-source，不屬於本主題。",
  "rendering": "smooth",
  "map": {
@@ -14,6 +14,7 @@
     "src": "map/map-town-day.webp",
     "h": 1300,
     "variants": {
+     "afternoon": "map/map-town-afternoon.webp",
      "night": "map/map-town-night.webp"
     }
    }
@@ -333,7 +334,9 @@
   "floor-01": "furniture/furn-floor-oak.webp",
   "fox-scarf-01": "furniture/furn-acc-scarf.webp",
   "fox-hat-01": "furniture/furn-acc-beret.webp",
-  "fox-glasses-01": "furniture/furn-acc-glasses.webp"
+  "fox-glasses-01": "furniture/furn-acc-glasses.webp",
+  "wall-02": "furniture/furn-wall-yellow.webp",
+  "floor-02": "furniture/furn-floor-plaid.webp"
  },
  "icons": {
   "home": "icons/icon-home.webp",
@@ -361,8 +364,8 @@
  },
  "lighting": {
   "morning": {
-   "tint": "#FFF1D2",
-   "opacity": 0.35,
+   "tint": "#FFE0AC",
+   "opacity": 0.34,
    "glow": 0
   },
   "afternoon": {
