@@ -2,16 +2,20 @@
  "id": "healing-v1",
  "name": "韓系療癒像素 v1",
  "version": 1,
- "note": "GPT 製作的正式美術（2026-12-08）：十棟建築、雙角色 20 張、店員 8 位、十個室內場景與小屋空房間、冒險地圖、家具裝飾道具、介面圖示。小鎮總覽地圖與夜晚建築是韓屋風格、與白天建築不同，等使用者決定後再套用（原始檔在 art-source/healing-v1/town-overview、night-hanok）。小鎮地圖暫用 placeholder（座標沿用 390 寬）。",
+ "note": "GPT 製作的正式美術（2026-12-08）：小鎮日夜底圖、十棟建築、雙角色 20 張、店員 8 位、十個室內場景與小屋空房間、冒險地圖、家具裝飾道具、介面圖示。小鎮沿用原有建築與點擊座標（390×1300 座標）。十棟建築夜晚版尚未提供（夜晚時白天建築程式調暗）。韓屋風格素材保存在 art-source，不屬於本主題。",
  "rendering": "smooth",
  "map": {
   "width": 390,
   "height": 1300,
-  "background": "#A8B79D",
+  "background": "#C1C882",
+  "note": "正式地圖 1170×3900（3:10），座標仍以 390×1300 為單位（×3 即為原圖像素）。",
   "sections": [
    {
-    "src": "../placeholder/map/map-01.svg",
-    "h": 1300
+    "src": "map/map-town-day.webp",
+    "h": 1300,
+    "variants": {
+     "night": "map/map-town-night.webp"
+    }
    }
   ]
  },

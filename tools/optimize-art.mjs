@@ -12,7 +12,7 @@ const SRC = new URL(`../art-source/${theme}/`, import.meta.url).pathname;
 const OUT = new URL(`../site/assets/art/${theme}/`, import.meta.url).pathname;
 
 // 各分類輸出寬度（像素），約為手機顯示尺寸的兩倍
-const WIDTH = { map: 1024, buildings: 512, fox: 256, characters: 320, adventure: 1200, interiors: 960, furniture: 320, items: 192, icons: 96, fx: 160 };
+const WIDTH = { map: 1170, buildings: 512, fox: 256, characters: 320, adventure: 1200, interiors: 960, furniture: 320, items: 192, icons: 96, fx: 160 };
 
 // 切割表：檔名 → [欄數, 列數, 依序的輸出名稱（由左到右、由上到下）]
 const SHEETS = {
