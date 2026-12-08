@@ -111,9 +111,10 @@ export async function render({ app, query }) {
     // 名牌：預設在建築正下方置中，主題可用 label 指定位置
     const lb = a.label || { x: a.x + a.w / 2, y: a.y + a.h + 2 };
     map.append(h('a', { class: 'bd-label', href, tabindex: '-1', 'aria-hidden': 'true', style: `left:${pct(lb.x, W)};top:${pct(lb.y, H)}` },
-      h('span', { class: 'nm', style: b.featured ? `border-color:${b.featured};box-shadow:0 2px 0 ${b.featured}` : null },
-        buildingIcon(b.icon), b.icon ? ' ' : null, h('span', { lang: 'ko', class: 'nm-ko' }, b.ko), ' ', b.zh),
-      b.tag ? h('span', { class: 'nm-tag' }, b.tag) : null,
+      // 同一張兩行名牌：第一行建築名稱，第二行功能簡介
+      h('span', { class: 'nm' + (b.tag ? ' nm-2' : ''), style: b.featured ? `border-color:${b.featured};box-shadow:0 2px 0 ${b.featured}` : null },
+        h('span', { class: 'nm-name' }, buildingIcon(b.icon), b.icon ? ' ' : null, h('span', { lang: 'ko', class: 'nm-ko' }, b.ko), ' ', b.zh),
+        b.tag ? h('span', { class: 'nm-desc' }, b.tag) : null),
       open ? null : h('span', { class: 'soon-tag' }, '施工中・即將開放')));
   }
 

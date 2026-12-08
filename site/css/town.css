@@ -63,7 +63,7 @@ html[data-art-rendering="pixelated"] .map img, html[data-art-rendering="pixelate
 @media (min-width: 900px) {
   .town { flex-direction: row; align-items: flex-start; gap: 24px; padding: 0 24px; }
   .town-map-col { width: 480px; flex-shrink: 0; }
-  .town-map-col .map { border-radius: 20px; border: 3px solid var(--forest); }
+  .town-map-col .map { border-radius: 20px; box-shadow: 0 0 0 3px var(--forest); } /* 用外框陰影代替 border，地圖內容維持 3:10 不被壓縮 */
   .town-top, .timebar { padding-left: 0; padding-right: 0; }
   .town-side { flex: 1; padding: 12px 0; position: sticky; top: 80px; }
 }
@@ -91,9 +91,13 @@ html[data-art-rendering="pixelated"] .map img, html[data-art-rendering="pixelate
 .gc-text b { color: var(--forest); font-size: 15px; }
 .quick-records { background: var(--butter); border-color: var(--wood); font-weight: 700; }
 /* 建築名牌下方的用途 */
-.nm-tag { font-size: 12px; line-height: 1.5; padding: 0 7px; border-radius: 8px; background: var(--paper); border: 1px solid #8A6A4A; color: #4A3826; white-space: nowrap; box-shadow: 0 1px 0 rgba(90, 70, 50, .25); font-weight: 700; letter-spacing: .02em; }
-@container (min-width: 460px) { .nm-tag { font-size: 13px; } }
 @media (min-width: 900px) {
   .town-intro { padding: 0; }
   .guide-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* 兩行名牌（建築名稱＋功能簡介），中心維持在原單行名牌的位置 */
+.nm.nm-2 { display: flex; flex-direction: column; align-items: center; padding: 3px 10px 4px; line-height: 1.3; border-radius: 12px; transform: translateY(-9px); }
+.nm-name { white-space: nowrap; }
+.nm-desc { font-size: 11px; line-height: 1.3; color: #6B5A48; font-weight: 500; white-space: nowrap; margin-top: 1px; letter-spacing: .02em; }
+@container (min-width: 460px) { .nm-desc { font-size: 12px; } }

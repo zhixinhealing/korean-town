@@ -1,0 +1,23 @@
+[
+  {
+    "file": "healing-v1/map/map-town-day.png",
+    "width": 1170,
+    "height": 3900,
+    "bytes": 3463481,
+    "sha256": "b1c046d9cdb7c82c387b419e954918ca411adb77759a7152d8bee0094aa9bf6c"
+  },
+  {
+    "file": "healing-v1/map/map-town-afternoon.png",
+    "width": 1170,
+    "height": 3900,
+    "bytes": 4536998,
+    "sha256": "13b1dcf43e8ade74e28e5021b6017384cf45f7b0c11644c0b4b34977bb1e134a"
+  },
+  {
+    "file": "healing-v1/map/map-town-night.png",
+    "width": 1170,
+    "height": 3900,
+    "bytes": 3264882,
+    "sha256": "fc4d1c0d255793dedab75516282e80e547d99588d18264fd73c8bcd492f86025"
+  }
+]

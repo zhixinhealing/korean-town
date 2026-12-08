@@ -516,3 +516,13 @@ GPT 的圖片尺寸只能是 **1024×1024（正方形）、1536×1024（橫向�
 - 新主題缺少的素材會使用 `placeholder` 主題的素材。
 - 建築的名稱、說明、連結與開放狀態屬於功能設定，在 `site/content/town.json`，換美術時不需要修改。
 - 範本：`art-source/theme.template.json`。
+
+
+## 整合紀錄：廣場比例修正版（2026-12-08）
+
+- 來源：`healing-v1-plaza-fix.zip`（說明與檔案清單保存在 `art-source/healing-v1/gpt-readme/plaza-fix-2026-12-08/`）。三張 1170×3900 RGB PNG，SHA-256 與清單一致；和舊原圖比對，差異只在 y=1441～1858。
+- 原圖放 `art-source/healing-v1/map/`，轉 WebP（寬 1170、品質 84）到 `site/assets/art/healing-v1/map/`；`theme.json` version 6。
+- 座標系維持 390×1300（×3）；十棟建築、點擊範圍、名牌錨點未改。
+- `lighting.glows` 移除舊廣場兩盞燈（154,563）（236,563），改為新底圖四盞燈（71,511）（67,561）（318,511）（322,561），只在傍晚（白天底圖＋濾鏡）使用。
+- 名牌：同一張兩行名牌（`.nm.nm-2`），第一行建築名稱、第二行功能簡介（`town.json` 的 `tag`），整張往上 9px 讓中心維持在原單行名牌的位置。
+- 預覽圖（plaza-before-after、plaza-three-times、town-context-preview）沒有放進網站。
