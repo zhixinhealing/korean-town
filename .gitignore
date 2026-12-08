@@ -8,3 +8,4 @@ tmp/
 
 # 開發工具的套件連結（symlink 也要忽略）
 node_modules
+__pycache__/
