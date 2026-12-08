@@ -35,7 +35,8 @@ export function art() { return state; }
 export function themeList() { return state ? state.registry.themes : []; }
 export function themeId() { return state ? state.theme.id : FALLBACK; }
 
-const url = (theme, rel) => (rel ? `${ROOT}${theme.id}/${rel}` : null);
+// 加上主題版本號：素材換新（檔名不變）時，改 theme.json 的 version，瀏覽器就會重新下載
+const url = (theme, rel) => (rel ? `${ROOT}${theme.id}/${rel}${theme.version ? `?v=${theme.version}` : ''}` : null);
 
 // 依「分類.名稱」找圖片，例如 resolve('icons', 'tab-town')；找不到時用暫用素材，再找不到回傳 null
 export function resolve(group, key) {
