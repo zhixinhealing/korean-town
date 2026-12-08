@@ -1,55 +1,114 @@
-// 唱片行（歌曲）與電影院（影片）的收藏庫：搜尋、分類、難度、收藏、進度、新增、匯入匯出。
-import { h, pageHeader, emptyState, toast, confirmDialog, download, pickFile, readFileText, ensureCss } from '../core/ui.js';
+// 唱片行（歌曲）與電影院（影片）。
+// 唱片行：新進歌曲／所有歌曲／我的歌單、搜尋（歌名、歌手、程度、韓文單字）、繼續聽、練習紀錄；新增與匯入放在次要入口。
+import { h, pageHeader, emptyState, toast, download, pickFile, readFileText, ensureCss } from '../core/ui.js';
 import * as art from '../core/art.js';
 import * as M from '../core/media.js';
 import { setLast } from '../core/store.js';
 import { thumbUrl, parseYouTubeId } from '../core/youtube.js';
 import { today } from '../core/date.js';
 
-export async function render({ app }) {
+let tab = 'new', q = '', diff = '', group = '', listSel = ''; // 這次開網站時記住
+
+export async function render({ app, query = {} }) {
   ensureCss('css/media.css');
   const isVideo = location.hash.startsWith('#/cinema');
   const type = isVideo ? 'video' : 'song';
-  const T = isVideo ? { zh: '電影院', ko: '영화관', item: '影片', cats: M.VIDEO_CATEGORIES, id: 'cinema' } : { zh: '唱片行', ko: '음반 가게', item: '歌曲', cats: M.SONG_CATEGORIES, id: 'records' };
-  await setLast(`#/${T.id}`, `${T.zh}・${T.item}收藏庫`);
-  let items = await M.listMedia(type, { includeBuiltin: false });
-  const builtin = isVideo ? [] : await M.listBuiltin();
+  const T = isVideo ? { zh: '電影院', ko: '영화관', item: '影片', id: 'cinema' } : { zh: '唱片行', ko: '음반 가게', item: '歌曲', id: 'records' };
+  await setLast(`#/${T.id}`, `${T.zh}・${isVideo ? '影片' : '聽歌學韓文'}`);
+  if (query.tab) tab = query.tab;
+  let all = isVideo ? await M.listMedia('video') : await M.listSongs();
   const prog = new Map();
-  for (const m of [...items, ...builtin]) prog.set(m.id, await M.getProgress(m.id));
-  let q = '', cat = '', diff = '', favOnly = false;
+  for (const m of all) prog.set(m.id, await M.getProgress(m.id));
+  let lists = isVideo ? [] : await M.getLists();
 
-  const listEl = h('div', { class: 'list' });
-  const draw = () => {
-    const list = items.filter((m) => (!q || [m.title.ko, m.title.alt, m.artist].join(' ').toLowerCase().includes(q)) && (!cat || m.category === cat) && (!diff || m.difficulty === diff) && (!favOnly || m.favorite));
-    listEl.replaceChildren(...(list.length ? list.map((m) => {
-      const p = prog.get(m.id) || {};
-      const segN = (m.segments || []).length;
-      const seen = (p.seen || []).length;
-      const yid = parseYouTubeId(m.youtube);
-      const cover = m.cover || thumbUrl(yid);
-      const fav = h('button', { class: 'icon-btn', type: 'button', 'aria-label': m.favorite ? '取消收藏' : '加入收藏', 'aria-pressed': String(!!m.favorite) }, m.favorite ? '★' : '☆');
-      fav.addEventListener('click', async (e) => { e.preventDefault(); m.favorite = !m.favorite; await M.saveMedia(m); items = await M.listMedia(type, { includeBuiltin: false }); draw(); });
-      return h('div', { class: 'list-item media-item' },
-        h('a', { class: 'media-link', href: `#/media/${encodeURIComponent(m.id)}` },
-          cover ? h('img', { class: 'media-thumb', src: cover, alt: '', loading: 'lazy' }) : h('span', { class: 'media-thumb media-thumb-empty', 'aria-hidden': 'true' }, isVideo ? '▶' : '♪'),
-          h('span', { class: 'li-main' },
-            h('span', { class: 'li-title', lang: 'ko' }, m.title.ko || '（未命名）'),
-            h('span', { class: 'li-sub' }, [m.title.alt, m.artist, m.category, m.difficulty].filter(Boolean).join('・')),
-            h('span', { class: 'li-sub' }, segN ? `${p.completed ? '已完成・' : ''}學習進度 ${seen} / ${segN} 段` : '還沒有時間軸片段'))),
-        fav,
-        h('a', { class: 'btn btn-ghost btn-sm', href: `#/media-edit/${encodeURIComponent(m.id)}` }, '編輯'));
-    }) : [emptyState(items.length ? '沒有符合條件的' + T.item + '。' : isVideo ? `還沒有${T.item}。按「＋ 新增${T.item}」貼上 YouTube 網址，再用時間軸編輯器加入短句、單字與文法；也可以匯入用 AI 提示詞產生的教材 JSON。` : '你自己的歌單還是空的。想加歌的話，打開下面的「管理歌單」。')]));
+  // ---- 歌卡：能學什麼＋開始聽 ----
+  const card = (m, compact = false) => {
+    const p = prog.get(m.id) || {};
+    const t = M.teaches(m);
+    const yid = m.youtubeId || parseYouTubeId(m.youtube);
+    const cover = m.cover || thumbUrl(yid);
+    const n = m.segments.length, seen = (p.seen || []).length;
+    return h('article', { class: 'song-card' + (compact ? ' compact' : '') },
+      h('a', { class: 'song-cover', href: `#/song/${encodeURIComponent(m.id)}`, 'aria-label': `${m.title.ko} 的歌曲介紹` },
+        cover ? h('img', { src: cover, alt: '', loading: 'lazy' }) : h('span', { class: 'song-cover-empty', 'aria-hidden': 'true' }, isVideo ? '▶' : '♪'),
+        m.builtin && !isVideo ? h('span', { class: 'song-badge' }, '有教材') : null),
+      h('div', { class: 'song-meta' },
+        h('a', { class: 'song-title', lang: 'ko', href: `#/song/${encodeURIComponent(m.id)}` }, m.title.ko || '（未命名）'),
+        h('span', { class: 'song-artist' }, [m.artist, m.difficulty].filter(Boolean).join('・')),
+        n ? h('p', { class: 'song-learn' }, h('b', null, '能學：'), h('span', { lang: 'ko' }, t.short.join('、')), t.words.length + t.grammar.length > t.short.length ? ' …' : '')
+          : h('p', { class: 'song-learn muted' }, '還沒有學習卡，可以先聽整首'),
+        h('div', { class: 'row gap song-actions' },
+          h('a', { class: 'btn btn-primary btn-sm', href: `#/media/${encodeURIComponent(m.id)}` }, '▶ 開始聽'),
+          p.completed ? h('span', { class: 'badge badge-ok' }, '已完成') : seen && n ? h('span', { class: 'muted small' }, `重點 ${seen}/${n}`) : null)));
   };
 
-  const search = h('input', { class: 'input', type: 'search', placeholder: `搜尋${T.item}名稱或${isVideo ? '頻道' : '歌手'}…`, 'aria-label': '搜尋' });
-  search.addEventListener('input', () => { q = search.value.trim().toLowerCase(); draw(); });
-  const catSel = h('select', { class: 'select', 'aria-label': '分類' }, h('option', { value: '' }, '全部分類'), ...T.cats.map((c) => h('option', { value: c }, c)));
-  catSel.addEventListener('change', () => { cat = catSel.value; draw(); });
-  const diffSel = h('select', { class: 'select', 'aria-label': '難度' }, h('option', { value: '' }, '全部難度'), ...M.DIFFICULTY.map((c) => h('option', { value: c }, c)));
-  diffSel.addEventListener('change', () => { diff = diffSel.value; draw(); });
-  const favBox = h('label', { class: 'row gap small' }, h('input', { type: 'checkbox', onchange: (e) => { favOnly = e.target.checked; draw(); } }), '只看收藏');
+  const body = h('div', { class: 'stack' });
+  const tabsEl = h('div', { class: 'seg-tabs', role: 'tablist', 'aria-label': '歌曲分類' });
 
-  const importBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, '匯入 JSON');
+  // 繼續聽 & 練習紀錄
+  const played = all.filter((m) => (prog.get(m.id) || {}).lastAt).sort((a, b) => prog.get(b.id).lastAt.localeCompare(prog.get(a.id).lastAt));
+  const continueEl = played.length ? h('a', { class: 'card continue-card', href: `#/media/${encodeURIComponent(played[0].id)}${prog.get(played[0].id).lastTime ? `?t=${prog.get(played[0].id).lastTime}` : ''}` },
+    played[0].youtubeId ? h('img', { src: thumbUrl(played[0].youtubeId), alt: '', loading: 'lazy' }) : null,
+    h('span', { class: 'grow' }, h('b', null, '繼續聽：'), h('span', { lang: 'ko' }, played[0].title.ko), h('br'),
+      h('span', { class: 'muted small' }, `${played[0].artist || ''}${prog.get(played[0].id).lastTime ? `・從 ${M.fmtClock(prog.get(played[0].id).lastTime)} 繼續` : ''}`)), h('span', { class: 'btn btn-primary btn-sm' }, '▶')) : null;
+
+  const searchIn = h('input', { class: 'input', type: 'search', placeholder: isVideo ? '搜尋影片名稱、頻道或單字…' : '搜尋歌名、歌手、程度或韓文單字…', 'aria-label': '搜尋', value: q });
+  const diffSel = h('select', { class: 'select', 'aria-label': '程度' }, h('option', { value: '' }, '全部程度'), ...M.DIFFICULTY.map((c) => h('option', { value: c, selected: c === diff }, c)));
+  const groupSel = h('select', { class: 'select', 'aria-label': '類型' }, h('option', { value: '' }, '全部類型'), ...Object.entries(M.SONG_GROUPS).map(([k, v]) => h('option', { value: k, selected: k === group }, v)), h('option', { value: 'mine', selected: group === 'mine' }, '我新增的'));
+  const resultEl = h('div', { class: 'song-grid' });
+  const drawResults = () => {
+    const shown = all.filter((m) => M.matchSong(m, q) && (!diff || m.difficulty === diff) && (!group || (group === 'mine' ? !m.builtin : m.group === group)));
+    resultEl.replaceChildren(...(shown.length ? shown.map((m) => card(m)) : [emptyState(all.length ? `找不到符合的${T.item}。試試別的關鍵字，例如歌手名或一個韓文單字。` : `還沒有${T.item}。打開下面的「管理」新增。`)]));
+  };
+  searchIn.addEventListener('input', () => { q = searchIn.value.trim(); drawResults(); });
+  diffSel.addEventListener('change', () => { diff = diffSel.value; drawResults(); });
+  groupSel.addEventListener('change', () => { group = groupSel.value; drawResults(); });
+
+  const views = {
+    new: () => {
+      const fresh = [...all].sort((a, b) => Number(!!b.builtin) - Number(!!a.builtin) || (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 10);
+      return [h('p', { class: 'muted small' }, isVideo ? '最近加入的影片。' : '每首都配好 5 段自編單字與文法重點，按「▶ 開始聽」就從頭播到 MV 結束。'),
+        h('div', { class: 'song-grid' }, ...(fresh.length ? fresh.map((m) => card(m)) : [emptyState(`還沒有${T.item}。`)]))];
+    },
+    all: () => { drawResults(); return [searchIn, h('div', { class: 'row gap' }, h('div', { class: 'grow' }, diffSel), isVideo ? null : h('div', { class: 'grow' }, groupSel)), resultEl]; },
+    lists: () => {
+      const nameIn = h('input', { class: 'input', placeholder: '新歌單名稱，例如：通勤聽', 'aria-label': '新歌單名稱', maxlength: '20' });
+      const mk = h('button', { class: 'btn btn-soft btn-sm', type: 'button' }, '建立歌單');
+      mk.addEventListener('click', async () => { const l = await M.createList(nameIn.value); lists = await M.getLists(); listSel = l.id; toast(`已建立「${l.name}」`); drawTab(); });
+      const cur = lists.find((l) => l.id === listSel) || lists[0];
+      const chips = h('div', { class: 'row gap wrap' }, ...lists.map((l) => h('button', { class: 'chip-btn' + (cur && l.id === cur.id ? ' on' : ''), type: 'button', 'aria-pressed': String(!!cur && l.id === cur.id), onclick: () => { listSel = l.id; drawTab(); } }, `${l.name}（${l.songs.length}）`)));
+      const listSongs = cur ? cur.songs.map((id) => all.find((m) => m.id === id)).filter(Boolean) : [];
+      const tools = cur ? h('div', { class: 'row gap' },
+        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { const n = prompt('歌單新名稱', cur.name); if (n === null) return; cur.name = n.trim().slice(0, 20) || cur.name; await M.saveLists(lists); drawTab(); } }, '改名'),
+        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async (e) => { if (!e.currentTarget.dataset.sure) { e.currentTarget.dataset.sure = '1'; e.currentTarget.textContent = '再按一次刪除'; return; } lists = lists.filter((l) => l.id !== cur.id); await M.saveLists(lists); listSel = ''; toast('已刪除歌單'); drawTab(); } }, '刪除歌單')) : null;
+      const mine = all.filter((m) => !m.builtin);
+      return [
+        lists.length ? chips : h('p', { class: 'muted small' }, '還沒有自己的歌單。在歌曲介紹頁按「＋ 加入我的歌單」，或先在這裡建一個。'),
+        h('div', { class: 'row gap' }, h('div', { class: 'grow' }, nameIn), mk),
+        cur ? [tools, h('div', { class: 'song-grid' }, ...(listSongs.length ? listSongs.map((m) => card(m)) : [emptyState('這個歌單還是空的。到歌曲介紹頁按「＋ 加入我的歌單」。')]))] : null,
+        h('h3', null, `我新增的${T.item}（${mine.length}）`),
+        mine.length ? h('div', { class: 'song-grid' }, ...mine.map((m) => card(m))) : h('p', { class: 'muted small' }, '自己貼 YouTube 網址新增的歌會在這裡，沒有時間軸也能先聽整首。')];
+    },
+    history: () => played.length ? [h('div', { class: 'list' }, ...played.slice(0, 20).map((m) => {
+      const p = prog.get(m.id);
+      return h('a', { class: 'list-item media-item', href: `#/media/${encodeURIComponent(m.id)}${p.lastTime ? `?t=${p.lastTime}` : ''}` },
+        m.youtubeId ? h('img', { class: 'media-thumb', src: thumbUrl(m.youtubeId), alt: '', loading: 'lazy' }) : h('span', { class: 'media-thumb media-thumb-empty' }, '♪'),
+        h('span', { class: 'li-main' }, h('span', { class: 'li-title', lang: 'ko' }, m.title.ko), h('span', { class: 'li-sub' }, `${p.lastAt.slice(5, 10).replace('-', '/')}・${m.artist || ''}${p.lastTime ? `・聽到 ${M.fmtClock(p.lastTime)}` : ''}${p.completed ? '・已完成' : ''}`)));
+    }))] : [emptyState('聽過的歌會依時間排在這裡。')]
+  };
+  const TABS = isVideo ? [['new', '最新影片'], ['all', '所有影片']] : [['new', '新進歌曲'], ['all', '所有歌曲'], ['lists', '我的歌單'], ['history', '練習紀錄']];
+  if (!TABS.some(([k]) => k === tab)) tab = 'new';
+  const drawTab = () => {
+    tabsEl.replaceChildren(...TABS.map(([k, label]) => {
+      const b = h('button', { type: 'button', role: 'tab', class: tab === k ? 'on' : '', 'aria-selected': String(tab === k) }, label);
+      b.addEventListener('click', () => { tab = k; drawTab(); });
+      return b;
+    }));
+    body.replaceChildren(...[views[tab]()].flat(2).filter(Boolean));
+  };
+
+  // ---- 次要入口：新增、匯入、匯出 ----
+  const importBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, '匯入教材 JSON');
   importBtn.addEventListener('click', async () => {
     const f = await pickFile(); if (!f) return;
     let obj; try { obj = JSON.parse(await readFileText(f)); } catch (e) { toast('JSON 格式錯誤：' + e.message, 5000); return; }
@@ -61,45 +120,21 @@ export async function render({ app }) {
       await M.saveMedia({ ...m, type: m.type || type }); ok++;
     }
     toast(ok ? `已匯入 ${ok} 筆` + (errs.length ? `，${errs.length} 筆失敗` : '') : '匯入失敗：' + (errs[0] || ''), 6000);
-    items = await M.listMedia(type, { includeBuiltin: false }); draw();
+    all = isVideo ? await M.listMedia('video') : await M.listSongs();
+    for (const m of all) if (!prog.has(m.id)) prog.set(m.id, await M.getProgress(m.id));
+    drawTab();
   });
-  const exportBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, '匯出全部');
-  exportBtn.addEventListener('click', async () => download(`${T.zh}教材-${today()}.json`, JSON.stringify({ app: 'korean-town', kind: 'media-export', exportedAt: new Date().toISOString(), items: await M.listMedia(type) }, null, 1)));
-
-  // ---- 精選歌曲（網站內建，不用匯入）----
-  const featured = () => {
-    if (!builtin.length) return null;
-    const card = (m) => {
-      const p = prog.get(m.id) || {};
-      const n = m.segments.length, seen = (p.seen || []).length;
-      return h('a', { class: 'song-card', href: `#/media/${encodeURIComponent(m.id)}` },
-        h('span', { class: 'song-cover' }, h('img', { src: thumbUrl(m.youtubeId), alt: '', loading: 'lazy' }), h('span', { class: 'song-play', 'aria-hidden': 'true' }, '▶')),
-        h('span', { class: 'song-meta' },
-          h('span', { class: 'song-title', lang: 'ko' }, m.title.ko),
-          h('span', { class: 'song-artist' }, m.artist),
-          h('span', { class: 'row gap song-tags' }, h('span', { class: 'chip' }, M.SONG_GROUPS[m.group] || m.category), h('span', { class: 'chip chip-diff' }, `難度：${m.difficulty}`),
-            p.completed ? h('span', { class: 'badge badge-ok' }, '已完成') : seen ? h('span', { class: 'muted small' }, `${seen}/${n} 段`) : null)));
-    };
-    return h('section', { class: 'card', 'aria-label': '精選歌曲' },
-      h('h2', null, '選一首歌，按下去就能播放'),
-      h('p', { class: 'muted small' }, '每首都有 5 段自編的單字與文法重點，會跟著播放時間自動切換。歌詞請看影片裡的韓文字幕（CC）。'),
-      h('div', { class: 'song-grid' }, ...builtin.map(card)));
-  };
-
-  // ---- 次要入口：管理歌單（新增、匯入、匯出、AI 提示詞）----
-  const manage = h('details', { class: 'card manage-box' }, h('summary', null, isVideo ? '管理影片（新增、匯入 JSON、匯出）' : '管理歌單（新增歌曲、匯入 JSON、匯出）'),
+  const exportBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, '匯出我的教材');
+  exportBtn.addEventListener('click', async () => download(`${T.zh}教材-${today()}.json`, JSON.stringify({ app: 'korean-town', kind: 'media-export', exportedAt: new Date().toISOString(), items: (await M.listMedia(type)) }, null, 1)));
+  const manage = h('details', { class: 'card manage-box' }, h('summary', null, `管理：新增${T.item}、匯入教材`),
     h('div', { class: 'row gap', style: 'margin-top:10px' },
-      h('a', { class: 'btn btn-primary btn-sm', href: `#/media-edit/new-${type}` }, `＋ 新增${T.item}`), importBtn, exportBtn,
+      h('a', { class: 'btn btn-primary btn-sm', href: `#/media-edit/new-${type}` }, `＋ 新增${T.item}（貼 YouTube 網址）`), importBtn, exportBtn,
       h('a', { class: 'btn btn-ghost btn-sm', href: '#/prompts' }, 'AI 提示詞')),
-    h('p', { class: 'muted small' }, '匯入的 JSON 格式請見 AI 提示詞頁。自己加的歌會出現在「我的歌單」。'));
-  if (isVideo) manage.open = true;
+    h('p', { class: 'muted small' }, `只貼 YouTube 網址也能先聽整首，之後再用時間軸編輯器加入單字和文法。`));
+  if (isVideo && !all.length) manage.open = true;
 
   app.append(pageHeader(`${T.zh}・${isVideo ? '韓文影音學習' : '聽歌學韓文'}`, T.ko),
-    art.sceneEl(T.id),
-    featured(),
-    h('section', { class: 'stack', style: 'margin-top:14px' }, h('h2', null, isVideo ? '我的影片' : '我的歌單'),
-      items.length > 3 || isVideo ? [search, h('div', { class: 'row gap' }, h('div', { class: 'grow' }, catSel), h('div', { class: 'grow' }, diffSel), favBox)] : null, listEl),
-    manage,
-    h('p', { class: 'note', style: 'margin-top:14px' }, `著作權提醒：只使用 YouTube 合法嵌入播放，不下載或重新上傳影片。${isVideo ? '台詞' : '歌詞'}請自行輸入短句或使用合法取得的內容，網站不會自動抓取完整${isVideo ? '台詞' : '歌詞'}。有些影片的擁有者不允許嵌入播放，這時仍可用文字與朗讀學習。`));
-  draw();
+    ...[art.sceneEl(T.id), continueEl, tabsEl, body, manage].filter(Boolean),
+    h('p', { class: 'note', style: 'margin-top:14px' }, `著作權提醒：只使用 YouTube 合法嵌入播放，不下載或重新上傳影片；網站不放歌詞，內建教材的例句與解說都是自編。有些影片的擁有者不允許嵌入播放，這時仍可用文字與朗讀學習。`));
+  drawTab();
 }

@@ -174,3 +174,26 @@
 ### 跨裝置同步（預留）
 
 `site/js/core/sync.js` 定義了 `push()`、`pull()` 介面，目前未啟用。未來接上雲端資料庫後，使用 `deviceId` 與 `updatedAt` 合併資料。API 金鑰不可寫進 GitHub 專案。
+
+
+## 內建歌曲（`site/content/songs/*.json`，2026-12-08）
+
+與使用者教材相同的 `media` 格式，另外多了：
+
+| 欄位 | 說明 |
+|---|---|
+| `builtin` | `true`，網站內建，不存在 IndexedDB；使用者在時間軸編輯器存檔後，會以相同 id 存一份自己的版本，優先使用。 |
+| `group` | `slow`（慢歌）／`ost`（韓劇 OST）／`upbeat`（節奏輕快） |
+| `intro` | 歌曲介紹 |
+| `lines` | `[[開始秒, 結束秒], …]`：每一句的時間，取自 MV 字幕的時間，**只存時間、不存歌詞**；播放頁的上一句／下一句、單句重複、A–B 重播使用。沒有 `lines` 時改用 `segments`。 |
+| `subs` | `official`（官方韓文字幕）／`auto`（只有自動字幕）／`inVideo`（歌詞影片） |
+| `duration` | MV 長度（秒），影片載入後以實際長度為準 |
+| `source.lyrics` | `none`：例句為自編，不是歌詞 |
+
+`segments[].start/end` 只涵蓋有教材的時間；前奏、間奏、尾奏沒有教材，播放器繼續播。
+
+## 其他
+
+- `kv.songLists`：我的歌單 `[{ id, name, songs: [mediaId], createdAt }]`
+- `mediaProgress` 新增 `lastTime`（上次聽到幾秒）、`lastAt`（上次聽的時間）、`finishedAt`
+- 單字／文法的 `sources[]` 若來自歌曲或影片：`{ type: 'song'|'video', id, title, t }`，`t` 是那一段教材的開始秒數，圖書館用它連回 `#/media/:id?t=秒`。

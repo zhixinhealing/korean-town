@@ -53,7 +53,7 @@ export async function render({ app, query }) {
       return h('a', { class: 'list-item', href: `#/${tab === 'vocab' ? 'word' : 'grammar'}/${encodeURIComponent(it.id)}` },
         h('span', { class: 'li-main' },
           h('span', { class: 'li-title', lang: 'ko' }, it.starred ? '★ ' : '', tab === 'vocab' ? it.lemma : it.form),
-          h('span', { class: 'li-sub' }, tab === 'vocab' ? it.senses.map((s) => s.meaning).join('；') : it.meaning)),
+          h('span', { class: 'li-sub' }, tab === 'vocab' ? it.senses.map((s) => s.meaning).join('；') : it.meaning, ...(it.sources || []).filter((s) => s.type === 'song' || s.type === 'video').slice(0, 1).map((s) => h('span', { class: 'src-chip' }, ` ・♪ ${s.title.replace(/^(歌曲|影片)：/, '')}`)))),
         r ? h('span', { class: 'chip' }, r.due <= today() ? '待複習' : `下次 ${r.due.slice(5)}`) : null,
         h('span', { class: `badge badge-fam-${f}` }, FAMILIARITY[f]));
     }) : [emptyState(data[tab].length ? '沒有符合條件的項目。' : (tab === 'vocab' ? '單字庫還是空的。讀完一篇每日教材，單字就會自動收進來。' : '文法庫還是空的。完成每日教材的文法練習後會自動收進來。'),

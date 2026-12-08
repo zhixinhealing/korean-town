@@ -7,6 +7,17 @@ import { deleteItem } from '../core/library.js';
 import { speak, ttsAvailable } from '../core/speech.js';
 import { THEMES } from '../core/content.js';
 
+// 學習來源：每日教材連回教材；歌曲與影片連回原曲的時間點
+const srcClock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function srcEl(s) {
+  if (s.type === 'lesson') return h('p', { style: 'margin:0' }, h('a', { href: `#/lesson/${encodeURIComponent(s.id)}` }, s.title));
+  if (s.type === 'song' || s.type === 'video') {
+    const href = `#/media/${encodeURIComponent(s.id)}${s.t !== undefined && s.t !== null ? `?t=${s.t}` : ''}`;
+    return h('p', { style: 'margin:0' }, h('a', { class: 'src-link', href }, `${s.type === 'song' ? '♪' : '▶'} ${s.title}${s.t !== undefined && s.t !== null ? `（${srcClock(s.t)}）` : ''}`), ' ', h('a', { class: 'btn btn-soft btn-sm', href }, '回原曲聽'));
+  }
+  return h('p', { style: 'margin:0' }, s.title);
+}
+
 export async function render({ app, params }) {
   const isVocab = location.hash.startsWith('#/word/');
   const store = isVocab ? 'vocab' : 'grammar';
@@ -46,7 +57,7 @@ export async function render({ app, params }) {
     row('活用', it.conjugations.length ? h('span', { lang: 'ko' }, it.conjugations.join('、')) : null),
     row('例句', it.examples.length ? h('div', null, ...it.examples.map((e) => h('p', { style: 'margin:0 0 6px' }, h('span', { lang: 'ko' }, e.ko), ' ', say(e.ko), h('br'), h('span', { class: 'muted' }, e.zh || ''), e.label ? h('span', { class: 'chip', style: 'margin-left:6px' }, e.label) : null))) : null),
     row('主題', (it.themes || []).map((t) => THEMES[t] || t).join('、')),
-    row('學習來源', (it.sources || []).length ? h('div', null, ...it.sources.map((s) => h('p', { style: 'margin:0' }, s.type === 'lesson' ? h('a', { href: `#/lesson/${encodeURIComponent(s.id)}` }, s.title) : s.title))) : '自行新增'),
+    row('學習來源', (it.sources || []).length ? h('div', null, ...it.sources.map(srcEl)) : '自行新增'),
     row('新增日期', it.addedDate))
     : h('dl', { class: 'word-dl' },
       row('中文意思', [it.meaning, ...(it.altMeanings || [])].join('；')),
@@ -54,7 +65,7 @@ export async function render({ app, params }) {
       row('例句', it.examples.length ? h('div', null, ...it.examples.map((e) => h('p', { style: 'margin:0 0 6px' }, h('span', { lang: 'ko' }, e.ko), ' ', say(e.ko), h('br'), h('span', { class: 'muted' }, e.zh || '')))) : null),
       row('相似文法', it.similar.length ? h('div', null, ...it.similar.map((s) => h('p', { style: 'margin:0 0 4px' }, h('strong', { lang: 'ko' }, s.form), '：', s.diff))) : null),
       row('常見錯誤', it.mistakes.length ? h('ul', null, ...it.mistakes.map((m) => h('li', null, m))) : null),
-      row('原始學習來源', (it.sources || []).length ? h('div', null, ...it.sources.map((s) => h('p', { style: 'margin:0' }, s.type === 'lesson' ? h('a', { href: `#/lesson/${encodeURIComponent(s.id)}` }, s.title) : s.title))) : '自行新增'),
+      row('原始學習來源', (it.sources || []).length ? h('div', null, ...it.sources.map(srcEl)) : '自行新增'),
       row('新增日期', it.addedDate));
 
   const del = h('button', { class: 'btn btn-ghost', type: 'button' }, '刪除');

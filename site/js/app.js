@@ -59,6 +59,7 @@ route('changelog', () => import('./pages/changelog.js'), 'me');
 route('coming/:id', () => import('./pages/coming.js'), 'town');
 route('records', () => import('./pages/records.js'), 'learn');
 route('cinema', () => import('./pages/records.js'), 'learn');
+route('song/:id', () => import('./pages/song.js'), 'learn');
 route('media/:id', () => import('./pages/media-player.js'), 'learn');
 route('media-edit/:id', () => import('./pages/media-edit.js'), 'learn');
 route('media-card/:id', () => import('./pages/media-card.js'), 'learn');

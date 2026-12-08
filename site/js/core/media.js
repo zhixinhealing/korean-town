@@ -108,3 +108,46 @@ export function validateMedia(m) {
   });
   return { ok: errors.length === 0, errors };
 }
+
+// ---- 唱片行：所有歌曲（內建＋自己新增）、搜尋、能學什麼、我的歌單 ----
+export async function listSongs() {
+  const mine = (await listMedia('song')).map(normalize);
+  const ids = new Set(mine.map((m) => m.id));
+  // 自訂過的內建歌，仍保留內建的分組與排序
+  const merged = [...(await listBuiltin()).map((b) => (ids.has(b.id) ? { ...mine.find((x) => x.id === b.id), builtin: true, group: b.group, intro: b.intro } : b)), ...mine.filter((m) => !isBuiltin(m.id))];
+  return merged;
+}
+export function teaches(m, n = 4) {
+  const w = collectWords(m).map((x) => x.lemma), g = collectGrammar(m).map((x) => x.form);
+  return { words: w, grammar: g, short: [...w.slice(0, n), ...g.slice(0, 2)] };
+}
+export function matchSong(m, q) {
+  if (!q) return true;
+  const t = teaches(m);
+  const hay = [m.title.ko, m.title.alt, m.artist, m.difficulty, m.category, SONG_GROUPS[m.group] || '', m.intro || '',
+    ...t.words, ...t.grammar, ...collectWords(m).map((w) => w.meaning), ...m.segments.map((s) => s.focus || '')].join(' ').toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((k) => hay.includes(k));
+}
+// 目前播放時間落在哪一段教材；不在任何一段時回傳 -1（沒有教材的地方）
+export function segAt(segs, t) { return segs.findIndex((s) => t >= s.start && t < s.end); }
+export function lineAt(lines, t) {
+  let k = -1;
+  for (let i = 0; i < lines.length; i++) { if (lines[i].start <= t + 0.05) k = i; else break; }
+  return k;
+}
+export const fmtClock = (t) => (t >= 9000 ? '結束' : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`);
+
+// 我的歌單（存在這台裝置，會跟著備份一起匯出）
+export async function getLists() { return db.kvGet('songLists', []); }
+export async function saveLists(l) { await db.kvSet('songLists', l); return l; }
+export async function createList(name) {
+  const lists = await getLists();
+  const l = { id: 'l' + Date.now().toString(36), name: String(name || '').trim().slice(0, 20) || `我的歌單 ${lists.length + 1}`, songs: [], createdAt: nowIso() };
+  lists.push(l); await saveLists(lists); return l;
+}
+export async function toggleInList(listId, songId) {
+  const lists = await getLists(); const l = lists.find((x) => x.id === listId); if (!l) return false;
+  const on = !l.songs.includes(songId);
+  l.songs = on ? [...l.songs, songId] : l.songs.filter((x) => x !== songId);
+  await saveLists(lists); return on;
+}

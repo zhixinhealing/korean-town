@@ -1,4 +1,4 @@
-// 影音互動學習（唱片行與電影院共用）：MV 播放、片段同步、互動單字卡、文法卡、學習模式與測驗。
+// 影音互動學習（唱片行與電影院共用）：整首播放 MV、教材隨時間顯示、整首單字、前後句、單句重複、A–B 重播、降速、練習與測驗。
 import { h, svg, pageHeader, toast, clear, ensureCss, ICON } from '../core/ui.js';
 import * as M from '../core/media.js';
 import { createPlayer, thumbUrl } from '../core/youtube.js';
@@ -12,210 +12,237 @@ import * as srs from '../core/srs.js';
 import * as db from '../core/db.js';
 import { nowIso } from '../core/date.js';
 
-const MODES = { listen: '自由聆聽', line: '逐句學習', chorus: '副歌重點', custom: '自選片段' };
 const PRACTICE_SONG = { pick: '聽音選字', fill: '歌詞填空', match: '單字配對', grammar: '文法挑戰', shadow: '跟讀', mix: '綜合測驗' };
 const PRACTICE_VIDEO = { pick: '聽力測驗', fill: '台詞填空', match: '單字配對', grammar: '文法挑戰', shadow: '跟讀', mix: '綜合測驗' };
 let PRACTICE = PRACTICE_SONG;
 const END_MODES = { stop: '播完：停止', one: '播完：單曲循環', next: '播完：下一首' };
+const RATES = [0.5, 0.75, 1, 1.25];
 let autoplayNext = false;
 const lsGet = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* 無痕模式等情況忽略 */ } };
-const fmtShort = (t) => (t >= 9000 ? '結束' : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`);
+const fmt = M.fmtClock;
 const G_DISTRACT = ['表示原因或理由', '表示時間的先後', '表示推測', '表示目的', '表示經驗', '表示轉折、但是', '表示假設、如果', '表示正在進行'];
+const SUBS_TIP = {
+  official: '歌詞請看影片裡的韓文字幕；沒出現的話，按影片右下角的 CC。',
+  auto: '這支 MV 只有 YouTube 自動字幕，可能不準，請專心聽並搭配學習卡。',
+  inVideo: '這支是官方歌詞影片，歌詞直接顯示在影片裡。'
+};
 
-export async function render({ app, params }) {
+export async function render({ app, params, query = {} }) {
   ensureCss('css/media.css');
   const m = await M.getMedia(params.id);
   if (!m) { app.append(pageHeader('找不到教材', null, '#/records'), h('p', null, '這筆資料可能已被刪除。')); return; }
   const isVideo = m.type === 'video';
   const selfMade = m.source && m.source.lyrics === 'none'; // 內建歌：例句為自編，不是歌詞
   PRACTICE = isVideo ? PRACTICE_VIDEO : selfMade ? { ...PRACTICE_SONG, fill: '例句填空' } : PRACTICE_SONG;
-  const order = isVideo ? [] : await M.listBuiltin();
+  const order = isVideo ? [] : await M.listSongs();
   const others = order.filter((x) => x.id !== m.id);
-  const nextSong = others.length ? (order.findIndex((x) => x.id === m.id) >= 0 ? order[(order.findIndex((x) => x.id === m.id) + 1) % order.length] : others[0]) : null;
+  const pos = order.findIndex((x) => x.id === m.id);
+  const nextSong = others.length ? (pos >= 0 ? order[(pos + 1) % order.length] : others[0]) : null;
   const back = isVideo ? '#/cinema' : '#/records';
   const kindZh = isVideo ? '影片' : '歌曲';
   const settings = await store.getSettings();
   const prog = await M.getProgress(m.id);
   const segs = m.segments;
+  const lines = (m.lines || []).map(([s, e]) => ({ start: s, end: e }));
+  const units = lines.length ? lines : segs; // 「句」：有字幕時間就用句子，否則用教材片段
   await store.setLast(`#/media/${encodeURIComponent(m.id)}`, `${isVideo ? '電影院' : '唱片行'}・${m.title.ko}`);
-  const source = { type: isVideo ? 'video' : 'song', id: m.id, title: `${kindZh}：${m.title.ko}` };
+  prog.lastAt = nowIso(); await M.saveProgress(prog);
+  const startT = query.t !== undefined && !isNaN(Number(query.t)) ? Number(query.t) : 0;
 
-  let idx = Math.min(prog.lastSegment || 0, Math.max(segs.length - 1, 0));
-  let mode = isVideo ? 'line' : 'listen', loop = false, endMode = lsGet('kt-end-mode', 'stop'), autoNext = false, showZh = settings.showTranslation;
-  let range = [0, Math.max(segs.length - 1, 0)];
-  let player = null;
-  let pausedAtEnd = false;
+  let cur = -2, uIdx = -1, loopOne = false, ab = null, endMode = lsGet('kt-end-mode', 'stop'), showZh = settings.showTranslation, showAll = false;
+  let player = null, t = startT, dur = m.duration || 0;
 
   const header = pageHeader(m.title.ko, [m.title.alt, m.artist].filter(Boolean).join('・') || (isVideo ? '영상' : '노래'), back);
-  if (!segs.length) {
-    app.append(header, h('div', { class: 'card' }, h('p', null, '這份教材還沒有時間軸片段。'), h('a', { class: 'btn btn-primary', href: `#/media-edit/${encodeURIComponent(m.id)}` }, '開啟時間軸編輯器')));
-    return;
-  }
+  const source = (seg) => ({ type: isVideo ? 'video' : 'song', id: m.id, title: `${kindZh}：${m.title.ko}`, t: seg ? seg.start : undefined });
 
-  // ---- 播放器 ----
+  // ---- 版面元件 ----
   const videoBox = h('div', { class: 'video-box' }, h('div', { id: 'mv-player' }));
   const videoMsg = h('p', { class: 'muted small' });
-  // ---- 片段顯示 ----
-  const counter = h('span', { class: 'px' });
-  const foxTrack = h('div', { class: 'fox-track', 'aria-hidden': 'true' }, h('div', { class: 'fox-fill' }), h('div', { class: 'fox-runner' }, art.foxEl('happy', 36, 'listening')));
-  const segInfo = h('p', { class: 'seg-info' });
-  const segFocus = h('h3', { class: 'seg-focus' });
-  const segList = h('div', { class: 'seg-list', role: 'list', 'aria-label': '段落' });
-  const lineKo = h('p', { class: 'line-ko', lang: 'ko' });
-  const lineZh = h('p', { class: 'line-zh' });
-  const wordsEl = h('div', { class: 'word-grid' });
-  const grammarEl = h('div', { class: 'stack' });
-  const speechEl = h('div');
+  const counter = h('span', { class: 'px now-count' });
+  const timeEl = h('span', { class: 'muted small now-time' }, '0:00');
+  const track = h('div', { class: 'fox-track time-track', role: 'slider', tabindex: '0', 'aria-label': '播放進度', 'aria-valuemin': '0' },
+    h('div', { class: 'fox-fill' }), h('div', { class: 'seg-marks' }), h('div', { class: 'ab-mark', hidden: true }), h('div', { class: 'fox-runner' }, art.foxEl('happy', 36, 'listening')));
+  const stage = h('div', { class: 'stage' });
+  const allList = h('div', { class: 'all-words', hidden: true });
 
-  const activeList = () => {
-    if (mode === 'chorus') { const c = segs.map((s, i) => (s.chorus ? i : -1)).filter((i) => i >= 0); return c.length ? c : segs.map((_, i) => i); }
-    if (mode === 'custom') return segs.map((_, i) => i).filter((i) => i >= range[0] && i <= range[1]);
-    return segs.map((_, i) => i);
-  };
+  const say = (txt) => ttsAvailable() ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': '朗讀', onclick: () => speak(txt, settings.ttsRate) }, svg(ICON.speaker)) : null;
 
+  // ---- 收藏與完成 ----
   const markSeen = async (i) => {
     if (!prog.seen.includes(segs[i].id)) prog.seen.push(segs[i].id);
     prog.lastSegment = i;
     await M.saveProgress(prog);
-    if (!prog.completed && segs.every((s) => prog.seen.includes(s.id))) await complete('看完所有片段');
+    if (!prog.completed && segs.length && segs.every((s) => prog.seen.includes(s.id))) await complete('聽完所有學習重點');
   };
-
   const complete = async (why) => {
     prog.completed = true; prog.completedAt = prog.completedAt || nowIso();
     await M.saveProgress(prog);
-    for (const w of M.collectWords(m)) { const rec = await lib.upsertVocab({ lemma: w.lemma, meaning: w.meaning, pos: w.pos, pronunciation: w.pronunciation, examples: w.example ? [{ ...w.example, label: kindZh }] : [] }, source); await srs.ensure('vocab', rec.id); }
-    for (const g of M.collectGrammar(m)) { await lib.upsertGrammar({ form: g.form, meaning: g.meaning, usage: g.note }, source); await srs.ensure('grammar', lib.grammarId(g.form)); }
+    for (const s of segs) for (const w of s.words || []) { const rec = await lib.upsertVocab({ lemma: w.lemma, meaning: w.meaning, pos: w.pos, pronunciation: w.pronunciation, examples: w.example ? [{ ...w.example, label: kindZh }] : [] }, source(s)); await srs.ensure('vocab', rec.id); }
+    for (const s of segs) for (const g of s.grammar || []) { await lib.upsertGrammar({ form: g.form, meaning: g.meaning, usage: g.note }, source(s)); await srs.ensure('grammar', lib.grammarId(g.form)); }
     const got = await store.grant(isVideo ? 'videoStudy' : 'songStudy', m.id);
     toast(`${why}！${got ? `獲得 ${got.coins} 金幣，` : ''}單字與文法已收進圖書館。`, 4000);
     drawPractice();
   };
-
-  const say = (t) => ttsAvailable() ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': '朗讀', onclick: () => speak(t, settings.ttsRate) }, svg(ICON.speaker)) : null;
-
-  const drawWords = (s) => {
-    wordsEl.replaceChildren(...(s.words || []).map((w) => {
-      const detail = h('div', { class: 'word-detail' });
-      detail.hidden = true;
-      const btn = h('button', { class: 'word-card', type: 'button', 'aria-expanded': 'false' }, h('span', { class: 'wc-ko', lang: 'ko' }, w.lemma), h('span', { class: 'wc-zh' }, w.meaning));
-      btn.addEventListener('click', async () => {
-        detail.hidden = !detail.hidden; btn.setAttribute('aria-expanded', String(!detail.hidden));
-        if (detail.hidden || detail.childElementCount) return;
-        const saved = await db.get('vocab', lib.vocabId(w.lemma));
-        const famSel = h('select', { class: 'select', 'aria-label': '熟悉程度' }, ...store.FAMILIARITY.map((f, k) => h('option', { value: String(k), selected: saved ? (saved.familiarity ?? 0) === k : k === 1 }, f)));
-        const saveBtn = h('button', { class: 'btn btn-soft btn-sm', type: 'button' }, saved ? '已在單字庫（更新熟悉程度）' : '收藏至我的單字庫');
-        saveBtn.addEventListener('click', async () => {
-          const rec = await lib.upsertVocab({ lemma: w.lemma, meaning: w.meaning, pos: w.pos, pronunciation: w.pronunciation, examples: w.example ? [{ ...w.example, label: kindZh }] : [] }, source);
-          rec.familiarity = Number(famSel.value); await db.put('vocab', rec); await srs.ensure('vocab', rec.id);
-          saveBtn.textContent = '已收藏 ✓'; toast(`「${w.lemma}」已加入單字庫`);
-        });
-        detail.append(h('dl', { class: 'word-dl' },
-          h('dt', null, '原形'), h('dd', { lang: 'ko' }, w.lemma, ' ', say(w.lemma)),
-          h('dt', null, '中文'), h('dd', null, w.meaning),
-          w.pos ? [h('dt', null, '詞性'), h('dd', null, w.pos)] : null,
-          w.pronunciation ? [h('dt', null, '發音'), h('dd', { lang: 'ko' }, w.pronunciation)] : null,
-          w.collocations && w.collocations.length ? [h('dt', null, '常見搭配'), h('dd', { lang: 'ko' }, w.collocations.join('、'))] : null,
-          w.conjugations && w.conjugations.length ? [h('dt', null, '活用'), h('dd', { lang: 'ko' }, w.conjugations.join('、'))] : null,
-          w.example ? [h('dt', null, '例句'), h('dd', null, h('span', { lang: 'ko' }, w.example.ko), h('br'), h('span', { class: 'muted' }, w.example.zh))] : null),
-          h('label', { class: 'field' }, h('span', null, '熟悉程度'), famSel), saveBtn);
-      });
-      return h('div', { class: 'word-wrap' }, btn, detail);
-    }));
-    if (!(s.words || []).length) wordsEl.replaceChildren(h('p', { class: 'muted small' }, '這一段沒有標記單字。'));
+  const saveWord = async (w, seg, btn, famSel) => {
+    const rec = await lib.upsertVocab({ lemma: w.lemma, meaning: w.meaning, pos: w.pos, pronunciation: w.pronunciation, examples: w.example ? [{ ...w.example, label: kindZh }] : [] }, source(seg));
+    if (famSel) rec.familiarity = Number(famSel.value);
+    await db.put('vocab', rec); await srs.ensure('vocab', rec.id);
+    btn.textContent = '已收藏 ✓'; toast(`「${w.lemma}」已收進圖書館（${m.title.ko} ${fmt(seg.start)}）`);
+  };
+  const saveGrammar = async (g, seg, btn) => {
+    await lib.upsertGrammar({ form: g.form, meaning: g.meaning, usage: g.note }, source(seg)); await srs.ensure('grammar', lib.grammarId(g.form));
+    btn.textContent = '已收藏 ✓'; toast(`「${g.form}」已收進文法庫`);
   };
 
-  const show = (i) => {
-    idx = i;
+  const wordCard = (w, seg) => {
+    const detail = h('div', { class: 'word-detail' }); detail.hidden = true;
+    const btn = h('button', { class: 'word-card', type: 'button', 'aria-expanded': 'false' }, h('span', { class: 'wc-ko', lang: 'ko' }, w.lemma), h('span', { class: 'wc-zh' }, w.meaning));
+    btn.addEventListener('click', async () => {
+      detail.hidden = !detail.hidden; btn.setAttribute('aria-expanded', String(!detail.hidden));
+      if (detail.hidden || detail.childElementCount) return;
+      const saved = await db.get('vocab', lib.vocabId(w.lemma));
+      const famSel = h('select', { class: 'select', 'aria-label': '熟悉程度' }, ...store.FAMILIARITY.map((f, k) => h('option', { value: String(k), selected: saved ? (saved.familiarity ?? 0) === k : k === 1 }, f)));
+      const saveBtn = h('button', { class: 'btn btn-soft btn-sm', type: 'button' }, saved ? '已在圖書館（按這裡更新熟悉程度）' : '收藏到圖書館');
+      saveBtn.addEventListener('click', () => saveWord(w, seg, saveBtn, famSel));
+      detail.append(h('dl', { class: 'word-dl' },
+        h('dt', null, '原形'), h('dd', { lang: 'ko' }, w.lemma, ' ', say(w.lemma)),
+        h('dt', null, '中文'), h('dd', null, w.meaning),
+        w.pos ? [h('dt', null, '詞性'), h('dd', null, w.pos)] : null,
+        w.pronunciation ? [h('dt', null, '發音'), h('dd', { lang: 'ko' }, w.pronunciation)] : null,
+        w.example ? [h('dt', null, '例句'), h('dd', null, h('span', { lang: 'ko' }, w.example.ko), h('br'), h('span', { class: 'muted' }, w.example.zh))] : null),
+        h('label', { class: 'field' }, h('span', null, '熟悉程度'), famSel), saveBtn);
+    });
+    return h('div', { class: 'word-wrap' }, btn, detail);
+  };
+
+  // ---- 舞台：目前時間的學習重點 ----
+  const drawStage = (i) => {
+    if (!segs.length) {
+      stage.replaceChildren(h('div', { class: 'stage-empty' }, h('p', null, '這首還沒有學習卡，先聽整首吧！'),
+        h('p', { class: 'muted small' }, '想加入單字和文法，按下面的「編輯時間軸」。'),
+        h('a', { class: 'btn btn-soft btn-sm', href: `#/media-edit/${encodeURIComponent(m.id)}` }, '編輯時間軸')));
+      return;
+    }
+    if (i < 0) {
+      const nxt = segs.find((s) => s.start > t);
+      stage.replaceChildren(h('div', { class: 'stage-empty' },
+        art.foxEl('happy', 56, 'listening'),
+        h('p', null, t < segs[0].start ? '前奏中，學習卡等一下就出現。' : nxt ? '這裡沒有學習卡，繼續聽吧～' : '最後一段學習卡已經結束，音樂會繼續播到最後。'),
+        ...(nxt ? [h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => seekPlay(nxt.start) }, `跳到下一段重點（${fmt(nxt.start)}）`)] : [])));
+      return;
+    }
     const s = segs[i];
-    const list = activeList();
-    counter.textContent = `${i + 1} / ${segs.length}`;
-    const pct = segs.length > 1 ? (i / (segs.length - 1)) * 100 : 100;
-    foxTrack.firstChild.style.width = pct + '%';
-    foxTrack.lastChild.style.left = `calc(${pct}% - 18px)`;
-    segInfo.replaceChildren(h('span', { class: 'chip chip-on' }, `第 ${i + 1} 段${s.label ? '・' + s.label : ''}`), ' ', h('span', { class: 'muted small' }, `${fmtShort(s.start)}–${fmtShort(s.end)}`));
-    segFocus.textContent = s.focus || '';
-    segFocus.hidden = !s.focus;
-    segList.querySelectorAll('[data-i]').forEach((b) => { const on = Number(b.dataset.i) === i; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false'); });
-    lineKo.replaceChildren(...[selfMade ? h('span', { class: 'chip self-made' }, '自編例句（非歌詞）') : null, selfMade ? h('br') : null, s.ko, ' ', say(s.ko)].filter(Boolean));
-    lineZh.textContent = s.zh || '';
-    lineZh.hidden = !showZh;
-    drawWords(s);
-    grammarEl.replaceChildren(...((s.grammar || []).length ? s.grammar.map((g) => h('div', { class: 'grammar-card' }, h('strong', { lang: 'ko' }, g.form), '　', g.meaning, g.note ? h('p', { class: 'muted small', style: 'margin:4px 0 0' }, g.note) : null)) : [h('p', { class: 'muted small' }, '這一段沒有標記文法。')]));
-    speechEl.replaceChildren(s.speech ? h('div', { class: 'card' }, h('h3', null, '口語用法與敬語・半語'), s.speech.note ? h('p', null, s.speech.note) : null,
-      s.speech.polite ? h('p', null, h('span', { class: 'chip' }, '敬語'), ' ', h('span', { lang: 'ko' }, s.speech.polite), ' ', say(s.speech.polite)) : null,
-      s.speech.casual ? h('p', null, h('span', { class: 'chip chip-on' }, '半語'), ' ', h('span', { lang: 'ko' }, s.speech.casual), ' ', say(s.speech.casual)) : null) : '');
-    prevBtn.disabled = list.indexOf(i) <= 0;
-    nextBtn.disabled = list.indexOf(i) === list.length - 1;
-    markSeen(i);
+    stage.replaceChildren(...[
+      h('p', { class: 'seg-info' }, h('span', { class: 'chip chip-on' }, `學習重點 ${i + 1} / ${segs.length}${s.label ? '・' + s.label : ''}`), ' ', h('span', { class: 'muted small' }, `${fmt(s.start)}–${fmt(s.end)}`)),
+      s.focus ? h('h3', { class: 'seg-focus' }, s.focus) : null,
+      h('p', { class: 'line-ko', lang: 'ko' }, ...[selfMade ? h('span', { class: 'chip self-made' }, '自編例句（非歌詞）') : null, selfMade ? h('br') : null, s.ko, ' ', say(s.ko)].filter(Boolean)),
+      s.zh ? h('p', { class: 'line-zh', hidden: !showZh }, s.zh) : null,
+      h('div', { class: 'word-grid' }, ...((s.words || []).length ? s.words.map((w) => wordCard(w, s)) : [h('p', { class: 'muted small' }, '這一段沒有標記單字。')])),
+      ...(s.grammar || []).map((g) => {
+        const b = h('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, '收藏');
+        b.addEventListener('click', () => saveGrammar(g, s, b));
+        return h('div', { class: 'grammar-card row gap' }, h('div', { class: 'grow' }, h('strong', { lang: 'ko' }, g.form), '　', g.meaning, g.note ? h('p', { class: 'muted small', style: 'margin:4px 0 0' }, g.note) : null), b);
+      }),
+      s.speech ? h('div', { class: 'card' }, h('h3', null, '口語用法與敬語・半語'), s.speech.note ? h('p', null, s.speech.note) : null,
+        s.speech.polite ? h('p', null, h('span', { class: 'chip' }, '敬語'), ' ', h('span', { lang: 'ko' }, s.speech.polite)) : null,
+        s.speech.casual ? h('p', null, h('span', { class: 'chip chip-on' }, '半語'), ' ', h('span', { lang: 'ko' }, s.speech.casual)) : null) : null].filter(Boolean));
   };
 
-  const goTo = (i, play = true) => {
-    show(i);
-    pausedAtEnd = false;
-    if (player && player.ready) { player.seek(segs[i].start); if (play) player.play(); }
-    else if (play && ttsAvailable()) speak(segs[i].ko, settings.ttsRate);
+  // 整首單字：每段的單字與文法，點一下跳到那裡聽
+  const drawAll = () => {
+    allList.replaceChildren(...(segs.length ? segs.map((s, i) => h('div', { class: 'all-row' + (i === M.segAt(segs, t) ? ' on' : '') },
+      h('button', { class: 'all-head', type: 'button', onclick: () => seekPlay(s.start) }, h('span', { class: 'seg-n' }, String(i + 1)), h('span', { class: 'grow' }, s.focus || s.label || ''), h('span', { class: 'seg-t' }, `▶ ${fmt(s.start)}`)),
+      h('div', { class: 'all-words-row' }, ...(s.words || []).map((w) => h('button', { class: 'chip chip-word', type: 'button', lang: 'ko', onclick: () => seekPlay(s.start) }, w.lemma, h('small', null, ' ' + w.meaning))),
+        ...(s.grammar || []).map((g) => h('button', { class: 'chip chip-gram', type: 'button', lang: 'ko', onclick: () => seekPlay(s.start) }, g.form))))) : [h('p', { class: 'muted small' }, '這首還沒有學習卡。')]));
   };
 
-  // ---- 控制列 ----
-  const unit = isVideo ? '句' : '段';
-  const prevBtn = h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { const l = activeList(); const k = l.indexOf(idx); if (k > 0) goTo(l[k - 1]); } }, `◀ 上一${unit}`);
-  const nextBtn = h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => { const l = activeList(); const k = l.indexOf(idx); if (k < l.length - 1) goTo(l[k + 1]); } }, `下一${unit} ▶`);
-  const replayBtn = h('button', { class: 'btn btn-soft', type: 'button', onclick: () => goTo(idx) }, `從頭播這${unit}`);
+  // ---- 播放控制 ----
+  const seekPlay = (sec, play = true) => {
+    t = sec;
+    if (player && player.ready) { player.seek(sec); if (play) player.play(); }
+    else if (play && ttsAvailable()) { const i = M.segAt(segs, sec); if (i >= 0) speak(segs[i].ko, settings.ttsRate); }
+    sync(sec, true);
+  };
+  const goUnit = (k) => { if (!units.length) return; k = Math.max(0, Math.min(units.length - 1, k)); uIdx = k; seekPlay(units[k].start); };
+  const prevBtn = h('button', { class: 'btn btn-ghost', type: 'button', 'aria-label': '上一句', onclick: () => goUnit((uIdx < 0 ? 0 : (t - units[uIdx].start > 1.5 && !loopOne ? uIdx + 1 : uIdx)) - 1) }, '◀ 上一句');
+  const nextBtn = h('button', { class: 'btn btn-ghost', type: 'button', 'aria-label': '下一句', onclick: () => goUnit(uIdx + 1) }, '下一句 ▶');
   const playBtn = h('button', { class: 'btn btn-primary play-btn', type: 'button', 'aria-label': '播放' }, '▶ 播放');
   const setPlayIcon = (on) => { playBtn.textContent = on ? '❚❚ 暫停' : '▶ 播放'; playBtn.setAttribute('aria-label', on ? '暫停' : '播放'); };
   playBtn.addEventListener('click', () => {
-    if (player && player.ready) { if (player.playing()) player.pause(); else { pausedAtEnd = false; player.play(); } }
-    else goTo(idx);
+    if (player && player.ready) { if (player.playing()) player.pause(); else player.play(); }
+    else { const i = M.segAt(segs, t); if (i >= 0 && ttsAvailable()) speak(segs[i].ko, settings.ttsRate); else toast('影片還沒載入好，請稍等'); }
   });
-  const loopBtn = h('button', { class: 'btn btn-ghost', type: 'button', 'aria-pressed': 'false' }, `🔂 重複這${unit}：關`);
-  loopBtn.addEventListener('click', () => { loop = !loop; loopBtn.textContent = `🔂 重複這${unit}：${loop ? '開' : '關'}`; loopBtn.setAttribute('aria-pressed', String(loop)); loopBtn.classList.toggle('btn-soft', loop); if (loop) toast(`會一直重播第 ${idx + 1} ${unit}，再按一次取消`); });
-  const endSel = h('select', { class: 'select', 'aria-label': '播完後', style: 'width:auto' }, ...Object.entries(END_MODES).filter(([k]) => k !== 'next' || others.length).map(([k, v]) => h('option', { value: k, selected: k === endMode }, v)));
+  const oneBtn = h('button', { class: 'btn btn-ghost key-btn', type: 'button', 'aria-pressed': 'false' }, '🔂 單句重複');
+  oneBtn.addEventListener('click', () => {
+    loopOne = !loopOne; if (loopOne) { ab = null; if (uIdx < 0) uIdx = Math.max(0, M.lineAt(units, t)); }
+    toast(loopOne ? `重複第 ${uIdx + 1} 句，再按一次取消` : '已取消單句重複'); drawKeys();
+  });
+  const abBtn = h('button', { class: 'btn btn-ghost key-btn', type: 'button', 'aria-pressed': 'false' }, 'A–B 重播');
+  abBtn.addEventListener('click', () => {
+    const k = Math.max(0, uIdx);
+    if (!ab) { ab = { a: k, b: -1 }; loopOne = false; toast(`起點設在第 ${k + 1} 句，播到想停的句子再按一次`); }
+    else if (ab.b < 0) { ab = { a: Math.min(ab.a, k), b: Math.max(ab.a, k) }; toast(`重播第 ${ab.a + 1} 到 ${ab.b + 1} 句，再按一次取消`); seekPlay(units[ab.a].start); }
+    else { ab = null; toast('已取消 A–B 重播'); }
+    drawKeys();
+  });
+  const allBtn = h('button', { class: 'btn btn-ghost key-btn', type: 'button', 'aria-pressed': 'false' }, '☰ 整首單字');
+  allBtn.addEventListener('click', () => { showAll = !showAll; allList.hidden = !showAll; stage.hidden = showAll; if (showAll) drawAll(); drawKeys(); });
+  const zhBtn = h('button', { class: 'btn btn-ghost key-btn', type: 'button' }, showZh ? '隱藏翻譯' : '顯示翻譯');
+  zhBtn.addEventListener('click', () => { showZh = !showZh; zhBtn.textContent = showZh ? '隱藏翻譯' : '顯示翻譯'; stage.querySelectorAll('.line-zh').forEach((e) => { e.hidden = !showZh; }); });
+  const rateSel = h('select', { class: 'select', 'aria-label': '播放速度', style: 'width:auto' }, ...RATES.map((r) => h('option', { value: String(r), selected: r === 1 }, `速度 ${r}×`)));
+  rateSel.addEventListener('change', () => { if (player && player.ready) player.setRate(Number(rateSel.value)); else toast('影片載入後才能調整速度'); });
+  const endSel = h('select', { class: 'select', 'aria-label': '播完後', style: 'width:auto' }, ...Object.entries(END_MODES).filter(([k]) => k !== 'next' || nextSong).map(([k, v]) => h('option', { value: k, selected: k === endMode }, v)));
   endSel.addEventListener('change', () => { endMode = endSel.value; lsSet('kt-end-mode', endMode); });
-  segs.forEach((s, i) => segList.append(h('button', { class: 'seg-chip', type: 'button', role: 'listitem', 'data-i': String(i), onclick: () => goTo(i) },
-    h('span', { class: 'seg-n' }, String(i + 1)), h('span', { class: 'seg-l' }, s.label || (s.ko || '').slice(0, 10)), h('span', { class: 'seg-t' }, fmtShort(s.start)))));
+  const drawKeys = () => {
+    oneBtn.setAttribute('aria-pressed', String(loopOne)); oneBtn.classList.toggle('btn-soft', loopOne);
+    abBtn.setAttribute('aria-pressed', String(!!ab)); abBtn.classList.toggle('btn-soft', !!ab); abBtn.textContent = ab ? (ab.b < 0 ? 'A–B：等 B 點' : `A–B：${ab.a + 1}–${ab.b + 1} 句`) : 'A–B 重播';
+    allBtn.setAttribute('aria-pressed', String(showAll)); allBtn.classList.toggle('btn-soft', showAll);
+    prevBtn.disabled = nextBtn.disabled = !units.length; oneBtn.disabled = abBtn.disabled = !units.length;
+    const mk = track.querySelector('.ab-mark');
+    if (ab && ab.b >= 0 && dur) { mk.hidden = false; mk.style.left = (units[ab.a].start / dur * 100) + '%'; mk.style.width = ((units[ab.b].end - units[ab.a].start) / dur * 100) + '%'; } else mk.hidden = true;
+  };
+
+  // 依播放時間更新畫面
+  const sync = (sec, force = false) => {
+    t = sec;
+    const k = M.lineAt(units, sec);
+    if (k !== uIdx && !loopOne) uIdx = k;
+    counter.textContent = units.length ? `第 ${Math.max(1, uIdx + 1)} / ${units.length} ${lines.length ? '句' : '段'}` : '整首播放';
+    timeEl.textContent = dur ? `${fmt(sec)} / ${fmt(dur)}` : fmt(sec);
+    const pct = dur ? Math.min(100, sec / dur * 100) : 0;
+    track.firstChild.style.width = pct + '%';
+    track.lastChild.style.left = `calc(${pct}% - 18px)`;
+    track.setAttribute('aria-valuenow', String(Math.floor(sec))); track.setAttribute('aria-valuetext', fmt(sec));
+    const i = M.segAt(segs, sec);
+    const key = i >= 0 ? i : -100 - segs.filter((s) => s.start <= sec).length; // 沒有教材的地方也分前奏／間奏／尾奏
+    if (key !== cur || force) {
+      cur = key; drawStage(i); if (showAll) drawAll();
+      if (i >= 0) markSeen(i);
+    }
+    prog.lastTime = Math.floor(sec);
+  };
+  const drawMarks = () => {
+    const box = track.querySelector('.seg-marks');
+    box.replaceChildren(...(dur ? segs.filter((s) => s.start < dur).map((s) => h('span', { class: 'seg-mark', style: `left:${s.start / dur * 100}%;width:${(Math.min(s.end, dur) - s.start) / dur * 100}%` })) : []));
+  };
+  track.addEventListener('click', (e) => { if (!dur) return; const r = track.getBoundingClientRect(); seekPlay(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur); });
+  track.addEventListener('keydown', (e) => { const d = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (d) { e.preventDefault(); seekPlay(Math.max(0, t + d)); } });
+
+  const onTime = (sec) => {
+    if (!player || !player.playing()) return;
+    if (loopOne && uIdx >= 0 && units[uIdx] && sec >= units[uIdx].end - 0.05) { player.seek(units[uIdx].start); return; }
+    if (ab && ab.b >= 0 && (sec >= units[ab.b].end - 0.05 || sec < units[ab.a].start - 1)) { player.seek(units[ab.a].start); return; }
+    sync(sec);
+  };
+  let saveTimer = setInterval(() => { M.saveProgress(prog); }, 5000);
+
   const goSong = (id) => { if (player && player.playing()) autoplayNext = true; location.hash = `#/media/${encodeURIComponent(id)}`; };
   const switcher = others.length ? h('div', { class: 'card' }, h('h2', null, '換一首'),
     h('div', { class: 'song-strip' }, ...others.map((o) => h('button', { class: 'strip-item', type: 'button', onclick: () => goSong(o.id) },
-      h('img', { src: thumbUrl(o.youtubeId), alt: '', loading: 'lazy' }), h('span', { class: 'strip-t', lang: 'ko' }, o.title.ko), h('span', { class: 'muted small' }, o.artist))))) : null;
-  const autoBtn = h('button', { class: 'btn btn-ghost', type: 'button', 'aria-pressed': 'false' }, '播完：暫停');
-  autoBtn.addEventListener('click', () => { autoNext = !autoNext; autoBtn.textContent = `播完：${autoNext ? '自動下一句' : '暫停'}`; autoBtn.setAttribute('aria-pressed', String(autoNext)); });
-  const zhBtn = h('button', { class: 'btn btn-ghost', type: 'button' }, showZh ? '隱藏翻譯' : '顯示翻譯');
-  zhBtn.addEventListener('click', () => { showZh = !showZh; lineZh.hidden = !showZh; zhBtn.textContent = showZh ? '隱藏翻譯' : '顯示翻譯'; });
-  const rateSel = h('select', { class: 'select', 'aria-label': '播放速度', style: 'width:auto' }, ...[0.5, 0.75, 1, 1.25].map((r) => h('option', { value: String(r), selected: r === 1 }, `${r}×`)));
-  rateSel.addEventListener('change', () => { if (player && player.ready) player.setRate(Number(rateSel.value)); else toast('沒有影片時無法調整播放速度'); });
-  const modeSel = h('select', { class: 'select', 'aria-label': '學習模式', style: 'width:auto' }, ...Object.entries(MODES).map(([k, v]) => h('option', { value: k, selected: k === mode }, v)));
-  const rangeBox = h('div', { class: 'row gap', hidden: true });
-  const opt = (sel) => segs.map((s, i) => h('option', { value: String(i), selected: i === sel }, `${i + 1}. ${s.ko.slice(0, 14)}`));
-  const fromSel = h('select', { class: 'select', 'aria-label': '從第幾段' }, ...opt(0));
-  const toSel = h('select', { class: 'select', 'aria-label': '到第幾段' }, ...opt(segs.length - 1));
-  const setRange = () => { range = [Number(fromSel.value), Math.max(Number(fromSel.value), Number(toSel.value))]; goTo(range[0], false); };
-  fromSel.addEventListener('change', setRange); toSel.addEventListener('change', setRange);
-  rangeBox.append(h('span', { class: 'small' }, '從'), h('div', { class: 'grow' }, fromSel), h('span', { class: 'small' }, '到'), h('div', { class: 'grow' }, toSel));
-  modeSel.addEventListener('change', () => {
-    mode = modeSel.value; rangeBox.hidden = mode !== 'custom';
-    autoBtn.hidden = mode === 'listen';
-    if (mode === 'chorus' && !segs.some((s) => s.chorus)) toast('還沒有標記副歌片段，先顯示全部片段');
-    const l = activeList(); if (!l.includes(idx)) goTo(l[0], false); else show(idx);
-  });
+      o.youtubeId ? h('img', { src: thumbUrl(o.youtubeId), alt: '', loading: 'lazy' }) : h('span', { class: 'strip-empty' }, '♪'), h('span', { class: 'strip-t', lang: 'ko' }, o.title.ko), h('span', { class: 'muted small' }, o.artist))))) : null;
 
-  // 播放時間同步：自由聆聽跟著影片走；其他模式播到片段結尾時暫停、循環或接下一句
-  const onTime = (t) => {
-    if (!player || !player.playing()) return;
-    if (mode === 'listen') {
-      if (loop && t >= segs[idx].end - 0.05) { player.seek(segs[idx].start); return; }
-      const i = segs.findIndex((s) => t >= s.start && t < s.end);
-      if (i >= 0 && i !== idx && !loop) show(i);
-      return;
-    }
-    const s = segs[idx];
-    if (t >= s.end - 0.05 && !pausedAtEnd) {
-      if (loop) { player.seek(s.start); return; }
-      const l = activeList(); const k = l.indexOf(idx);
-      if (autoNext && k < l.length - 1) { goTo(l[k + 1]); return; }
-      pausedAtEnd = true; player.pause();
-    }
-  };
-
+  const goTo = (i) => seekPlay(segs[i].start);
   // ---- 練習與測驗 ----
   const practiceBox = h('div', { class: 'practice' });
   const practiceBtns = h('div', { class: 'quick-grid' });
@@ -296,50 +323,51 @@ export async function render({ app, params }) {
   };
   const statusEl = h('div', { class: 'row gap' });
 
-  app.append(header,
+  const subsTip = !isVideo && m.subs && SUBS_TIP[m.subs] ? h('p', { class: 'muted small cc-tip' }, SUBS_TIP[m.subs]) : null;
+  app.append(...[header,
     h('div', { class: 'player-layout' },
       h('div', { class: 'player-main' },
         m.youtubeId ? [videoBox, videoMsg] : h('p', { class: 'note' }, '這份教材沒有 YouTube 網址，可以用文字與朗讀學習。'),
-        selfMade ? h('p', { class: 'muted small cc-tip' }, '歌詞請看影片裡的韓文字幕；沒出現的話，按影片右下角的 CC。下面的重點會跟著播放時間自動切換。') : null,
+        subsTip,
         h('div', { class: 'card now-card' },
-          h('div', { class: 'row gap' }, h('span', { class: 'muted small' }, isVideo ? '片段' : '學習重點'), counter, h('span', { class: 'grow' }), modeSel),
-          foxTrack, segList, rangeBox, segInfo, segFocus, lineKo, lineZh,
+          h('div', { class: 'row gap' }, counter, h('span', { class: 'grow' }), timeEl),
+          track,
           h('div', { class: 'row gap ctrl-row transport' }, prevBtn, playBtn, nextBtn),
-          h('div', { class: 'row gap ctrl-row' }, loopBtn, replayBtn, autoBtn, zhBtn),
-          h('div', { class: 'row gap ctrl-row small' }, h('label', { class: 'row gap small' }, '速度', rateSel), others.length || !isVideo ? endSel : null)),
-        switcher),
-      h('div', { class: 'player-side' },
-        h('div', { class: 'card' }, h('h2', null, '單字卡'), wordsEl),
-        h('div', { class: 'card' }, h('h2', null, '文法提示'), grammarEl),
-        speechEl)),
-    h('div', { class: 'card', style: 'margin-top:14px' }, h('h2', null, '練習與測驗'), statusEl, practiceBtns,
+          h('div', { class: 'row gap ctrl-row keys' }, oneBtn, abBtn, allBtn),
+          h('div', { class: 'row gap ctrl-row small' }, rateSel, nextSong ? endSel : null, segs.some((s) => s.zh) ? zhBtn : null))),
+      h('div', { class: 'player-side' }, h('div', { class: 'card stage-card' }, stage, allList))),
+    switcher,
+    segs.length ? h('div', { class: 'card', style: 'margin-top:14px' }, h('h2', null, '練習與測驗'), statusEl, practiceBtns,
       h('div', { class: 'row gap', style: 'margin-top:10px' },
         h('a', { class: 'btn btn-soft', href: `#/media-card/${encodeURIComponent(m.id)}` }, '學習成果卡'),
-        h('a', { class: 'btn btn-ghost', href: `#/media-edit/${encodeURIComponent(m.id)}` }, '編輯時間軸'))),
-    practiceBox);
-  drawPractice();
-  autoBtn.hidden = mode === 'listen';
-  show(idx);
+        h('a', { class: 'btn btn-ghost', href: `#/media-edit/${encodeURIComponent(m.id)}` }, '編輯時間軸'))) : null,
+    practiceBox].filter(Boolean));
+  if (segs.length) drawPractice();
+  drawKeys(); drawMarks(); sync(startT, true);
 
   if (m.youtubeId) {
     videoMsg.textContent = '影片載入中…';
     try {
       player = await createPlayer(document.getElementById('mv-player'), m.youtubeId, {
-        onTime, captions: !isVideo, start: segs[idx].start,
+        onTime, captions: !isVideo, start: startT,
         onState: (st) => {
           setPlayIcon(st === 1 || st === 3);
+          if (st === 1 && player && player.duration() && Math.abs(player.duration() - dur) > 1) { dur = player.duration(); drawMarks(); drawKeys(); }
           if (st !== 0) return;
-          if (endMode === 'one') { loop = false; goTo(0); }
+          prog.finishedAt = nowIso(); M.saveProgress(prog);
+          if (endMode === 'one') { loopOne = false; ab = null; drawKeys(); seekPlay(0); }
           else if (endMode === 'next' && nextSong) { autoplayNext = true; toast(`下一首：${nextSong.title.ko}`); location.hash = `#/media/${encodeURIComponent(nextSong.id)}`; }
         },
-        onError: (msg) => { videoMsg.textContent = msg + ' 仍可用文字與朗讀學習。'; },
-        onReady: () => { videoMsg.textContent = ''; player && player.seek(segs[idx].start); }
+        onError: (msg) => { videoMsg.textContent = msg + (segs.length ? ' 仍可用文字與朗讀學習。' : ''); },
+        onReady: () => { videoMsg.textContent = ''; }
       });
       if (player.ready) {
-        videoMsg.textContent = ''; player.seek(segs[idx].start);
-        if (autoplayNext) { autoplayNext = false; player.play(); } else player.pause();
+        videoMsg.textContent = '';
+        if (player.duration()) { dur = player.duration(); drawMarks(); drawKeys(); sync(t, true); }
+        if (startT) player.seek(startT);
+        if (autoplayNext || startT) { autoplayNext = false; player.play(); }
       }
-    } catch (e) { videoMsg.textContent = e.message + ' 仍可用文字與朗讀學習。'; }
+    } catch (e) { videoMsg.textContent = e.message + (segs.length ? ' 仍可用文字與朗讀學習。' : ''); }
   }
-  return () => { if (player) player.destroy(); };
+  return () => { clearInterval(saveTimer); M.saveProgress(prog); if (player) player.destroy(); };
 }

@@ -9,7 +9,9 @@ export const grammarId = (form) => 'g:' + form.trim();
 
 function addSource(list, src) {
   const arr = list || [];
-  if (!arr.some((s) => s.type === src.type && s.id === src.id)) arr.push(src);
+  const old = arr.find((s) => s.type === src.type && s.id === src.id);
+  if (!old) arr.push(src);
+  else if (src.t !== undefined) old.t = src.t; // 同一首歌：記住最新收藏的時間點
   return arr;
 }
 
