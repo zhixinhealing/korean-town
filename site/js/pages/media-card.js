@@ -2,6 +2,8 @@
 import { h, pageHeader, toast, download, ensureCss } from '../core/ui.js';
 import * as M from '../core/media.js';
 import { foxSvg } from '../core/fox.js';
+import * as art from '../core/art.js';
+import * as CP from '../core/companion.js';
 import { today } from '../core/date.js';
 
 const SIZES = { square: [1080, 1080, '1:1 正方形'], portrait: [1080, 1350, '4:5 直式'], story: [1080, 1920, '9:16 限時動態'] };
@@ -38,8 +40,8 @@ const PAD = 56, HEADER = 120, FOOTER = 90, SECTION_HEAD = 64, G_ROW = 80, W_ROW 
 // 先量好每一區需要的高度，再決定放幾條文法、幾個單字、幾句句子，保證不會超出卡片或被頁尾蓋住
 export function planCard(ctx, m, sizeKey) {
   const [W, H] = SIZES[sizeKey];
-  const art = sizeKey === 'square' ? 200 : 240;
-  const tx = PAD + art + 36, tw = W - tx - PAD;
+  const artSize = sizeKey === 'square' ? 200 : 240;
+  const tx = PAD + artSize + 36, tw = W - tx - PAD;
   // 標題：太長時縮小字級，最多兩行
   let titleSize = 54, titleLines;
   for (; titleSize >= 38; titleSize -= 4) { ctx.font = `700 ${titleSize}px ${FONT}`; titleLines = lines(ctx, m.title.ko || '（未命名）', tw, 2); if (titleLines.length === 1 || titleSize <= 42) break; }
@@ -47,14 +49,14 @@ export function planCard(ctx, m, sizeKey) {
   const subLines = lines(ctx, [m.title.alt, m.artist].filter(Boolean).join('・'), tw, 1);
   const textH = titleLines.length * (titleSize + 10) + subLines.length * 40 + 2 * 40 + 10;
   const heroTop = HEADER + 44;
-  const heroH = Math.max(art, textH);
+  const heroH = Math.max(artSize, textH);
   const bodyTop = heroTop + heroH + 56;
   const bodyBottom = H - FOOTER - 30;
   let room = bodyBottom - bodyTop;
 
   const allG = M.collectGrammar(m), allW = M.collectWords(m);
   const allS = (m.segments || []).filter((x) => x.ko);
-  const plan = { W, H, art, tx, tw, titleSize, titleLines, subLines, heroTop, bodyTop, grammar: [], words: [], sentences: [] };
+  const plan = { W, H, art: artSize, tx, tw, titleSize, titleLines, subLines, heroTop, bodyTop, grammar: [], words: [], sentences: [] };
   // 文法最多 3 條，但至少留空間給 2 列單字
   const wordMin = allW.length ? SECTION_HEAD + Math.min(2, Math.ceil(allW.length / 2)) * W_ROW : 0;
   if (allG.length) {
@@ -102,14 +104,18 @@ export async function drawCard(canvas, m, prog, sizeKey) {
   ctx.textBaseline = 'alphabetic';
 
   // 封面或小狐狸
-  const art = P.art, y0 = P.heroTop;
-  ctx.fillStyle = C.paper; rrect(ctx, PAD, y0, art, art, 28); ctx.fill();
+  const artW = P.art, y0 = P.heroTop;
+  ctx.fillStyle = C.paper; rrect(ctx, PAD, y0, artW, artW, 28); ctx.fill();
   try {
-    const src = m.cover || URL.createObjectURL(new Blob([foxSvg('happy', 140).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')], { type: 'image/svg+xml' }));
+    // 沒有封面時用目前的學習夥伴（有正式圖片用「慶祝」動作，沒有就用內建小狐狸）
+    const buddy = CP.currentId();
+    const buddyUrl = !m.cover && art.companionAvailable(buddy) ? art.companionUrl(buddy, 'happy', 'celebrating') : null;
+    const src = m.cover || buddyUrl || URL.createObjectURL(new Blob([foxSvg('happy', 140).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')], { type: 'image/svg+xml' }));
     const img = await loadImage(src);
-    ctx.save(); rrect(ctx, PAD, y0, art, art, 28); ctx.clip();
-    if (m.cover) { const s = Math.max(art / img.width, art / img.height); ctx.drawImage(img, PAD + (art - img.width * s) / 2, y0 + (art - img.height * s) / 2, img.width * s, img.height * s); }
-    else { ctx.imageSmoothingEnabled = false; const fw = art * 0.72; ctx.drawImage(img, PAD + (art - fw) / 2, y0 + (art - fw * 0.93) / 2, fw, fw * 0.93); }
+    ctx.save(); rrect(ctx, PAD, y0, artW, artW, 28); ctx.clip();
+    if (m.cover) { const s = Math.max(artW / img.width, artW / img.height); ctx.drawImage(img, PAD + (artW - img.width * s) / 2, y0 + (artW - img.height * s) / 2, img.width * s, img.height * s); }
+    else if (buddyUrl) { const fw = artW * 0.86; ctx.drawImage(img, PAD + (artW - fw) / 2, y0 + (artW - fw) / 2, fw, fw); }
+    else { ctx.imageSmoothingEnabled = false; const fw = artW * 0.72; ctx.drawImage(img, PAD + (artW - fw) / 2, y0 + (artW - fw * 0.93) / 2, fw, fw * 0.93); }
     ctx.restore();
   } catch { /* 沒有圖片也能產生卡片 */ }
   ctx.fillStyle = C.forest; ctx.font = `700 ${P.titleSize}px ${FONT}`;
@@ -196,6 +202,6 @@ export async function render({ app, params }) {
   app.append(pageHeader('學習成果卡', '학습 카드', `#/media/${encodeURIComponent(m.id)}`), sizeBtns,
     h('div', { class: 'card-preview' }, canvas),
     h('div', { class: 'row gap', style: 'margin-top:12px' }, png, pdf),
-    h('p', { class: 'muted small' }, '有上傳封面圖片時會使用封面，沒有則使用小狐狸插圖（YouTube 縮圖無法放進下載的圖片）。'));
+    h('p', { class: 'muted small' }, '有上傳封面圖片時會使用封面，沒有則使用學習夥伴插圖（YouTube 縮圖無法放進下載的圖片）。'));
   await redraw();
 }

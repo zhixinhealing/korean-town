@@ -2,7 +2,7 @@
  "id": "healing-v1",
  "name": "韓系療癒像素 v1（建築完成，地圖製作中）",
  "version": 1,
- "note": "GPT 製作的正式美術。第一批：十棟建築（2026-12-08）。地圖、小狐狸、室內場景、家具尚未提供，由 placeholder 補上；地圖暫用 placeholder，所以座標沿用 390 寬。建築圖片已裁掉透明邊，w/h 等於看得到的建築大小。",
+ "note": "GPT 製作的正式美術。第一批：十棟建築（2026-12-08）。地圖、小狐狸、室內場景、家具尚未提供，由 placeholder 補上；地圖暫用 placeholder，所以座標沿用 390 寬。建築圖片已裁掉透明邊，w/h 等於看得到的建築大小。 學習夥伴雙角色（fox、penguin）的圖片放在 companions，目前尚未提供：小狐狸用內建像素圖，小企鵝暫時不能選。",
  "rendering": "smooth",
  "map": {
   "width": 390,
@@ -308,5 +308,15 @@
     1271
    ]
   ]
+ },
+ "companions": {
+  "fox": {
+   "expressions": {},
+   "actions": {}
+  },
+  "penguin": {
+   "expressions": {},
+   "actions": {}
+  }
  }
 }

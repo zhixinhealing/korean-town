@@ -127,7 +127,7 @@
 
 | 資料表 | 主鍵 | 內容 |
 | --- | --- | --- |
-| `kv` | `key` | `settings` 設定（含 `artTheme` 美術主題、`adventureView` 冒險中心顯示方式 map／list）、`profile` 程度與個人檔案、`deviceId` 裝置識別碼、`last` 上次學習位置、`lastBackupAt`、`appVersion` |
+| `kv` | `key` | `settings` 設定（含 `artTheme` 美術主題、`adventureView` 冒險中心顯示方式 map／list、`companion` 學習夥伴 fox／penguin——只影響外觀，切換不改變任何紀錄）、`profile` 程度與個人檔案、`deviceId` 裝置識別碼、`last` 上次學習位置、`lastBackupAt`、`appVersion` |
 | `vocab` | `id` = `v:原形` | `lemma`、`senses[]`（`meaning`、`pos`，同一單字的不同詞義）、`pronunciation`、`soundChange`、`collocations[]`、`conjugations[]`、`examples[]`、`sources[]`（`type`、`id`、`title`、`theme`）、`themes[]`、`familiarity`（0–4）、`notes`、`addedDate` |
 | `grammar` | `id` = `g:形式` | `form`、`meaning`、`altMeanings[]`、`usage`、`attach`、`batchim`、`mistakes[]`、`similar[]`、`examples[]`、`sources[]`、`familiarity`、`notes`、`addedDate` |
 | `srs` | `id` = `vocab:…`／`grammar:…` | `type`、`refId`、`stage`（0–4，對應 1、3、7、14、30 天）、`due`、`reps`、`lapses`、`correct`、`wrong`、`lastResult`、`mastered` |
@@ -144,7 +144,7 @@
 | `talkProgress` | `scenarioId` | `plays`、`bestAcc`、`lastRegister` |
 | `diary` | `id` | `date`、`mood`、`ko` 原始版本、`zhIntent`、`learned`、`wantWords`、`wantGrammar`、`reflection`、`revisions[]`（`ko`、`note`、`at`） |
 | `inventory` | `itemId` | 擁有的家具與配件（`source`：starter／shop） |
-| `room` | `key` | `state`：`layout`、`placed`（位置 → 物品）、`free`（選填，自由擺放：`free.<配置>.<位置>` = `[左%, 上%]`，沒有時用配置的預設位置）、`foxName`、`foxAcc` |
+| `room` | `key` | `state`：`layout`、`placed`（位置 → 物品）、`free`（選填，自由擺放：`free.<配置>.<位置>` = `[左%, 上%]`，沒有時用配置的預設位置）、`buddyNames`（選填，每位學習夥伴的名字：`{ fox, penguin }`）、`foxName`（舊版小狐狸名字，保留相容）、`foxAcc`（夥伴配件，兩位共用） |
 | `userPacks` | `id` | 匯入的冒險章節（`adventure-chapter`）與會話情境包（`talk-pack`） |
 
 ### 規則

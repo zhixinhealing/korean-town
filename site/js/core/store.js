@@ -28,7 +28,7 @@ export const REWARDS = {
   adventureReplay: { coins: 5, xp: 10, label: '重玩關卡' },
   talkClear: { coins: 20, xp: 30, label: '完成情境會話' },
   diaryEntry: { coins: 10, xp: 15, label: '寫韓文日記' },
-  foxCare: { coins: 0, xp: 2, label: '陪小狐狸玩' }
+  foxCare: { coins: 0, xp: 2, label: '陪學習夥伴玩' }
 };
 
 // 花費金幣（商店）。每件物品只買一次，紀錄存在 ledger，金額為負數。
@@ -47,7 +47,8 @@ const DEFAULT_SETTINGS = {
   showTranslation: false,    // 每日教材預設是否顯示中文
   ttsRate: 0.9,
   tasksCollapsed: false,
-  artTheme: null           // 美術主題 id；null 表示使用預設主題
+  artTheme: null,          // 美術主題 id；null 表示使用預設主題
+  companion: 'fox'         // 學習夥伴：fox 小狐狸｜penguin 小企鵝（只影響外觀，不影響任何紀錄）
 };
 
 export function emit() { window.dispatchEvent(new CustomEvent('kt:update')); }

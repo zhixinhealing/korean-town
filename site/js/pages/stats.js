@@ -6,7 +6,7 @@ import * as srs from '../core/srs.js';
 import * as A from '../core/adventure.js';
 import { today, addDays, weekStart, prettyDate } from '../core/date.js';
 
-const ACT = { readLesson: '每日閱讀', vocabStudy: '單字學習', grammarPractice: '文法練習', dailyReview: '每日複習', review: '單字卡複習', weeklyTest: '每週測驗', placement: '程度測試', lessonQuiz: '閱讀測驗', song: '歌曲練習', songStudy: '完成歌曲', video: '影音練習', videoStudy: '完成影音', shadow: '跟讀', adventure: '闖關', adventureClear: '闖關過關', adventureReplay: '重玩關卡', talk: '情境會話', talkClear: '完成會話', diaryEntry: '韓文日記', mistakes: '錯題練習', quizRetry: '重新練習', foxCare: '陪小狐狸' };
+const ACT = { readLesson: '每日閱讀', vocabStudy: '單字學習', grammarPractice: '文法練習', dailyReview: '每日複習', review: '單字卡複習', weeklyTest: '每週測驗', placement: '程度測試', lessonQuiz: '閱讀測驗', song: '歌曲練習', songStudy: '完成歌曲', video: '影音練習', videoStudy: '完成影音', shadow: '跟讀', adventure: '闖關', adventureClear: '闖關過關', adventureReplay: '重玩關卡', talk: '情境會話', talkClear: '完成會話', diaryEntry: '韓文日記', mistakes: '錯題練習', quizRetry: '重新練習', foxCare: '陪學習夥伴' };
 
 function bars(rows, unit = '') {
   const max = Math.max(1, ...rows.map((r) => r[1]));

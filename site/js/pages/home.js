@@ -1,7 +1,8 @@
-// 我的小屋：家具布置（預設位置＋自由拖曳擺放）、牆面與地板、房間配置、小狐狸養成（名字、配件、每日互動、心情）。
+// 我的小屋：家具布置（預設位置＋自由拖曳擺放）、牆面與地板、房間配置、學習夥伴（小狐狸／小企鵝）養成（名字、配件、每日互動、心情）。
 // 家具圖片來自美術主題 furniture.<家具 id>；沒有圖片時畫色塊。自由擺放的位置存在 room.free[配置][位置]（百分比）。
 import { h, pageHeader, toast, clear } from '../core/ui.js';
 import * as art from '../core/art.js';
+import * as CP from '../core/companion.js';
 import * as H from '../core/home.js';
 import * as store from '../core/store.js';
 import * as db from '../core/db.js';
@@ -112,20 +113,26 @@ export async function render({ app }) {
         h('button', { class: 'btn btn-soft btn-sm', type: 'button', onclick: () => { sel = null; drawRoom(); drawPanel(); } }, '完成')));
   };
 
-  // 小狐狸
-  const nameInp = h('input', { class: 'input', type: 'text', maxlength: '12', lang: 'ko', 'aria-label': '小狐狸的名字' });
-  nameInp.value = st.foxName || '';
-  nameInp.addEventListener('change', async () => { st.foxName = nameInp.value.trim() || '여우'; await H.saveRoom(st); toast(`小狐狸現在叫「${st.foxName}」`); });
+  // 學習夥伴（小狐狸或小企鵝）：名字各自保存；配件、每日互動與紀錄兩位共用
+  const B = CP.info();
+  const nameInp = h('input', { class: 'input', type: 'text', maxlength: '12', lang: 'ko', 'aria-label': `${B.zh}的名字` });
+  nameInp.value = CP.nameOf(st);
+  nameInp.addEventListener('change', async () => {
+    const v = nameInp.value.trim() || B.defaultName;
+    st.buddyNames = { ...(st.buddyNames || {}), [B.id]: v };
+    if (B.id === 'fox') st.foxName = v; // 相容舊版資料
+    await H.saveRoom(st); toast(`${B.zh}現在叫「${v}」`);
+  });
   const accs = cat.items.filter((x) => x.slot === 'foxAcc' && own.has(x.id));
-  const accSel = h('select', { class: 'select', 'aria-label': '小狐狸配件' }, h('option', { value: '' }, '不戴配件'), ...accs.map((a) => h('option', { value: a.id, selected: st.foxAcc === a.id }, a.name)));
+  const accSel = h('select', { class: 'select', 'aria-label': `${B.zh}配件` }, h('option', { value: '' }, '不戴配件'), ...accs.map((a) => h('option', { value: a.id, selected: st.foxAcc === a.id }, a.name)));
   accSel.addEventListener('change', async () => { st.foxAcc = accSel.value || null; await H.saveRoom(st); drawRoom(); });
-  const pat = h('button', { class: 'btn btn-soft', type: 'button', disabled: patted }, patted ? '今天已經陪小狐狸玩過了' : '摸摸小狐狸');
-  pat.addEventListener('click', async () => { const g = await store.grant('foxCare', today()); pat.disabled = true; pat.textContent = '小狐狸很開心！'; toast(g ? `小狐狸開心地搖尾巴（+${g.xp} XP）` : '今天已經陪小狐狸玩過了'); drawRoom(); });
+  const pat = h('button', { class: 'btn btn-soft', type: 'button', disabled: patted }, patted ? `今天已經陪${B.zh}玩過了` : `摸摸${B.zh}`);
+  pat.addEventListener('click', async () => { const g = await store.grant('foxCare', today()); pat.disabled = true; pat.textContent = `${B.zh}很開心！`; toast(g ? `${B.zh}好開心（+${g.xp} XP）` : `今天已經陪${B.zh}玩過了`); drawRoom(); });
 
   app.append(pageHeader('我的小屋', '나의 집'), art.sceneEl('home'), room, panel,
-    h('div', { class: 'card' }, h('h2', null, '小狐狸'),
-      h('p', { class: 'small' }, `已經一起學習 ${totalDays} 天，本週 ${weekDays} 天。${weekDays >= 3 ? '小狐狸充滿幹勁！' : '一起學習，小狐狸會越來越有精神。'}`),
-      h('p', { class: 'muted small' }, '不會因為沒有打卡而扣分或讓小狐狸難過。'),
+    h('div', { class: 'card' }, h('h2', null, `學習夥伴：${B.zh}`),
+      h('p', { class: 'small' }, `已經一起學習 ${totalDays} 天，本週 ${weekDays} 天。${weekDays >= 3 ? `${B.zh}充滿幹勁！` : `一起學習，${B.zh}會越來越有精神。`}`),
+      h('p', { class: 'muted small' }, `不會因為沒有打卡而扣分或讓${B.zh}難過。想換學習夥伴，請到「我的 › 學習設定」，切換不會影響任何紀錄。`),
       h('label', { class: 'field' }, h('span', null, '名字'), nameInp),
       h('label', { class: 'field' }, h('span', null, '配件'), accSel), pat));
   drawRoom(); drawPanel();

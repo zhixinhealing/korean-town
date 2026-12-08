@@ -4,6 +4,7 @@
 // 換主題只會改變外觀，不會碰到學習紀錄。
 import { h, svg } from './ui.js';
 import { foxSvg } from './fox.js';
+import * as CP from './companion.js';
 
 const ROOT = 'assets/art/';
 const FALLBACK = 'placeholder';
@@ -67,13 +68,43 @@ export function signUrl() { return resolve('fx', 'constructionSign'); }
 export function lighting() { return state.theme.lighting || state.fallback.lighting; }
 export function foxPlacement() { return { onMap: (state.theme.fox || {}).onMap || state.fallback.fox.onMap, bubble: (state.theme.fox || {}).bubble || state.fallback.fox.bubble }; }
 
-// 小狐狸：主題有圖片就用圖片，否則用內建像素 SVG。action（讀書、聽歌…）沒有圖片時改用表情。
-export function foxEl(mood = 'normal', width = 56, action = null) {
-  const f = state && state.theme.fox;
-  const rel = f && ((action && f.actions && f.actions[action]) || (f.moods && f.moods[mood]));
-  if (rel) return h('img', { class: 'fox-img', src: url(state.theme, rel), width, height: width, alt: `小狐狸（${mood}）`, decoding: 'async' });
-  return svg(foxSvg(mood, width));
+// 學習夥伴圖片：theme.json 的 companions.<角色>.expressions.<表情>、companions.<角色>.actions.<動作>。
+// 找圖順序：目前主題 → 暫用素材主題 → 小狐狸用內建像素 SVG。
+// 舊主題的 fox.moods／fox.actions 仍可使用。
+function companionRel(t, id, expr, action) {
+  const c = t.companions && t.companions[id];
+  const legacy = id === 'fox' && t.fox ? { expressions: t.fox.moods || {}, actions: t.fox.actions || {} } : null;
+  for (const src of [c, legacy]) {
+    if (!src) continue;
+    const rel = (action && src.actions && src.actions[action]) || (src.expressions && (src.expressions[expr] || (expr === 'neutral' && src.expressions.normal)));
+    if (rel) return rel;
+  }
+  return null;
 }
+export function companionUrl(id, expr = 'neutral', action = null) {
+  if (!state) return null;
+  const e = CP.normExpression(expr);
+  for (const t of [state.theme, state.fallback]) {
+    const rel = companionRel(t, id, e, action) || (action ? companionRel(t, id, e, null) : null);
+    if (rel) return url(t, rel);
+  }
+  return null;
+}
+// 這位夥伴現在能不能選：內建角色（小狐狸）一定可以；其他角色要主題至少有「平常」表情圖片
+export function companionAvailable(id) { return CP.info(id).builtin || !!companionUrl(id, 'neutral'); }
+
+// 目前選擇的學習夥伴。action（reading、listening…）沒有圖片時改用表情；
+// 選了還沒有圖片的角色時，暫時顯示小狐狸，避免畫面空白。
+export function companionEl(expr = 'neutral', width = 56, action = null, id = CP.currentId()) {
+  const who = companionAvailable(id) ? id : 'fox';
+  const e = CP.normExpression(expr);
+  const u = companionUrl(who, e, action);
+  const label = `${CP.info(who).zh}（${action ? CP.ACTION_LABEL[action] || action : CP.EXPRESSION_LABEL[e]}）`;
+  if (u) return h('img', { class: `fox-img companion-img companion-${who}`, src: u, width, height: width, alt: label, decoding: 'async' });
+  return svg(foxSvg(e === 'neutral' ? 'normal' : e, width));
+}
+// 舊名稱：各頁面原本呼叫 foxEl，現在一律顯示目前選擇的學習夥伴
+export const foxEl = companionEl;
 
 // 介面圖示：主題有圖片就用圖片，否則用 fallbackSvg（內建圖示字串）
 export function iconEl(name, fallbackSvg, size = 24) {
@@ -102,14 +133,16 @@ export function sceneEl(id) {
     if (!sc || !sc.lines || !sc.lines.length) { box.remove(); return; }
     const bg = resolve('interiors', id);
     const b = state && state.theme.buildings && building(id);
-    const charUrl = sc.character && sc.character !== 'fox' ? characterUrl(sc.character) : null;
+    const isBuddy = sc.character === 'fox' || sc.character === 'companion';
+    const charUrl = sc.character && !isBuddy ? characterUrl(sc.character) : null;
+    const speaker = isBuddy ? { ko: CP.info().ko, zh: CP.info().zh } : sc.speaker;
     let i = 0;
     const stage = h('div', { class: 'scene-stage' + (bg ? ' has-bg' : '') });
     if (bg) stage.append(h('img', { class: 'scene-bg', src: bg, alt: '', decoding: 'async', loading: 'lazy' }));
     else if (b && b.srcUrl) stage.append(h('img', { class: 'scene-bldg', src: b.srcUrl, alt: '', decoding: 'async' }));
-    const who = sc.character === 'fox' ? h('span', { class: 'scene-char scene-fox' }, foxEl('happy', 48))
+    const who = isBuddy ? h('span', { class: 'scene-char scene-fox' }, companionEl('happy', 48))
       : charUrl ? h('img', { class: 'scene-char', src: charUrl, alt: '', decoding: 'async' })
-        : h('span', { class: 'scene-char scene-avatar', lang: 'ko', 'aria-hidden': 'true' }, [...(sc.speaker.ko || '?')][0]);
+        : h('span', { class: 'scene-char scene-avatar', lang: 'ko', 'aria-hidden': 'true' }, [...(speaker.ko || '?')][0]);
     stage.append(who);
     const ko = h('p', { class: 'scene-ko', lang: 'ko' });
     const zh = h('p', { class: 'scene-zh' });
@@ -121,7 +154,7 @@ export function sceneEl(id) {
     say.addEventListener('click', async () => { const sp = await import('./speech.js'); if (!sp.speak(ko.textContent)) say.disabled = true; });
     draw();
     box.append(stage, h('div', { class: 'scene-dialog' },
-      h('div', { class: 'scene-who' }, h('strong', { lang: 'ko' }, sc.speaker.ko), ' ', h('span', { class: 'muted small' }, sc.speaker.zh), count),
+      h('div', { class: 'scene-who' }, h('strong', { lang: 'ko' }, speaker.ko), ' ', h('span', { class: 'muted small' }, speaker.zh), count),
       h('div', { class: 'scene-line' }, h('div', { class: 'grow' }, ko, zh), say),
       h('div', { class: 'scene-actions' }, next)));
   })();

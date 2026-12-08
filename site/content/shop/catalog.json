@@ -68,7 +68,7 @@
   },
   {
    "id": "foxAcc",
-   "name": "小狐狸配件"
+   "name": "學習夥伴配件"
   }
  ],
  "items": [
@@ -290,7 +290,7 @@
   },
   {
    "id": "fox-scarf-01",
-   "name": "小狐狸圍巾",
+   "name": "夥伴圍巾",
    "slot": "foxAcc",
    "price": 60,
    "starter": false,
@@ -299,7 +299,7 @@
   },
   {
    "id": "fox-hat-01",
-   "name": "小狐狸毛帽",
+   "name": "夥伴毛帽",
    "slot": "foxAcc",
    "price": 70,
    "starter": false,
@@ -308,7 +308,7 @@
   },
   {
    "id": "fox-glasses-01",
-   "name": "小狐狸眼鏡",
+   "name": "夥伴眼鏡",
    "slot": "foxAcc",
    "price": 70,
    "starter": false,

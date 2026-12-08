@@ -7,6 +7,7 @@ import { wallet, emit, hasAnyData, addMinutes } from './core/store.js';
 import { dueCount } from './core/srs.js';
 import { createSnapshot } from './core/backup.js';
 import { loadArt, iconEl } from './core/art.js';
+import { setCurrent as setCompanion } from './core/companion.js';
 import { getSettings } from './core/store.js';
 
 // ---- 防呆：append / replaceChildren 收到 null、undefined、false 時直接略過 ----
@@ -127,7 +128,9 @@ async function boot() {
     try { await createSnapshot(`更新到 v${APP_VERSION} 前自動建立`); } catch (e) { console.warn(e); }
   }
   await db.kvSet('appVersion', APP_VERSION);
-  await loadArt((await getSettings()).artTheme);
+  const bootSettings = await getSettings();
+  setCompanion(bootSettings.companion);
+  await loadArt(bootSettings.artTheme);
   window.addEventListener('hashchange', render);
   // 學習時間：畫面開著且最近 2 分鐘內有操作，每分鐘記 1 分鐘
   let lastInput = Date.now();

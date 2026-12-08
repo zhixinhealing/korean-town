@@ -49,7 +49,7 @@ export async function render({ app, params }) {
   const videoMsg = h('p', { class: 'muted small' });
   // ---- 片段顯示 ----
   const counter = h('span', { class: 'px' });
-  const foxTrack = h('div', { class: 'fox-track', 'aria-hidden': 'true' }, h('div', { class: 'fox-fill' }), h('div', { class: 'fox-runner' }, art.foxEl('happy', 36)));
+  const foxTrack = h('div', { class: 'fox-track', 'aria-hidden': 'true' }, h('div', { class: 'fox-fill' }), h('div', { class: 'fox-runner' }, art.foxEl('happy', 36, 'listening')));
   const lineKo = h('p', { class: 'line-ko', lang: 'ko' });
   const lineZh = h('p', { class: 'line-zh' });
   const wordsEl = h('div', { class: 'word-grid' });

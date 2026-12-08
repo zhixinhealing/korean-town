@@ -9,47 +9,144 @@
     "height": 3072,
     "background": "#A8B79D",
     "sections": [
-      { "src": "map/map-01.webp", "h": 1536, "variants": { "night": "map/map-01-night.webp" } },
-      { "src": "map/map-02.webp", "h": 1536, "variants": { "night": "map/map-02-night.webp" } }
+      {
+        "src": "map/map-01.webp",
+        "h": 1536,
+        "variants": {
+          "night": "map/map-01-night.webp"
+        }
+      },
+      {
+        "src": "map/map-02.webp",
+        "h": 1536,
+        "variants": {
+          "night": "map/map-02-night.webp"
+        }
+      }
     ]
   },
   "buildings": {
     "bookstore": {
       "src": "buildings/bldg-bookstore.webp",
-      "variants": { "night": "buildings/bldg-bookstore-night.webp" },
-      "x": 60, "y": 230, "w": 340, "h": 340,
-      "hit": { "x": 80, "y": 260, "w": 300, "h": 300 },
-      "label": { "x": 230, "y": 575 },
-      "sign": { "x": 320, "y": 470, "w": 80 }
+      "variants": {
+        "night": "buildings/bldg-bookstore-night.webp"
+      },
+      "x": 60,
+      "y": 230,
+      "w": 340,
+      "h": 340,
+      "hit": {
+        "x": 80,
+        "y": 260,
+        "w": 300,
+        "h": 300
+      },
+      "label": {
+        "x": 230,
+        "y": 575
+      },
+      "sign": {
+        "x": 320,
+        "y": 470,
+        "w": 80
+      }
     }
   },
-  "fx": { "constructionSign": "fx/fx-construction-sign.webp" },
+  "fx": {
+    "constructionSign": "fx/fx-construction-sign.webp"
+  },
   "fox": {
-    "onMap": { "x": 50, "y": 20, "w": 150 },
-    "bubble": { "x": 220, "y": 20, "w": 760 },
-    "moods": {
-      "normal": "fox/fox-normal.webp", "happy": "fox/fox-happy.webp", "wink": "fox/fox-wink.webp",
-      "surprised": "fox/fox-surprised.webp", "cheer": "fox/fox-cheer.webp", "sleepy": "fox/fox-sleepy.webp"
+    "onMap": {
+      "x": 50,
+      "y": 20,
+      "w": 150
     },
-    "actions": {
-      "reading": "fox/fox-reading.webp", "listening": "fox/fox-listening.webp",
-      "celebrating": "fox/fox-celebrating.webp", "sleeping": "fox/fox-sleeping.webp"
+    "bubble": {
+      "x": 220,
+      "y": 20,
+      "w": 760
     }
   },
-  "interiors": { "bookstore": "interiors/interior-bookstore.webp" },
-  "furniture": { "bed-01": "furniture/furn-bed-01.webp" },
+  "companions": {
+    "fox": {
+      "expressions": {
+        "neutral": "characters/fox-neutral.webp",
+        "happy": "characters/fox-happy.webp",
+        "wink": "characters/fox-wink.webp",
+        "surprised": "characters/fox-surprised.webp",
+        "cheer": "characters/fox-cheer.webp",
+        "sleepy": "characters/fox-sleepy.webp"
+      },
+      "actions": {
+        "reading": "characters/fox-reading.webp",
+        "listening": "characters/fox-listening.webp",
+        "celebrating": "characters/fox-celebrating.webp",
+        "sleeping": "characters/fox-sleeping.webp"
+      }
+    },
+    "penguin": {
+      "expressions": {
+        "neutral": "characters/penguin-neutral.webp",
+        "happy": "characters/penguin-happy.webp",
+        "wink": "characters/penguin-wink.webp",
+        "surprised": "characters/penguin-surprised.webp",
+        "cheer": "characters/penguin-cheer.webp",
+        "sleepy": "characters/penguin-sleepy.webp"
+      },
+      "actions": {
+        "reading": "characters/penguin-reading.webp",
+        "listening": "characters/penguin-listening.webp",
+        "celebrating": "characters/penguin-celebrating.webp",
+        "sleeping": "characters/penguin-sleeping.webp"
+      }
+    }
+  },
+  "interiors": {
+    "bookstore": "interiors/interior-bookstore.webp"
+  },
+  "furniture": {
+    "bed-01": "furniture/furn-bed-01.webp"
+  },
   "icons": {
-    "tab-town": "icons/icon-tab-town.webp", "tab-learn": "icons/icon-tab-learn.webp",
-    "tab-games": "icons/icon-tab-games.webp", "tab-me": "icons/icon-tab-me.webp",
-    "coin": "icons/icon-coin.webp", "menu": "icons/icon-menu.webp"
+    "tab-town": "icons/icon-tab-town.webp",
+    "tab-learn": "icons/icon-tab-learn.webp",
+    "tab-games": "icons/icon-tab-games.webp",
+    "tab-me": "icons/icon-tab-me.webp",
+    "coin": "icons/icon-coin.webp",
+    "menu": "icons/icon-menu.webp"
   },
   "lighting": {
-    "morning": { "tint": "#FFF1D2", "opacity": 0.3, "glow": 0 },
-    "afternoon": { "tint": "#FFFFFF", "opacity": 0, "glow": 0 },
-    "evening": { "tint": "#F0A86E", "opacity": 0.35, "glow": 0.5 },
-    "night": { "tint": "#33406A", "opacity": 0.6, "glow": 1 },
+    "morning": {
+      "tint": "#FFF1D2",
+      "opacity": 0.3,
+      "glow": 0
+    },
+    "afternoon": {
+      "tint": "#FFFFFF",
+      "opacity": 0,
+      "glow": 0
+    },
+    "evening": {
+      "tint": "#F0A86E",
+      "opacity": 0.35,
+      "glow": 0.5
+    },
+    "night": {
+      "tint": "#33406A",
+      "opacity": 0.6,
+      "glow": 1
+    },
     "glowSize": 200,
     "glowColor": "255, 236, 170",
-    "glows": [[420, 560], [600, 1100]]
+    "glows": [
+      [
+        420,
+        560
+      ],
+      [
+        600,
+        1100
+      ]
+    ]
   }
 }

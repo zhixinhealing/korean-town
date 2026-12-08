@@ -33,7 +33,7 @@ korean-town/
 │  ├─ README.md                      ← 交付流程
 │  ├─ theme.template.json            ← 新主題設定範本
 │  └─ healing-v1/                    ← 第一套正式美術（主題 id 可再討論）
-│     ├─ map/        buildings/      fox/
+│     ├─ map/        buildings/      characters/   adventure/
 │     ├─ interiors/  furniture/      icons/      fx/
 │
 └─ site/assets/art/                  ← 網站實際使用的素材（Claude 壓縮後放入）
@@ -43,13 +43,27 @@ korean-town/
    │  ├─ map/  buildings/  fx/
    └─ healing-v1/                    ← 新主題（素材完成後建立）
       ├─ theme.json                  ← 圖片路徑、建築位置、點擊範圍、光影設定
-      ├─ map/  buildings/  fox/  interiors/  furniture/  icons/  fx/
+      ├─ map/  buildings/  characters/  adventure/  interiors/  furniture/  icons/  fx/
 ```
 
 - 你只需要負責 `art-source/` 的原始圖檔（或直接傳給 Claude）。
 - `site/assets/art/` 由 Claude 壓縮成 WebP、量好座標後放入。
 
 ---
+
+## 二之一、healing-v1 完整素材清單（2026-12-08 美術設定）
+
+GPT 會一次提供 ZIP 素材包、檔案目錄與整合說明，Claude 收到後一次整合。統一規格：**PNG、檔名小寫英文加連字號、圖片內不含文字**；建築、室內場景、地圖、家具與介面素材由雙角色共用。
+
+| 類別 | 數量 | 網站對應位置（已預留） |
+| --- | --- | --- |
+| 獨立建築 | 10 棟 | `buildings.<建築id>`（已整合第一批） |
+| 小鎮背景地圖 | 1 套 | `map.sections[]`（可上下拼接，可附夜晚版） |
+| 學習夥伴角色 | 20 張（小狐狸、小企鵝各 6 表情＋4 動作） | `companions.<角色>.expressions／actions` |
+| 室內場景 | 10 張 | `interiors.<建築id>`（各功能頁頂端場景對話） |
+| 冒險闖關地圖 | 依章節 | `adventureMaps.<章節id>`（含每關座標 `nodes`） |
+| 家具、生活裝飾、遊戲道具 | 依商店清單 | `furniture.<物品id>`（id 見 `site/content/shop/catalog.json`） |
+| 介面圖示 | 16 個 | `icons.<名稱>`（見下方第 8 節） |
 
 ## 三、素材清單與規格
 
@@ -111,19 +125,25 @@ GPT 的圖片尺寸只能是 **1024×1024（正方形）、1536×1024（橫向�
 | --- | --- | --- | --- |
 | `fx-construction-sign.png` | 1024×1024 | 必要 | 立在地上的小型施工告示牌，黃色與橘色斜條紋，兩根木頭支柱，不要文字 |
 
-### 5. 小狐狸 `fox/`
+### 5. 學習夥伴（雙角色）`characters/`
+
+> **2026-12-08 美術設定更新**：學習夥伴改為**雙角色**，玩家可以在「我的 › 學習設定 › 學習夥伴」自由選擇與切換。切換只改變外觀，**不影響學習進度、經驗值、金幣、小屋與任何個人紀錄**（網站只在設定裡記住選了誰）。
 
 | 項目 | 規格 |
 | --- | --- |
-| 角色 | 原創小狐狸：橘色毛、白色胸口與尾巴尖端、圓圓的黑眼睛，坐姿正面，可愛但不幼稚 |
-| 表情（必要） | `fox-sheet-moods.png`：**1536×1024**，3 欄 × 2 列，每格 512×512，透明背景 |
-| 排列順序 | 第一列：`normal` 平常、`happy` 開心、`wink` 眨眼；第二列：`surprised` 驚訝、`cheer` 加油、`sleepy` 想睡 |
-| 一致性 | 六個表情的大小、位置、姿勢完全相同，只改變表情與小配件（星星、Zzz） |
-| 擺放 | 每格的角色置中，腳底在格子高度約 92% 的位置 |
-| 場景動作（選做，V0.5 使用） | `fox-sheet-actions.png`：**1024×1024**，2×2，每格 512×512：`reading` 讀書、`listening` 戴耳機聽歌、`celebrating` 慶祝、`sleeping` 睡覺 |
-| 簡單動畫（選做） | 同一動作畫兩張略有差異的畫格，檔名加 `-a`、`-b`，例如 `fox-sleeping-a.png` |
+| 角色 | **小狐狸 `fox`**：橘色毛、白色胸口與尾巴尖端；**小企鵝 `penguin`**：外觀由 GPT 依 healing-v1 設定 |
+| 數量 | 每個角色 **6 種表情＋4 種動作＝10 張**，兩個角色共 **20 張獨立 PNG** |
+| 表情 | `neutral` 平常、`happy` 開心、`wink` 眨眼、`surprised` 驚訝、`cheer` 加油、`sleepy` 想睡 |
+| 動作 | `reading` 讀書、`listening` 戴耳機聽歌、`celebrating` 慶祝、`sleeping` 睡覺 |
+| 檔名 | `<角色>-<表情或動作>.png`，例如 `fox-neutral.png`、`penguin-happy.png`、`penguin-reading.png` |
+| 尺寸 | 建議 **1024×1024，透明背景**；角色置中、腳底在高度約 92%；同一角色 10 張的大小、位置一致 |
+| 文字 | 圖片內不放任何文字（Zzz、星星等小符號可以） |
 
-> 一次產生整張表情表，比六張分開畫更容易保持角色一致。Claude 會把表情表切成單張。
+網站會用到的地方：小鎮地圖上的夥伴與問候、我的頁面、我的小屋、自習室／屋頂／小屋的場景對話、冒險地圖上目前關卡的標記、關卡結果、會話結果、唱片行播放進度條（`listening`）、學習成果卡（`celebrating`）。
+
+- **小企鵝在圖片交付前不能選**：選單會顯示「美術製作中，暫時不能選」，不放假選項。
+- 某個動作還沒有圖片時，自動改用同角色的表情圖；小狐狸沒有圖片時使用內建像素小狐狸。
+- 建築、室內場景、地圖、家具、介面圖示**由雙角色共用**，所以這些素材**不要畫小狐狸或小企鵝**；介面圖示「我的」也請用中性圖案（例如名牌或小背包）。
 
 ### 6. 建築室內場景 `interiors/` 與角色 `characters/`
 
@@ -210,11 +230,11 @@ GPT 的圖片尺寸只能是 **1024×1024（正方形）、1536×1024（橫向�
 
 1. 地圖 `map-01`、`map-02`（決定整體風格，其他建築才能對齊）
 2. 其餘 9 棟建築與施工告示牌
-3. 小狐狸表情表
+3. 學習夥伴（小狐狸、小企鵝）各 6 表情＋4 動作
 4. 介面圖示表
 5. 室內場景（先做書店、唱片行、冒險中心、咖啡廳）與 `interior-home-empty`
 6. 家具（先做 6 件初始家具）
-7. 夜晚版、小狐狸場景動作、小狐狸配件
+7. 夜晚版、學習夥伴配件（兩個角色共用）
 
 ## 四、檔案命名規則
 
@@ -224,7 +244,7 @@ GPT 的圖片尺寸只能是 **1024×1024（正方形）、1536×1024（橫向�
 4. 夜晚版在最後加 `-night`；動畫畫格加 `-a`、`-b`。
 5. 改版不要改檔名，直接用新的主題資料夾（例如 `healing-v2/`）。
 
-正確：`bldg-records.png`、`bldg-records-night.png`、`fox-sheet-moods.png`、`furn-record-player-01.png`
+正確：`bldg-records.png`、`bldg-records-night.png`、`penguin-happy.png`、`furn-record-player-01.png`
 錯誤：`唱片行.png`、`Records Shop.PNG`、`fox_happy(1).png`
 
 ---
@@ -329,27 +349,17 @@ GPT 的圖片尺寸只能是 **1024×1024（正方形）、1536×1024（橫向�
 檔名：fx-construction-sign.png
 ```
 
-### 小狐狸表情表
+### 學習夥伴（小狐狸、小企鵝各做一次，換掉【】的內容）
 
 ```text
-請畫一張原創小狐狸角色的表情表，尺寸 1536×1024（橫向），透明背景。
-- 分成 3 欄 × 2 列，共 6 格，每格 512×512
-- 角色：橘色毛、白色胸口與尾巴尖端、圓圓的黑眼睛，坐姿、面向正前方
-- 六格的角色大小、位置、姿勢完全相同，只改變表情
-- 第一列由左到右：平常、開心（眼睛彎成弧形、臉頰粉紅）、眨眼（旁邊一顆小星星）
-- 第二列由左到右：驚訝（眼睛睜大、嘴巴小小張開）、加油（眉毛上揚、旁邊有閃光）、想睡（眼睛閉成一條線、旁邊有 Zzz 符號）
-- 每格的角色置中，腳底在格子高度約 92% 的位置
-- 格子之間不要畫框線
-檔名：fox-sheet-moods.png
-```
-
-### 小狐狸場景動作（選做）
-
-```text
-請用同一隻小狐狸畫一張場景動作表，尺寸 1024×1024，透明背景，分成 2×2 共 4 格，每格 512×512。
-左上：坐著讀書；右上：戴耳機聽音樂；左下：雙手舉高慶祝；右下：蜷成一團睡覺。
-角色大小與表情表一致，格子之間不要框線。
-檔名：fox-sheet-actions.png
+請畫原創角色【小狐狸：橘色毛、白色胸口與尾巴尖端、圓圓的黑眼睛】，與 healing-v1 小鎮同一種精緻韓系療癒像素 RPG 風格。
+請輸出 10 張獨立 PNG，每張 1024×1024、透明背景、圖片內不放文字：
+- 表情 6 張（坐姿、面向正前方，大小與位置完全相同，只改變表情）：
+  neutral 平常、happy 開心（眼睛彎成弧形、臉頰粉紅）、wink 眨眼（旁邊一顆小星星）、
+  surprised 驚訝（眼睛睜大）、cheer 加油（眉毛上揚、旁邊有閃光）、sleepy 想睡（眼睛閉成一條線、旁邊有 Zzz 符號）
+- 動作 4 張（角色大小與表情一致）：reading 坐著讀書、listening 戴耳機聽音樂、celebrating 雙手舉高慶祝、sleeping 蜷成一團睡覺
+- 每張角色置中，腳底在高度約 92% 的位置
+檔名：【fox】-neutral.png、【fox】-happy.png……【fox】-sleeping.png（小企鵝用 penguin-…）
 ```
 
 ### 室內場景（每個建築換掉【】的內容）
@@ -433,7 +443,8 @@ GPT 的圖片尺寸只能是 **1024×1024（正方形）、1536×1024（橫向�
 | `map.width`、`map.height`、`map.sections[]` | 地圖尺寸與上下拼接的圖片（`src`、`h`、`variants.night`） |
 | `buildings.<id>` | `src` 圖片、`x`／`y`／`w`／`h` 圖片位置、`hit` 點擊範圍、`label` 名牌位置（選填）、`sign` 告示牌位置（選填）、`variants.night` |
 | `fx.constructionSign` | 施工告示牌 |
-| `fox` | `onMap` 小狐狸在地圖上的位置、`bubble` 對話框位置、`moods.<表情>`、`actions.<動作>` |
+| `fox` | `onMap` 學習夥伴在地圖上的位置、`bubble` 對話框位置（兩個角色共用同一位置） |
+| `companions.<fox／penguin>` | `expressions.<表情>`（6 種）、`actions.<動作>`（4 種）；舊版的 `fox.moods`、`fox.actions` 仍可使用 |
 | `interiors.<id>` | 室內場景（功能頁頂端場景對話的背景） |
 | `characters.<角色id>` | 場景對話裡的角色（id 見 `content/scenes.json` 的 `character`） |
 | `adventureMaps.<章節id>` | 闖關地圖：`src`、`w`、`h`、`nodes`（每關的 `[左%, 上%]`）；沒有時自動畫小路 |

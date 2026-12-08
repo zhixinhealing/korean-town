@@ -1,4 +1,4 @@
-// 商店：用學習金幣兌換家具與小狐狸配件（虛擬獎勵，不需真實付費）。
+// 商店：用學習金幣兌換家具與學習夥伴配件（虛擬獎勵，不需真實付費）。
 import { h, pageHeader, toast, confirmDialog, svg, ICON } from '../core/ui.js';
 import * as art from '../core/art.js';
 import * as H from '../core/home.js';
@@ -15,7 +15,7 @@ export async function render({ app }) {
   const grid = h('div', { class: 'shop-grid' });
   const tabs = h('div', { class: 'tabs', style: 'overflow-x:auto' });
 
-  const drawTabs = () => tabs.replaceChildren(...[['', '全部'], ['furniture', '家具'], ['deco', '裝飾'], ['room', '牆面地板'], ['foxAcc', '小狐狸']].map(([k, l]) => {
+  const drawTabs = () => tabs.replaceChildren(...[['', '全部'], ['furniture', '家具'], ['deco', '裝飾'], ['room', '牆面地板'], ['foxAcc', '夥伴配件']].map(([k, l]) => {
     const b = h('button', { type: 'button', class: slot === k ? 'on' : '', style: 'white-space:nowrap' }, l);
     b.addEventListener('click', () => { slot = k; drawTabs(); draw(); });
     return b;
@@ -46,7 +46,7 @@ export async function render({ app }) {
 
   app.append(pageHeader('商店', '상점'), art.sceneEl('shop'),
     h('div', { class: 'card row gap' }, h('span', null, '持有金幣'), svg(ICON.coin), coinsEl, h('span', { class: 'grow' }), h('a', { class: 'btn btn-soft btn-sm', href: '#/home' }, '我的小屋')),
-    h('p', { class: 'note' }, '學習獲得的金幣可以兌換家具與小狐狸配件。所有道具都是虛擬獎勵，不需要真實付費。沒有正式美術圖時，以色塊和名稱暫時顯示。'),
+    h('p', { class: 'note' }, '學習獲得的金幣可以兌換家具與學習夥伴配件（小狐狸、小企鵝共用）。所有道具都是虛擬獎勵，不需要真實付費。沒有正式美術圖時，以色塊和名稱暫時顯示。'),
     tabs, grid);
   drawTabs(); draw();
 }
