@@ -5,6 +5,19 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-10",
+   "date": "2026-12-10",
+   "theme": "news",
+   "topic": "首爾冬季活動",
+   "level": "初中級",
+   "minutes": 7,
+   "titleKo": "청계천에 겨울 빛 축제가 열려요",
+   "titleZh": "清溪川冬季燈光節開幕",
+   "file": "lessons/2026-12/2026-12-10.json",
+   "sourceUrl": "https://mbiz.heraldcorp.com/article/10959278",
+   "eventKey": "seoul-lantern-festival-2026"
+  },
+  {
    "id": "2026-12-09",
    "date": "2026-12-09",
    "theme": "growth",

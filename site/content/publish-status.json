@@ -1,16 +1,27 @@
 {
- "lastAttempt": "2026-12-09T07:42:25.808Z",
- "lastTarget": "2026-12-09",
+ "lastAttempt": "2026-12-10T09:57:54.499Z",
+ "lastTarget": "2026-12-10",
  "lastResult": "ok",
- "lastSuccess": "2026-12-09T07:42:25.808Z",
- "lastSuccessTarget": "2026-12-09",
+ "lastSuccess": "2026-12-10T09:57:54.499Z",
+ "lastSuccessTarget": "2026-12-10",
  "lastError": null,
  "warnings": [],
  "queue": {
-  "count": 9,
+  "count": 8,
   "until": "2026-12-19"
  },
  "history": [
+  {
+   "at": "2026-12-10T09:57:54.499Z",
+   "target": "2026-12-10",
+   "ok": true,
+   "published": [
+    "2026-12-10"
+   ],
+   "skipped": [],
+   "errors": [],
+   "warnings": []
+  },
   {
    "at": "2026-12-09T07:42:25.808Z",
    "target": "2026-12-09",
