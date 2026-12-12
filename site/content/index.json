@@ -5,6 +5,18 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-12",
+   "date": "2026-12-12",
+   "theme": "song",
+   "topic": "歌曲推薦",
+   "level": "初中級",
+   "minutes": 8,
+   "titleKo": "DAY6〈예뻤어〉로 배우는 추억 표현",
+   "titleZh": "用 DAY6〈예뻤어〉學回憶的說法",
+   "file": "lessons/2026-12/2026-12-12.json",
+   "songId": "builtin-you-were-beautiful"
+  },
+  {
    "id": "2026-12-11",
    "date": "2026-12-11",
    "theme": "daily",
