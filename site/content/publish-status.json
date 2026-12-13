@@ -1,9 +1,9 @@
 {
- "lastAttempt": "2026-12-12T12:20:42.305Z",
- "lastTarget": "2026-12-12",
+ "lastAttempt": "2026-12-13T09:18:10.348Z",
+ "lastTarget": "2026-12-13",
  "lastResult": "ok",
- "lastSuccess": "2026-12-12T12:20:42.305Z",
- "lastSuccessTarget": "2026-12-12",
+ "lastSuccess": "2026-12-13T09:18:10.348Z",
+ "lastSuccessTarget": "2026-12-13",
  "lastError": null,
  "warnings": [],
  "queue": {
@@ -11,6 +11,17 @@
   "until": "2026-12-19"
  },
  "history": [
+  {
+   "at": "2026-12-13T09:18:10.348Z",
+   "target": "2026-12-13",
+   "ok": true,
+   "published": [
+    "2026-12-13（每週複習，12 題）"
+   ],
+   "skipped": [],
+   "errors": [],
+   "warnings": []
+  },
   {
    "at": "2026-12-12T12:20:42.305Z",
    "target": "2026-12-12",
