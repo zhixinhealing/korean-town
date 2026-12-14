@@ -5,6 +5,17 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-14",
+   "date": "2026-12-14",
+   "theme": "daily",
+   "topic": "上班",
+   "level": "初級",
+   "minutes": 6,
+   "titleKo": "월요일 아침 출근길",
+   "titleZh": "星期一早上的上班路",
+   "file": "lessons/2026-12/2026-12-14.json"
+  },
+  {
    "id": "2026-12-13",
    "date": "2026-12-13",
    "theme": "weekly",
