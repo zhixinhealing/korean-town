@@ -5,6 +5,17 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-16",
+   "date": "2026-12-16",
+   "theme": "daily",
+   "topic": "購物",
+   "level": "初級",
+   "minutes": 6,
+   "titleKo": "겨울 코트를 샀어요",
+   "titleZh": "我買了冬季大衣",
+   "file": "lessons/2026-12/2026-12-16.json"
+  },
+  {
    "id": "2026-12-15",
    "date": "2026-12-15",
    "theme": "news",
