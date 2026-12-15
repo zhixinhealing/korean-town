@@ -5,6 +5,19 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-15",
+   "date": "2026-12-15",
+   "theme": "news",
+   "topic": "韓國傳統文化",
+   "level": "初中級",
+   "minutes": 7,
+   "titleKo": "한지가 유네스코 무형유산이 됐어요",
+   "titleZh": "韓紙成為聯合國教科文組織非物質文化遺產",
+   "file": "lessons/2026-12/2026-12-15.json",
+   "sourceUrl": "https://www.koreajoongangdaily.com/kjd-special/hanji-receives-unesco-designation-seoul-station-drinking-ban-gets-limited-results/13003991",
+   "eventKey": "hanji-unesco-2026"
+  },
+  {
    "id": "2026-12-14",
    "date": "2026-12-14",
    "theme": "daily",
