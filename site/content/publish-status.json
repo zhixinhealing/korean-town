@@ -1,8 +1,8 @@
 {
- "lastAttempt": "2026-12-16T09:37:37.225Z",
+ "lastAttempt": "2026-12-16T10:13:04.818Z",
  "lastTarget": "2026-12-16",
  "lastResult": "ok",
- "lastSuccess": "2026-12-16T09:37:37.225Z",
+ "lastSuccess": "2026-12-16T10:13:04.818Z",
  "lastSuccessTarget": "2026-12-16",
  "lastError": null,
  "warnings": [],
@@ -11,6 +11,17 @@
   "until": "2026-12-19"
  },
  "history": [
+  {
+   "at": "2026-12-16T10:13:04.818Z",
+   "target": "2026-12-16",
+   "ok": true,
+   "published": [],
+   "skipped": [
+    "2026-12-16（今天的教材先前已發布，這次不重複建立）"
+   ],
+   "errors": [],
+   "warnings": []
+  },
   {
    "at": "2026-12-16T09:37:37.225Z",
    "target": "2026-12-16",
