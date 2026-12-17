@@ -5,6 +5,19 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-17",
+   "date": "2026-12-17",
+   "theme": "news",
+   "topic": "K-pop 音樂新聞",
+   "level": "初中級",
+   "minutes": 7,
+   "titleKo": "케이팝 가수들의 겨울 노래 선물",
+   "titleZh": "K-pop 歌手的冬日歌曲禮物",
+   "file": "lessons/2026-12/2026-12-17.json",
+   "sourceUrl": "https://www.koreatimes.co.kr/entertainment/k-pop/20261202/k-pop-stars-ring-in-holiday-season-with-new-carols",
+   "eventKey": "kpop-holiday-songs-2026"
+  },
+  {
    "id": "2026-12-16",
    "date": "2026-12-16",
    "theme": "daily",
