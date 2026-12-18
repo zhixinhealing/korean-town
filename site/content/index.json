@@ -5,6 +5,17 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-18",
+   "date": "2026-12-18",
+   "theme": "daily",
+   "topic": "旅行",
+   "level": "初級",
+   "minutes": 6,
+   "titleKo": "주말에 부산에 가요",
+   "titleZh": "週末要去釜山",
+   "file": "lessons/2026-12/2026-12-18.json"
+  },
+  {
    "id": "2026-12-17",
    "date": "2026-12-17",
    "theme": "news",
