@@ -5,6 +5,18 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-19",
+   "date": "2026-12-19",
+   "theme": "song",
+   "topic": "歌曲推薦",
+   "level": "初中級",
+   "minutes": 8,
+   "titleKo": "IU〈밤편지〉로 배우는 밤 인사",
+   "titleZh": "用 IU〈밤편지〉學晚上的問候",
+   "file": "lessons/2026-12/2026-12-19.json",
+   "songId": "builtin-night-letter"
+  },
+  {
    "id": "2026-12-18",
    "date": "2026-12-18",
    "theme": "daily",
