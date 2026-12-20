@@ -5,6 +5,17 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-20",
+   "date": "2026-12-20",
+   "theme": "weekly",
+   "topic": "本週複習",
+   "level": "初中級",
+   "minutes": 15,
+   "titleKo": "이번 주 복습",
+   "titleZh": "本週複習（12/14～12/19）",
+   "file": "lessons/2026-12/2026-12-20.json"
+  },
+  {
    "id": "2026-12-19",
    "date": "2026-12-19",
    "theme": "song",
