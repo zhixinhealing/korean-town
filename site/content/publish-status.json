@@ -1,8 +1,8 @@
 {
- "lastAttempt": "2026-12-21T00:44:31.151Z",
+ "lastAttempt": "2026-12-21T02:08:15.476Z",
  "lastTarget": "2026-12-21",
  "lastResult": "ok",
- "lastSuccess": "2026-12-21T00:44:31.151Z",
+ "lastSuccess": "2026-12-21T02:08:15.476Z",
  "lastSuccessTarget": "2026-12-21",
  "lastError": null,
  "warnings": [],
@@ -11,6 +11,17 @@
   "until": "2026-12-26"
  },
  "history": [
+  {
+   "at": "2026-12-21T02:08:15.476Z",
+   "target": "2026-12-21",
+   "ok": true,
+   "published": [],
+   "skipped": [
+    "2026-12-21（今天的教材先前已發布，這次不重複建立）"
+   ],
+   "errors": [],
+   "warnings": []
+  },
   {
    "at": "2026-12-21T00:44:31.151Z",
    "target": "2026-12-21",
@@ -217,17 +228,6 @@
    "skipped": [
     "2026-12-13（今天的教材先前已發布，這次不重複建立）"
    ],
-   "errors": [],
-   "warnings": []
-  },
-  {
-   "at": "2026-12-13T09:18:10.348Z",
-   "target": "2026-12-13",
-   "ok": true,
-   "published": [
-    "2026-12-13（每週複習，12 題）"
-   ],
-   "skipped": [],
    "errors": [],
    "warnings": []
   }
