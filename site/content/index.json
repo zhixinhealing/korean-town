@@ -5,6 +5,17 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-21",
+   "date": "2026-12-21",
+   "theme": "daily",
+   "topic": "心情",
+   "level": "初級",
+   "minutes": 6,
+   "titleKo": "속상할 때 산책을 해요",
+   "titleZh": "難過的時候去散步",
+   "file": "lessons/2026-12/2026-12-21.json"
+  },
+  {
    "id": "2026-12-20",
    "date": "2026-12-20",
    "theme": "weekly",
