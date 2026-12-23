@@ -28,6 +28,7 @@ export const REWARDS = {
   adventureReplay: { coins: 5, xp: 10, label: '重玩關卡' },
   talkClear: { coins: 20, xp: 30, label: '完成情境會話' },
   diaryEntry: { coins: 10, xp: 15, label: '寫韓文日記' },
+  typingPractice: { coins: 10, xp: 15, label: '完成韓文打字練習' },
   foxCare: { coins: 0, xp: 2, label: '陪學習夥伴玩' }
 };
 

@@ -1,4 +1,4 @@
-// 自習室：程度測試、今日複習、錯題本、容易忘記、隨機複習、主題複習、每週總測驗
+// 自習室：程度測試、今日複習、錯題本、容易忘記、隨機複習、主題複習、每週總測驗、韓文打字練習
 import * as art from '../core/art.js';
 import { h, pageHeader } from '../core/ui.js';
 import * as db from '../core/db.js';
@@ -29,6 +29,7 @@ export async function render({ app }) {
       card('#/review?mode=forgot', '容易忘記的單字', forgot, '常答錯或忘記兩次以上'),
       card('#/review?mode=random', '隨機複習', null, '從單字庫與文法庫隨機抽 10 題'),
       card('#/review?mode=weekly', '每週總測驗', weekly.length ? '✓' : null, weekly.length ? `本週已完成：${weekly[weekly.length - 1].score}` : `本週從 ${prettyDate(weekStart())} 開始`),
+      card('#/typing', '韓文打字練習', null, '標準雙式鍵盤：字母位置、組字、單字', 'menu-typing'),
       card('#/placement', profile.levels ? '程度重新評估' : '程度測試', null, profile.levels ? `目前：${LEVELS[profile.levels.overall]}` : '約 15 分鐘，了解目前程度')),
     h('div', { class: 'card', style: 'margin-top:14px' },
       h('h2', null, '指定主題複習'),

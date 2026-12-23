@@ -62,7 +62,8 @@ export function building(id) {
   const fb = state.fallback.buildings[id] || {};
   const src = b.src ? url(state.theme, b.src) : url(state.fallback, fb.src);
   const night = b.variants && b.variants.night ? url(state.theme, b.variants.night) : null;
-  return { ...b, srcUrl: src, nightUrl: night, hit: b.hit || { x: b.x, y: b.y, w: b.w, h: b.h } };
+  const signIcon = b.signIcon ? url(state.theme, b.signIcon) : null; // 名牌上的小招牌圖（沿用主題既有圖示）
+  return { ...b, srcUrl: src, nightUrl: night, signIconUrl: signIcon, hit: b.hit || { x: b.x, y: b.y, w: b.w, h: b.h } };
 }
 
 export function signUrl() { return resolve('fx', 'constructionSign'); }

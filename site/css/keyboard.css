@@ -1,0 +1,73 @@
+/* 韓文虛擬鍵盤（標準雙式）與自習室打字練習 */
+/* 鍵盤用 20 欄格線：一般鍵 2 欄，第二排左右各縮半鍵，Shift／退格 3 欄；寬度跟著容器，不會超出畫面 */
+.hkb { --hk-h: 48px; display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 560px; margin: 12px auto 0; padding: 8px 6px; border-radius: 16px; background: var(--warm-gray); box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hk-row { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
+.hk { grid-column: span 2; position: relative; min-width: 0; height: var(--hk-h); padding: 0; border: 0; border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 #C9C3B8; font: inherit; cursor: pointer; touch-action: manipulation; display: flex; align-items: center; justify-content: center; transition: transform .06s, background .12s; }
+.hk-r2 .hk:first-child { grid-column: 2 / span 2; }
+.hk-r3 .hk-shift, .hk-r3 .hk-back { grid-column: span 3; }
+.hk-r4 .hk-space { grid-column: 1 / span 14; }
+.hk-r4 .hk-enter { grid-column: span 6; }
+.hk-main { font-size: 20px; font-weight: 700; line-height: 1; }
+.hk-main.small { font-size: 14px; font-weight: 600; }
+.hk-alt { position: absolute; top: 3px; right: 4px; font-size: 10px; line-height: 1; color: var(--muted); }
+.hk-en { position: absolute; bottom: 3px; left: 5px; font-size: 10px; line-height: 1; color: #8A8378; text-transform: uppercase; display: none; }
+.hk-fn { background: #D8D2C7; color: var(--forest); }
+.hk-enter { background: var(--forest); color: var(--cream); box-shadow: 0 2px 0 #2F3E2D; }
+.hk:active, .hk.press { transform: translateY(2px); box-shadow: none; background: var(--butter); }
+.hk-enter:active, .hk-enter.press { background: var(--forest-2); }
+.hk-shift[aria-pressed="true"] { background: var(--forest); color: var(--cream); }
+.shifted .hk[data-jamo] .hk-alt { visibility: hidden; }
+.hk.hk-next { outline: 3px solid var(--fox); outline-offset: -3px; background: #FBE7D6; }
+.hk:focus-visible { outline: 3px solid var(--sage); outline-offset: -3px; }
+/* 電腦與平板：顯示英文字母對照 */
+@media (min-width: 600px) { .hk-en { display: block; } .hkb { gap: 7px; padding: 10px; } .hk-row { gap: 6px; } }
+/* 小手機：按鍵字小一點，仍維持 48px 高 */
+@media (max-width: 360px) { .hkb { padding: 6px 4px; } .hk-row { gap: 3px; } .hk-main { font-size: 18px; } .hk-main.small { font-size: 12px; } .hk-alt { font-size: 9px; right: 2px; } }
+
+/* 打字練習頁 */
+.tp-intro { margin: 12px 2px 0; }
+.tp-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin-bottom: 12px; padding: 3px; border-radius: 12px; background: var(--warm-gray); }
+.tp-modes .seg-btn { min-height: 44px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; color: var(--muted); cursor: pointer; }
+.tp-modes .seg-btn.on { background: var(--forest); color: var(--cream); font-weight: 700; }
+.tp-card { padding: 14px 12px; }
+.tp-card[hidden], .tp-summary[hidden] { display: none; }
+.tp-head { align-items: center; margin-bottom: 4px; }
+.tp-guide { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; cursor: pointer; }
+.tp-guide input { width: 18px; height: 18px; accent-color: var(--forest); }
+.tp-q { text-align: center; padding: 4px 0 8px; }
+.tp-target { font-size: 34px; font-weight: 700; color: var(--forest); line-height: 1.25; word-break: keep-all; }
+.tp-meaning { font-size: 14px; margin-top: 2px; }
+.tp-explain { margin-top: 4px; color: #5A4632; word-break: keep-all; }
+.tp-meaning[hidden], .tp-explain[hidden] { display: none; }
+.tp-typed { min-height: 56px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--sage); background: var(--white); font-size: 28px; line-height: 1.3; }
+.tp-typed:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
+.tp-ph { font-size: 14px; color: var(--muted); }
+.tp-ch.ok { color: var(--ink); }
+.tp-ch.pending { color: var(--forest-2); }
+.tp-ch.bad { color: var(--bad); background: var(--bad-bg); border-radius: 6px; }
+.tp-ch.composing { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--fox); }
+.tp-caret { width: 2px; height: 1.1em; margin-left: 2px; background: var(--forest); animation: tp-blink 1s steps(1) infinite; }
+@keyframes tp-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tp-caret { animation: none; } }
+.tp-msg { min-height: 1.6em; margin: 6px 2px 0; text-align: center; color: var(--muted); }
+.tp-msg.ok { color: var(--ok); font-weight: 700; }
+.tp-msg.bad { color: var(--bad); }
+.tp-actions { justify-content: center; margin-top: 4px; }
+.tp-summary h2 { margin-top: 0; color: var(--forest); }
+.tp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; text-align: center; }
+.tp-stats > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 4px; border-radius: 12px; background: var(--cream); }
+.tp-stats .big { font-size: 24px; color: var(--forest); }
+@media (min-width: 900px) { body[data-route="typing"] main { max-width: 720px; } }
+/* 手機：練習卡壓縮高度，題目、輸入框、按鈕、整個鍵盤放進一個畫面（扣掉頂部狀態列與底部選單） */
+@media (max-width: 599px) {
+  .tp-card { padding: 6px 8px 8px; scroll-margin-top: 74px; }
+  .tp-head { margin-bottom: 0; }
+  .tp-q { padding: 0 0 4px; }
+  .tp-target { font-size: 28px; }
+  .tp-meaning, .tp-explain { margin-top: 0; }
+  .tp-typed { min-height: 46px; padding: 2px 10px; font-size: 24px; }
+  .tp-msg { margin-top: 3px; line-height: 1.5; min-height: 1.5em; }
+  .tp-actions { margin-top: 2px; }
+  .hkb { margin-top: 6px; padding: 6px; gap: 5px; }
+}
+@media (max-width: 599px) and (max-height: 700px) { .hkb { --hk-h: 44px; } }
