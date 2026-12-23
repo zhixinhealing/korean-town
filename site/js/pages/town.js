@@ -1,6 +1,7 @@
-// 小鎮首頁：可點選建築的像素小鎮地圖、小狐狸問候、今日任務、快速前往。
-// 手機版順序：今日一篇 → 小鎮時間 → 地圖 → 小鎮導覽（建築物清單，預設收合）→ 今日任務、快速前往。
-// 名牌只放招牌圖與名字；有待辦任務的建築加「！」，今天的新教材在書店加「★」。
+// 小鎮首頁：可拖曳的 RPG 地圖（V2）、學習夥伴問候、快速傳送、今日任務、快速前往。
+// 手機版順序：今日一篇 → 小鎮時間 → 地圖與快速傳送 → 今日任務 → 快速前往 → 小鎮導覽（建築物清單，預設收合）。
+// 地圖座標在 content/town-world.json，拖曳與走路在 core/town-world.js；圖片仍來自美術主題。
+// 名牌只放招牌圖與名字；「！」（今日任務）與「★」（今天的新教材）浮在建築上方，依實際狀態出現或消失。
 import { h, svg, ensureCss, confirmDialog, ICON } from '../core/ui.js';
 import { fetchJSON, getIndex, todayPick, THEMES, lessonStatus, STATUS_ZH, PUBLISH_HOUR, taipeiNow } from '../core/content.js';
 import * as art from '../core/art.js';
@@ -8,11 +9,10 @@ import * as store from '../core/store.js';
 import * as db from '../core/db.js';
 import { dueCount } from '../core/srs.js';
 import { lastBackupAt } from '../core/backup.js';
+import { createTownWorld } from '../core/town-world.js';
 import { today, timeOfDay, daysBetween, prettyDate } from '../core/date.js';
 
 const TIMES = [['auto', '自動'], ['morning', '早晨'], ['afternoon', '午後'], ['evening', '傍晚'], ['night', '夜晚']];
-
-const pct = (v, base) => `${(v / base) * 100}%`;
 
 function pickGreeting(items, period) {
   const pool = items.filter((g) => g.when === period || g.when === 'any');
@@ -30,12 +30,9 @@ function buildingIcon(kind) {
 
 export async function render({ app, query }) {
   ensureCss('css/town.css');
-  const [town, greetings, settings, idx] = await Promise.all([
-    fetchJSON('town.json'), fetchJSON('greetings.json'), store.getSettings(), getIndex()
+  const [town, world, greetings, settings, idx] = await Promise.all([
+    fetchJSON('town.json'), fetchJSON('town-world.json'), fetchJSON('greetings.json'), store.getSettings(), getIndex()
   ]);
-  const M = art.map();
-  const W = M.width, H = M.height;
-  const L = art.lighting();
   let period = settings.timeMode === 'auto' ? timeOfDay() : settings.timeMode;
 
   // ---- 備份提醒 ----
@@ -61,7 +58,8 @@ export async function render({ app, query }) {
   // ---- 小鎮時間切換 ----
   const timeBar = h('div', { class: 'timebar' }, h('span', { class: 'muted small' }, '小鎮時間'));
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '小鎮時間' });
-  const map = h('section', { class: `map t-${period}`, 'aria-label': '小鎮地圖', style: `aspect-ratio:${W}/${H}` });
+  const tw = createTownWorld({ world, period });
+  const map = tw.view;
   const drawSeg = (mode) => {
     seg.replaceChildren(...TIMES.map(([k, label]) => {
       const b = h('button', { type: 'button', class: 'seg-btn' + (mode === k ? ' on' : ''), 'aria-pressed': String(mode === k) }, label);
@@ -78,85 +76,62 @@ export async function render({ app, query }) {
   drawSeg(settings.timeMode);
   timeBar.append(seg);
 
-  // ---- 地圖（圖片、位置、點擊範圍都來自美術主題 theme.json） ----
-  map.style.background = M.background || '';
-  const sections = [];
-  let yy = 0;
-  for (const sec of M.sections) {
-    const img = h('img', { class: 'scene', src: art.mapUrl(sec), alt: '', decoding: 'async', style: `top:${pct(yy, H)};height:${pct(sec.h, H)}` });
-    sections.push({ sec, img });
-    map.append(img);
-    yy += sec.h;
-  }
-  const tint = h('div', { class: 'tint', 'aria-hidden': 'true' });
-  map.append(tint);
-  const glows = (L.glows || []).map(([x, y]) => h('div', { class: 'glow', 'aria-hidden': 'true', style: `left:${pct(x, W)};top:${pct(y, H)};width:${pct(L.glowSize || 80, W)};background:radial-gradient(circle, rgba(${L.glowColor || '255, 236, 170'}, .8), rgba(${L.glowColor || '255, 236, 170'}, 0) 70%)` }));
-  map.append(...glows);
-
+  // ---- 地圖（圖片與尺寸來自美術主題 theme.json，位置來自 town-world.json） ----
   const nightImgs = [];
-  const nameTags = {}; // 建築 id → 名牌（之後加上任務「！」與新教材「★」）
+  const marksOf = {}; // 建築 id → 浮在建築上方的標記（任務「！」與新教材「★」）
   const debug = query && query.debug === 'hit';
   for (const b of town.buildings) {
     const a = art.building(b.id);
-    if (!a) { console.warn(`美術主題沒有設定建築位置：${b.id}`); continue; }
+    const pl = world.buildings[b.id];
+    if (!a || !pl) { console.warn(`美術主題或地圖沒有設定建築位置：${b.id}`); continue; }
     const open = b.status === 'open';
     const href = open ? b.route : `#/coming/${b.id}`;
-    const hit = a.hit;
     const desc = `${b.ko} ${b.zh}：${b.desc}${open ? '' : '（施工中，即將開放）'}`;
-    // 建築圖片放在點擊範圍裡面，以點擊範圍為基準換算位置
-    const img = h('img', { class: 'bd-img' + (a.nightUrl ? ' has-night' : ''), src: a.srcUrl, alt: '', loading: 'lazy', decoding: 'async',
-      style: `left:${pct(a.x - hit.x, hit.w)};top:${pct(a.y - hit.y, hit.h)};width:${pct(a.w, hit.w)};height:${pct(a.h, hit.h)}` });
+    // 圖片以中心與底邊對齊；點擊範圍沿用主題原本的 hit（相對於圖片的位置不變）
+    const ox = pl.x - a.w / 2 - a.x, oy = pl.base - a.h - a.y, hit = a.hit;
+    const box = (r) => `left:${r.x + ox}px;top:${r.y + oy}px;width:${r.w}px;height:${r.h}px`;
+    const img = h('img', { class: 'bd-img' + (a.nightUrl ? ' has-night' : ''), src: a.srcUrl, alt: '', decoding: 'async', draggable: 'false',
+      style: `left:${a.x - hit.x}px;top:${a.y - hit.y}px;width:${a.w}px;height:${a.h}px` });
     if (a.nightUrl) nightImgs.push({ img, day: a.srcUrl, night: a.nightUrl });
-    map.append(h('a', { class: 'bd' + (open ? '' : ' soon') + (debug ? ' debug' : ''), href, 'aria-label': desc,
-      style: `left:${pct(hit.x, W)};top:${pct(hit.y, H)};width:${pct(hit.w, W)};height:${pct(hit.h, H)}` }, img));
+    tw.addPlace(b.id, { href, ko: b.ko, zh: b.zh });
+    tw.inner.append(h('a', { class: 'bd' + (open ? '' : ' soon') + (debug ? ' debug' : ''), href, 'data-b': b.id, 'aria-label': desc, draggable: 'false', style: box(hit) }, img));
     if (!open) {
       const sg = a.sign || { x: a.x + a.w * 0.72, y: a.y + a.h * 0.6, w: a.w * 0.25 };
-      map.append(h('img', { class: 'sign', src: art.signUrl(), alt: '', 'aria-hidden': 'true', style: `left:${pct(sg.x, W)};top:${pct(sg.y, H)};width:${pct(sg.w, W)}` }));
+      tw.inner.append(h('img', { class: 'sign', src: art.signUrl(), alt: '', 'aria-hidden': 'true', style: `left:${sg.x + ox}px;top:${sg.y + oy}px;width:${sg.w}px` }));
     }
-    // 名牌：預設在建築正下方置中，主題可用 label 指定位置
-    const lb = a.label || { x: a.x + a.w / 2, y: a.y + a.h + 2 };
-    // 名牌：招牌圖＋名字（功能簡介放在讀屏文字與下方的小鎮導覽，地圖上不再擠兩行）
+    // 名牌：招牌圖＋名字，顏色依建築不同（功能簡介放在讀屏文字與下方的小鎮導覽）
     const signEl = a.signIconUrl ? h('img', { class: 'nm-sign', src: a.signIconUrl, alt: '', decoding: 'async' }) : buildingIcon(b.id === 'cinema' ? 'film' : b.icon);
-    const nm = h('span', { class: 'nm nm-1', style: b.featured ? `border-color:${b.featured};box-shadow:0 2px 0 ${b.featured}` : null },
-      signEl, h('span', { class: 'nm-name' }, h('span', { lang: 'ko', class: 'nm-ko' }, b.ko), ' ', b.zh));
-    nameTags[b.id] = nm;
-    map.append(h('a', { class: 'bd-label', href, tabindex: '-1', 'aria-hidden': 'true', style: `left:${pct(lb.x, W)};top:${pct(lb.y, H)}` },
-      nm, open ? null : h('span', { class: 'soon-tag' }, '施工中・即將開放')));
+    tw.inner.append(h('a', { class: 'bd-label', href, 'data-b': b.id, tabindex: '-1', 'aria-hidden': 'true', draggable: 'false', style: `left:${pl.x}px;top:${pl.base - 22}px` },
+      h('span', { class: 'nm nm-1', style: `border-color:${pl.color};box-shadow:0 2px 0 ${pl.color}` },
+        signEl, h('span', { class: 'nm-name' }, h('span', { lang: 'ko', class: 'nm-ko' }, b.ko), ' ', b.zh)),
+      open ? null : h('span', { class: 'soon-tag' }, '施工中・即將開放')));
+    marksOf[b.id] = h('div', { class: 'bd-marks', 'data-marks': b.id, 'aria-hidden': 'true', style: `left:${pl.x}px;top:${pl.base - a.h - 4}px` });
+    tw.inner.append(marksOf[b.id]);
   }
 
-  // 時段光影：底圖有這個時段的版本（variants.morning／afternoon／evening／night）就換圖，
-  // 換圖的時段不再疊色、不畫路燈光暈；沒有就用白天底圖加上 CSS 疊色與路燈光暈。
-  // 建築目前只有夜晚版（variants.night）。
+  // 時段光影：地面換圖與疊色在 core/town-world.js；建築目前只有夜晚版（variants.night）
   function applyPeriod() {
-    map.className = `map t-${period}`;
-    const p = L[period] || { opacity: 0, glow: 0 };
-    const useNight = period === 'night';
-    let swapped = false;
-    for (const { sec, img } of sections) {
-      const v = sec.variants && sec.variants[period] ? period : null;
-      if (v) swapped = true;
-      img.src = art.mapUrl(sec, v);
-    }
-    for (const n of nightImgs) n.img.src = useNight ? n.night : n.day;
-    tint.style.background = p.tint || 'transparent';
-    tint.style.opacity = swapped ? 0 : (p.opacity || 0);
-    glows.forEach((g) => { g.style.opacity = swapped ? 0 : (p.glow || 0); });
+    tw.setPeriod(period);
+    for (const n of nightImgs) n.img.src = period === 'night' ? n.night : n.day;
   }
   applyPeriod();
 
-  // 小狐狸與問候
-  const FP = art.foxPlacement();
-  const foxEl = h('div', { class: 'map-fox', style: `left:${pct(FP.onMap.x, W)};top:${pct(FP.onMap.y, H)};width:${pct(FP.onMap.w, W)}` });
-  const bubble = h('div', { class: 'bubble', style: `left:${pct(FP.bubble.x, W)};top:${pct(FP.bubble.y, H)};width:${pct(FP.bubble.w, W)}` });
+  // 學習夥伴的問候：台詞依時間變化
   const wd = await store.weekDays();
   const drawBubble = () => {
     const g = pickGreeting(greetings.items, period);
-    const mood = period === 'night' ? 'sleepy' : wd >= 3 ? 'cheer' : g.mood;
-    foxEl.replaceChildren(art.foxEl(mood, 56));
-    bubble.replaceChildren(h('p', { class: 'bubble-ko', lang: 'ko' }, g.ko), h('p', { class: 'bubble-zh' }, g.zh));
+    tw.say(g.ko, g.zh, period === 'night' ? 'sleepy' : wd >= 3 ? 'cheer' : g.mood);
   };
   drawBubble();
-  map.append(foxEl, bubble);
+
+  // ---- 快速傳送：直接換位置，不走路 ----
+  const port = h('section', { class: 'teleport', 'aria-label': '快速傳送' },
+    h('p', { class: 'teleport-head' }, h('b', null, '快速傳送'), h('span', { class: 'muted small' }, '拖曳地圖逛小鎮，點建築走過去')),
+    h('div', { class: 'teleport-grid' }, ...town.buildings.filter((b) => marksOf[b.id]).map((b) => {
+      const btn = h('button', { type: 'button', class: 'port-btn', 'data-tp': b.id, 'aria-label': `傳送到${b.zh}` }, b.zh);
+      btn.addEventListener('click', () => tw.teleport(b.id));
+      return btn;
+    })));
 
   // ---- 今日任務 ----
   const t = today();
@@ -181,11 +156,10 @@ export async function render({ app, query }) {
   if (due && !reviewDone) marks.study = { task: true };
   if (todayLesson && pick.isToday && lessonStatus(progress.get(todayLesson.id)) === 'new') marks.bookstore = { ...(marks.bookstore || {}), fresh: true };
   for (const [id, m] of Object.entries(marks)) {
-    const nm = nameTags[id];
-    if (!nm) continue;
-    if (m.fresh) nm.append(h('span', { class: 'nm-mark nm-new' + (m.task ? '' : ' solo'), title: '今天的新教材' }, '★'));
-    if (m.task) nm.append(h('span', { class: 'nm-mark nm-task', title: '有今日任務' }, '!'));
-    const link = map.querySelector(`a.bd[href="${town.buildings.find((b) => b.id === id).route}"]`);
+    if (!marksOf[id]) continue;
+    if (m.fresh) marksOf[id].append(h('span', { class: 'mk mk-new', title: '今天的新教材' }, '★'));
+    if (m.task) marksOf[id].append(h('span', { class: 'mk mk-task', title: '有今日任務' }, '!'));
+    const link = map.querySelector(`a.bd[data-b="${id}"]`);
     if (link) link.setAttribute('aria-label', link.getAttribute('aria-label') + (m.fresh ? '（有今天的新教材）' : '') + (m.task ? '（有今日任務）' : ''));
   }
 
@@ -259,20 +233,17 @@ export async function render({ app, query }) {
     await store.saveSettings({ guideCollapsed: gCollapsed });
   });
   const guide = h('section', { class: 'card tasks guide', 'aria-label': '小鎮導覽' }, gToggle, gBody);
-  const intro = h('div', { class: 'town-intro' }, todayCard, guide);
+  const intro = h('div', { class: 'town-intro' }, todayCard);
 
-  // 手機：今日一篇 → 小鎮時間 → 地圖 → 小鎮導覽（地圖不再被導覽清單往下推）；電腦：今日一篇與導覽放在右側任務區最上方
-  const mapCol = h('div', { class: 'town-map-col' }, top, timeBar, map);
-  const side = h('div', { class: 'town-side' }, h('p', { class: 'muted small today-line' }, `今天是 ${prettyDate(t)}`), taskCard, quick);
-  const guideWrap = h('div', { class: 'town-intro town-guide-mobile' });
+  // 手機：今日一篇 → 小鎮時間 → 地圖 → 今日任務 → 快速前往 → 導覽；電腦：地圖放寬在左，今日一篇在右側最上方、導覽在最下方
+  const mapCol = h('div', { class: 'town-map-col' }, top, timeBar, map, port);
+  const side = h('div', { class: 'town-side' }, h('p', { class: 'muted small today-line' }, `今天是 ${prettyDate(t)}`), taskCard, quick, guide);
   const mql = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
-  const place = () => {
-    if (mql && mql.matches) { intro.append(todayCard, guide); side.prepend(intro); guideWrap.remove(); }
-    else { intro.replaceChildren(todayCard); mapCol.insertBefore(intro, timeBar); guideWrap.replaceChildren(guide); mapCol.append(guideWrap); }
-  };
+  const place = () => { if (mql && mql.matches) side.prepend(intro); else mapCol.insertBefore(intro, timeBar); };
   place();
   if (mql) mql.addEventListener ? mql.addEventListener('change', place) : mql.addListener(place);
   app.append(h('div', { class: 'town' }, mapCol, side));
+  tw.start();
 
   // ---- 第一次使用：詢問是否先做程度測試 ----
   const profile = await store.getProfile();
@@ -287,5 +258,5 @@ export async function render({ app, query }) {
       if (yes) location.hash = '#/placement';
     }, 300);
   }
-  return () => { if (mql) mql.removeEventListener ? mql.removeEventListener('change', place) : mql.removeListener(place); };
+  return () => { tw.destroy(); if (mql) mql.removeEventListener ? mql.removeEventListener('change', place) : mql.removeListener(place); };
 }
