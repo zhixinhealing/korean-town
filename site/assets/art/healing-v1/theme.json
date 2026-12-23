@@ -44,7 +44,8 @@
    },
    "variants": {
     "night": "buildings/bldg-bookstore-night.webp"
-   }
+   },
+   "signIcon": "items/item-study-book.webp"
   },
   "library": {
    "src": "buildings/bldg-library.webp",
@@ -69,7 +70,8 @@
    },
    "variants": {
     "night": "buildings/bldg-library-night.webp"
-   }
+   },
+   "signIcon": "icons/icon-vocabulary-cards.webp"
   },
   "study": {
    "src": "buildings/bldg-study.webp",
@@ -94,7 +96,8 @@
    },
    "variants": {
     "night": "buildings/bldg-study-night.webp"
-   }
+   },
+   "signIcon": "icons/icon-writing-practice.webp"
   },
   "cafe": {
    "src": "buildings/bldg-cafe.webp",
@@ -119,7 +122,8 @@
    },
    "variants": {
     "night": "buildings/bldg-cafe-night.webp"
-   }
+   },
+   "signIcon": "icons/icon-speech-bubble.webp"
   },
   "records": {
    "src": "buildings/bldg-records.webp",
@@ -144,7 +148,8 @@
    },
    "variants": {
     "night": "buildings/bldg-records-night.webp"
-   }
+   },
+   "signIcon": "icons/icon-headphones.webp"
   },
   "cinema": {
    "src": "buildings/bldg-cinema.webp",
@@ -194,7 +199,8 @@
    },
    "variants": {
     "night": "buildings/bldg-shop-night.webp"
-   }
+   },
+   "signIcon": "icons/icon-shop-bag.webp"
   },
   "adventure": {
    "src": "buildings/bldg-adventure.webp",
@@ -219,7 +225,8 @@
    },
    "variants": {
     "night": "buildings/bldg-adventure-night.webp"
-   }
+   },
+   "signIcon": "icons/icon-adventure-map.webp"
   },
   "home": {
    "src": "buildings/bldg-home.webp",
@@ -244,7 +251,8 @@
    },
    "variants": {
     "night": "buildings/bldg-home-night.webp"
-   }
+   },
+   "signIcon": "icons/icon-home.webp"
   },
   "rooftop": {
    "src": "buildings/bldg-rooftop.webp",
@@ -269,7 +277,8 @@
    },
    "variants": {
     "night": "buildings/bldg-rooftop-night.webp"
-   }
+   },
+   "signIcon": "items/item-practice-journal.webp"
   }
  },
  "fx": {},

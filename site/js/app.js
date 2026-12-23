@@ -50,6 +50,7 @@ route('study', () => import('./pages/study.js'), 'learn');
 route('review', () => import('./pages/review.js'), 'learn');
 route('mistakes', () => import('./pages/mistakes.js'), 'learn');
 route('placement', () => import('./pages/placement.js'), 'learn');
+route('typing', () => import('./pages/typing.js'), 'learn');
 route('learn', () => import('./pages/learn.js'), 'learn');
 route('games', () => import('./pages/games.js'), 'games');
 route('me', () => import('./pages/me.js'), 'me');

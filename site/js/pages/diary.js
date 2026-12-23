@@ -121,7 +121,7 @@ async function editor(app, id) {
 
   app.append(pageHeader(isNew ? '寫日記' : prettyDate(e.date), '일기', '#/diary'),
     h('div', { class: 'card' },
-      h('div', { class: 'row gap' }, h('div', { class: 'grow' }, field('日期', fields.date)), h('div', { class: 'grow' }, field('今日心情', fields.mood))),
+      h('div', { class: 'diary-meta' }, field('日期', fields.date), field('今日心情', fields.mood)),
       field('今日韓文日記', fields.ko, locked ? '已有修正版本，原始版本已鎖定保存' : null), field('中文原意', fields.zhIntent, '寫下想表達的意思，方便修正'),
       field('今日學到的表達', fields.learned), field('想使用的單字', fields.wantWords), field('想使用的文法', fields.wantGrammar), field('個人感想', fields.reflection),
       h('div', { class: 'row gap' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => { if (await save()) { if (isNew) location.hash = `#/diary/${encodeURIComponent(e.id)}`; } } }, '儲存'),

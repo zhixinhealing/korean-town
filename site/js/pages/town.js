@@ -1,4 +1,6 @@
 // 小鎮首頁：可點選建築的像素小鎮地圖、小狐狸問候、今日任務、快速前往。
+// 手機版順序：今日一篇 → 小鎮時間 → 地圖 → 小鎮導覽（建築物清單，預設收合）→ 今日任務、快速前往。
+// 名牌只放招牌圖與名字；有待辦任務的建築加「！」，今天的新教材在書店加「★」。
 import { h, svg, ensureCss, confirmDialog, ICON } from '../core/ui.js';
 import { fetchJSON, getIndex, todayPick, THEMES, lessonStatus, STATUS_ZH, PUBLISH_HOUR, taipeiNow } from '../core/content.js';
 import * as art from '../core/art.js';
@@ -21,6 +23,8 @@ function pickGreeting(items, period) {
 function buildingIcon(kind) {
   if (kind === 'note') return svg('<svg width="12" height="12" viewBox="0 0 6 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="1" height="4" fill="#B5715A"/><rect x="1" y="3" width="3" height="3" fill="#B5715A"/><rect x="4" y="0" width="2" height="1" fill="#B5715A"/></svg>');
   if (kind === 'flag') return svg('<svg width="12" height="12" viewBox="0 0 6 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="6" fill="#6E5641"/><rect x="2" y="0" width="4" height="3" fill="#D98B57"/></svg>');
+  // 電影院：主題沒有現成圖示，用像素膠卷（和底部導覽的像素圖示同一種畫法）
+  if (kind === 'film') return svg('<svg class="nm-sign" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="1" width="8" height="6" fill="#3A2E26"/><rect x="1" y="2" width="6" height="4" fill="#F2E3B0"/><rect x="1" y="1" width="1" height="1" fill="#FFF8EE"/><rect x="3" y="1" width="1" height="1" fill="#FFF8EE"/><rect x="5" y="1" width="1" height="1" fill="#FFF8EE"/><rect x="1" y="6" width="1" height="1" fill="#FFF8EE"/><rect x="3" y="6" width="1" height="1" fill="#FFF8EE"/><rect x="5" y="6" width="1" height="1" fill="#FFF8EE"/><rect x="3" y="3" width="1" height="2" fill="#B5715A"/><rect x="4" y="3.5" width="1" height="1" fill="#B5715A"/></svg>');
   return null;
 }
 
@@ -90,6 +94,7 @@ export async function render({ app, query }) {
   map.append(...glows);
 
   const nightImgs = [];
+  const nameTags = {}; // 建築 id → 名牌（之後加上任務「！」與新教材「★」）
   const debug = query && query.debug === 'hit';
   for (const b of town.buildings) {
     const a = art.building(b.id);
@@ -110,12 +115,13 @@ export async function render({ app, query }) {
     }
     // 名牌：預設在建築正下方置中，主題可用 label 指定位置
     const lb = a.label || { x: a.x + a.w / 2, y: a.y + a.h + 2 };
+    // 名牌：招牌圖＋名字（功能簡介放在讀屏文字與下方的小鎮導覽，地圖上不再擠兩行）
+    const signEl = a.signIconUrl ? h('img', { class: 'nm-sign', src: a.signIconUrl, alt: '', decoding: 'async' }) : buildingIcon(b.id === 'cinema' ? 'film' : b.icon);
+    const nm = h('span', { class: 'nm nm-1', style: b.featured ? `border-color:${b.featured};box-shadow:0 2px 0 ${b.featured}` : null },
+      signEl, h('span', { class: 'nm-name' }, h('span', { lang: 'ko', class: 'nm-ko' }, b.ko), ' ', b.zh));
+    nameTags[b.id] = nm;
     map.append(h('a', { class: 'bd-label', href, tabindex: '-1', 'aria-hidden': 'true', style: `left:${pct(lb.x, W)};top:${pct(lb.y, H)}` },
-      // 同一張兩行名牌：第一行建築名稱，第二行功能簡介
-      h('span', { class: 'nm' + (b.tag ? ' nm-2' : ''), style: b.featured ? `border-color:${b.featured};box-shadow:0 2px 0 ${b.featured}` : null },
-        h('span', { class: 'nm-name' }, buildingIcon(b.icon), b.icon ? ' ' : null, h('span', { lang: 'ko', class: 'nm-ko' }, b.ko), ' ', b.zh),
-        b.tag ? h('span', { class: 'nm-desc' }, b.tag) : null),
-      open ? null : h('span', { class: 'soon-tag' }, '施工中・即將開放')));
+      nm, open ? null : h('span', { class: 'soon-tag' }, '施工中・即將開放')));
   }
 
   // 時段光影：底圖有這個時段的版本（variants.morning／afternoon／evening／night）就換圖，
@@ -169,6 +175,20 @@ export async function render({ app, query }) {
   tasks.push({ label: due ? `複習 ${due} 個待複習項目` : (reviewDone ? '今日複習已完成' : '今天沒有待複習項目'), href: '#/review?mode=due', done: reviewDone || !due, reward: store.REWARDS.dailyReview.coins });
   const doneN = tasks.filter((x) => x.done).length;
 
+  // 地圖標記：書店有今日閱讀或文法練習沒完成、自習室有待複習 →「！」；今天的新教材還沒讀 →「★」
+  const marks = {};
+  if (todayLesson && tasks.slice(0, 2).some((x) => !x.done)) marks.bookstore = { task: true };
+  if (due && !reviewDone) marks.study = { task: true };
+  if (todayLesson && pick.isToday && lessonStatus(progress.get(todayLesson.id)) === 'new') marks.bookstore = { ...(marks.bookstore || {}), fresh: true };
+  for (const [id, m] of Object.entries(marks)) {
+    const nm = nameTags[id];
+    if (!nm) continue;
+    if (m.fresh) nm.append(h('span', { class: 'nm-mark nm-new' + (m.task ? '' : ' solo'), title: '今天的新教材' }, '★'));
+    if (m.task) nm.append(h('span', { class: 'nm-mark nm-task', title: '有今日任務' }, '!'));
+    const link = map.querySelector(`a.bd[href="${town.buildings.find((b) => b.id === id).route}"]`);
+    if (link) link.setAttribute('aria-label', link.getAttribute('aria-label') + (m.fresh ? '（有今天的新教材）' : '') + (m.task ? '（有今日任務）' : ''));
+  }
+
   let collapsed = settings.tasksCollapsed;
   const taskBody = h('div', { class: 'task-list', id: 'task-list' });
   for (const x of tasks) {
@@ -215,8 +235,8 @@ export async function render({ app, query }) {
         h('a', { class: 'btn btn-ghost', href: '#/bookstore' }, '所有教材'))
     ] : h('p', { class: 'muted' }, '還沒有教材。'));
 
-  // ---- 第一次來？小鎮怎麼逛（首次展開，之後記住收合狀態）----
-  let gCollapsed = settings.guideCollapsed === true;
+  // ---- 第一次來？小鎮怎麼逛（建築物清單：預設收合，使用者展開後記住）----
+  let gCollapsed = settings.guideCollapsed !== false;
   const gBody = h('div', { class: 'guide-body', id: 'guide-body' });
   const byId = Object.fromEntries(town.buildings.map((b) => [b.id, b]));
   gBody.append(
@@ -241,11 +261,15 @@ export async function render({ app, query }) {
   const guide = h('section', { class: 'card tasks guide', 'aria-label': '小鎮導覽' }, gToggle, gBody);
   const intro = h('div', { class: 'town-intro' }, todayCard, guide);
 
-  // 手機：今日一篇與導覽放在時間切換列和地圖之前；電腦：放在右側任務區最上方
+  // 手機：今日一篇 → 小鎮時間 → 地圖 → 小鎮導覽（地圖不再被導覽清單往下推）；電腦：今日一篇與導覽放在右側任務區最上方
   const mapCol = h('div', { class: 'town-map-col' }, top, timeBar, map);
   const side = h('div', { class: 'town-side' }, h('p', { class: 'muted small today-line' }, `今天是 ${prettyDate(t)}`), taskCard, quick);
+  const guideWrap = h('div', { class: 'town-intro town-guide-mobile' });
   const mql = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
-  const place = () => { if (mql && mql.matches) side.prepend(intro); else mapCol.insertBefore(intro, timeBar); };
+  const place = () => {
+    if (mql && mql.matches) { intro.append(todayCard, guide); side.prepend(intro); guideWrap.remove(); }
+    else { intro.replaceChildren(todayCard); mapCol.insertBefore(intro, timeBar); guideWrap.replaceChildren(guide); mapCol.append(guideWrap); }
+  };
   place();
   if (mql) mql.addEventListener ? mql.addEventListener('change', place) : mql.addListener(place);
   app.append(h('div', { class: 'town' }, mapCol, side));
