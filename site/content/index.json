@@ -5,6 +5,17 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-23",
+   "date": "2026-12-23",
+   "theme": "daily",
+   "topic": "點餐",
+   "level": "初級",
+   "minutes": 6,
+   "titleKo": "식당에서 점심을 먹어요",
+   "titleZh": "在餐廳吃午餐",
+   "file": "lessons/2026-12/2026-12-23.json"
+  },
+  {
    "id": "2026-12-22",
    "date": "2026-12-22",
    "theme": "news",
