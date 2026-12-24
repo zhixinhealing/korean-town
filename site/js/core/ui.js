@@ -73,11 +73,16 @@ export function confirmDialog({ title, message, confirmText = '確定', cancelTe
   });
 }
 
+// 回傳 Promise：樣式載入完成（或失敗、最多 8 秒）時完成。需要量畫面大小的頁面要等它。
+const cssReady = new Map();
 export function ensureCss(href) {
-  if (document.querySelector(`link[data-css="${href}"]`)) return;
+  if (cssReady.has(href)) return cssReady.get(href);
   const l = document.createElement('link');
   l.rel = 'stylesheet'; l.href = href; l.dataset.css = href;
+  const p = new Promise((res) => { l.onload = l.onerror = () => res(); setTimeout(res, 8000); });
+  cssReady.set(href, p);
   document.head.appendChild(l);
+  return p;
 }
 
 export async function download(filename, text, mime = 'application/json') {

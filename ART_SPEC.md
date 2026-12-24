@@ -106,6 +106,7 @@ GPT 會一次提供 ZIP 素材包、檔案目錄與整合說明，Claude 收到�
 ### 整合紀錄：小鎮日夜底圖（2026-12-08）
 
 - `art-source/healing-v1/map/map-town-day.png`、`map-town-night.png`（1170×3900，RGB）→ `site/assets/art/healing-v1/map/map-town-day.webp`（約 330 KB）、`map-town-night.webp`（約 170 KB）。
+- （2026-12-24 起這三張地圖 WebP 與 `map.sections` 已從網站移除，地圖改用 V3；原圖保留。）
 - `theme.json`：`map.sections[0].src` 為白天、`variants.night` 為夜晚；座標仍以 390×1300 為單位，**十棟建築、點擊範圍、名牌、學習夥伴位置完全沿用**。
 - 夜晚時換成夜晚底圖，並關閉程式疊色與路燈光暈；早晨、傍晚仍用疊色。
 - 夜晚底圖修正版（2026-12-08）：廣場四盞燈籠改為各自的光暈（原本是兩條直向光帶），上下道路稍微提亮；與白天底圖構圖比對無位移。

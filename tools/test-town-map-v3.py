@@ -40,6 +40,12 @@ ok('自動模式：四季各用自己的底圖',['04-15 spring','07-15 summer','
  if(formal){const lit=['spring','summer','autumn','winter'].flatMap(s=>[A.townGround(o.split('-')[0],s,'afternoon',null),A.townGround(o.split('-')[0],s,'afternoon','christmas')]).filter(g=>g&&g.map===o);let bad=[];for(const g of lit){const i=new Image();i.src=g.url;await i.decode().catch(()=>bad.push(g.url));if(Math.abs(i.naturalWidth/i.naturalHeight/(L.width/L.height)-1)>.02)bad.push(g.url)}ok(o+'：正式底圖都讀得到、比例和座標一致',lit.length&&!bad.length,bad)}}
 return R"""
 
+_get = kt.H.do_GET
+def do_GET(self):  # 模擬樣式檔晚到
+    if "town-map.css" in self.path and self.headers.get("User-Agent") == "kt-slow-css": time.sleep(2.5)
+    _get(self)
+kt.H.do_GET = do_GET
+
 
 def run(job):
     w, part = job
@@ -51,7 +57,8 @@ def run(job):
     look = lambda **kw: g.js(f"const s=await import('/js/core/store.js');await s.saveSettings({json.dumps(kw)})")
     def load(path="/#/map"):
         g.cmd("Page.navigate", url="about:blank"); g.cmd("Page.navigate", url=kt.BASE + path)
-        if not g.until(READY, 14): raise RuntimeError(f"地圖 14 秒內沒準備好：{g.js('return [location.hash,document.body.innerText.slice(0,200),[...document.querySelectorAll(\"a.tm-bd\")].length,document.querySelector(\".tm-ground\")?.dataset.period,window.__errs]')}")
+        why = 'return [location.hash,document.body.innerText.slice(0,200),[...document.querySelectorAll(\"a.tm-bd\")].length,document.querySelector(\".tm-ground\")?.dataset.period,window.__errs]'  # 舊版 Python 的 f-string 裡不能有反斜線
+        if not g.until(READY, 14): raise RuntimeError(f"地圖 14 秒內沒準備好：{g.js(why)}")
     def tap(sel):
         x, y = g.js(f"const e=document.querySelector({json.dumps(sel)});if(e.closest('.tm-panel'))e.scrollIntoView({{block:'center'}});const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]")
         if touch: g.tap(x, y)
@@ -74,7 +81,7 @@ def run(job):
             ok("首頁沒有水平溢出", g.js("return document.documentElement.scrollWidth<=innerWidth")); shot("home")
             # 首頁橫幅：跟著地圖的季節、節日與時間
             home = lambda js="": (g.js(js + ";location.hash='#/study';await new Promise(r=>setTimeout(r,500));location.hash='#/'"), g.until("document.querySelector('.town-enter')&&document.querySelector('.guide')", 8), time.sleep(.3))
-            pic = lambda name: g.until(f"document.querySelector('.te-banner img')?.src.includes('{name}')&&document.querySelector('.te-banner img').naturalWidth>1000", 6)
+            pic = lambda name: g.until(f"document.querySelector('.te-banner img')?.src.includes('{name}')&&document.querySelector('.te-banner img').naturalWidth>300", 6)
             for sid, zh in (("spring", "春"), ("summer", "夏"), ("autumn", "秋"), ("winter", "冬")):
                 look(mapSeason=sid, mapHoliday="off", timeMode="afternoon"); home()
                 ok(f"首頁橫幅：{zh}天顯示{zh}的圖，不再疊夥伴", pic(f"banner-{sid}.webp") and g.js(f"const e=document.querySelector('.town-enter'),r=e.querySelector('.te-banner').getBoundingClientRect();return !e.querySelector('.te-hero')&&e.innerText.includes('{zh}天的小鎮')&&e.getAttribute('aria-label').includes('{zh}天')&&r.height>=120&&r.height<=380&&Math.abs(r.width-e.clientWidth)<=1&&r.right<=innerWidth&&getComputedStyle(e.querySelector('.te-tint')).opacity==='0'"))
@@ -85,6 +92,11 @@ def run(job):
             ok("首頁橫幅：聖誕節顯示聖誕版", pic("banner-winter-christmas.webp") and g.js("return document.querySelector('.town-enter').innerText.includes('聖誕節限定')")); g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot("home-christmas")
             look(timeMode="night"); home(); pic("banner-winter-christmas.webp"); g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot("home-christmas-night")
             look(mapHoliday="newyear", timeMode="afternoon"); home(); ok("首頁橫幅：其他節日用當季的圖", pic("banner-winter.webp"))
+            look(mapHoliday="christmas"); home()
+            ok("首頁不下載地圖底圖；橫幅大小符合螢幕", pic("banner-winter-christmas.webp") and not g.js("return performance.getEntriesByType('resource').some(e=>/map\\/v3\\/|map-town/.test(e.name))") and g.js("const i=document.querySelector('.te-banner img');return i.currentSrc.includes('-s.webp')") == (w != 768), g.js("return [document.querySelector('.te-banner img').currentSrc,devicePixelRatio]"))
+            WIN = "[...document.querySelectorAll('.guide-card img')].map(i=>i.getAttribute('src'))"
+            ok("冬天：導覽清單十棟都用冬版外觀", g.js(f"const a={WIN};return a.length===10&&a.every(u=>u.includes('buildings/v3/')&&u.includes('-winter.webp'))"), g.js(f"return {WIN}"))
+            look(mapSeason="spring"); home(); ok("春天：導覽清單維持原本外觀", g.js(f"const a={WIN};return a.length===10&&a.every(u=>!u.includes('-winter'))")); look(mapSeason="winter")
             look(mapHoliday="christmas"); home(slotb % "delete b.winter;delete b['winter-christmas']"); ok("首頁橫幅：沒有登記圖時沿用原本的建築小場景", g.js("const s=document.querySelector('.te-scene');return !s.classList.contains('te-banner')&&s.querySelectorAll('img').length>=3&&!!s.querySelector('.te-hero')")); g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot("home-temp")
             look(mapHoliday="off"); home(slotb % "b.winter='map/banner/none.webp'"); ok("首頁橫幅：圖讀不到時退回建築小場景，入口仍可用", g.until("!document.querySelector('.te-banner')&&document.querySelectorAll('.te-scene img').length>=3", 6))
             ok("首頁橫幅：各季節都沒有水平溢出", g.js("return document.documentElement.scrollWidth<=innerWidth"))
@@ -95,6 +107,8 @@ def run(job):
             if touch: g.tap(x, y)
             else: g.mouse("mouseMoved", x, y, buttons=0, button="none"); g.mouse("mousePressed", x, y); g.mouse("mouseReleased", x, y, buttons=0)
             ok("點橫幅圖片可以進入地圖", g.until("location.hash==='#/map'&&" + READY, 12))
+            ok("首頁操作後學習資料完全沒變", g.js(v2.DUMP) == before); ok("首頁全程沒有程式錯誤", not g.js("return __errs.length"), g.js("return __errs"))
+        elif part == 3:
             g.js("sessionStorage.removeItem('kt:map-spot')"); look(mapSeason="winter", mapHoliday="christmas", timeMode="auto")
             g.cmd("Page.navigate", url="about:blank"); g.cmd("Page.navigate", url=kt.BASE + "/#/"); g.until("document.querySelector('.town-enter')&&document.querySelector('.guide')", 12)
             g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); tap(".te-go"); ok("點入口進入全螢幕地圖", g.until("location.hash==='#/map'&&" + READY, 12))
@@ -102,10 +116,15 @@ def run(job):
             ok("版面正確：" + ("直立、可上下拖曳" if touch else "橫式、左右拖曳"), g.js("return document.querySelector('.tm-ground').dataset.layout") == lay and (s["mt"] > 150 if touch else s["ml"] > 300 and s["mt"] <= 2), s)
             ok("剛進地圖：夥伴與泡泡完整在畫面內", all(0 <= b[0] and b[2] <= w and 0 <= b[1] and b[3] <= h for b in (s["hero"], s["bub"])), s)
             ok("用 M 的正式底圖；圖裡沒畫的四棟疊上插畫，都載入", g.js("const i=[...document.querySelectorAll('img.tm-pic')],G=document.querySelector('.tm-ground');return G.dataset.art==='image'&&G.dataset.map===%s&&i.length===4&&i.every(x=>x.naturalWidth>0)&&document.querySelectorAll('a.tm-bd.painted').length===7" % json.dumps(key)))
+            PICS = "return [...document.querySelectorAll('img.tm-pic')].map(i=>i.getAttribute('src'))"
+            ok("聖誕節：疊上的四棟都用冬版", all("-winter.webp" in u for u in g.js(PICS)), g.js(PICS))
             ok("點擊範圍至少 48px、名牌小於 32px 高且在底圖內", g.js("const w=document.querySelector('.tm-world').getBoundingClientRect();return [...document.querySelectorAll('a.tm-bd,.tm-btn,.tm-back')].every(a=>a.offsetWidth>=48&&a.offsetHeight>=48)&&[...document.querySelectorAll('.tm-label')].every(a=>{const b=a.getBoundingClientRect();return b.height<32&&b.left>=w.left&&b.right<=w.right})"))
             look(mapSeason="winter", mapHoliday="off"); load()
             # 四季都有正式圖：拿掉登記，模擬沒有圖
             ok("一般冬天：用沒有聖誕裝飾的底圖", g.js("const G=document.querySelector('.tm-ground');return G.dataset.map==='%s-art'&&G.querySelector('img').src.includes('%s-winter.webp')" % (lay, lay))); shot("winter-plain")
+            ok("一般冬天：疊上的四棟都用冬版", len(g.js(PICS)) == 4 and all("-winter.webp" in u for u in g.js(PICS)), g.js(PICS))
+            pick("小鎮時間", "night", cls("t-night")); ok("冬天夜晚：仍是冬版，並調暗", all("-winter.webp" in u for u in g.js(PICS)) and "brightness" in g.js("return getComputedStyle(document.querySelector('img.tm-pic')).filter"), g.js(PICS)); shot("winter-night")
+            pick("季節", "spring", cls("s-spring")); ok("換到春天夜晚：四棟回到原本的夜晚插畫", all("-winter" not in u and "-night" in u for u in g.js(PICS)), g.js(PICS)); look(mapSeason="winter", mapHoliday="off", timeMode="auto"); load()
             g.js("const A=await import('/js/core/art.js');A.art().theme.townV3.ground={};location.hash='#/study';await new Promise(r=>setTimeout(r,400));location.hash='#/map'"); g.until(READY + "&&document.querySelector('.tm-ground').dataset.art==='temp'", 9)
             ok("還沒有正式圖的季節：用暫用底圖與原本的座標", g.js("const G=document.querySelector('.tm-ground');return G.dataset.art==='temp'&&G.dataset.map===G.dataset.layout&&document.querySelectorAll('img.tm-pic').length===10&&!!document.querySelector('a.tm-bd[data-b=university] .campus')"))
             ok("暫用底圖畫滿、沒有空白", g.js("const c=document.querySelector('.tm-ground canvas'),x=c.getContext('2d');for(let i=1;i<20;i++)for(let j=1;j<20;j++)if(x.getImageData(c.width*i/20|0,c.height*j/20|0,1,1).data[3]!==255)return false;return c.width*c.height<=9.1e6")); shot("temp"); look(mapSeason="winter", mapHoliday="christmas"); load()
@@ -137,6 +156,10 @@ def run(job):
             g.js("location.hash='#/study'"); g.until("document.querySelector('.page-head .back')"); ok("從首頁進的頁面，返回鍵仍回首頁", g.js("return document.querySelector('.back').getAttribute('href')") == "#/")
             after = g.js(v2.DUMP); ok("地圖操作後學習資料完全沒變", after == before, (before[:150], after[:150]))
             ok("全程沒有程式錯誤", not g.js("return __errs.length"), g.js("return __errs"))
+            # 網路慢、樣式檔比程式晚到時直接開地圖，也不能壞掉
+            g.cmd("Network.enable"); g.cmd("Network.setCacheDisabled", cacheDisabled=True); g.cmd("Network.setUserAgentOverride", userAgent="kt-slow-css")
+            g.cmd("Page.navigate", url="about:blank"); g.cmd("Page.navigate", url=kt.BASE + "/#/map")
+            ok("樣式檔晚 2.5 秒才到：地圖仍正常顯示", g.until(READY, 14) and not g.js("return !!document.querySelector('.error-card')"), g.js("return document.querySelector('#app').innerText.slice(0,120)"))
         else:
             load(); bad = []
             for b in TOWN:
@@ -164,7 +187,7 @@ def run(job):
             lines = []
             for v in ("morning", "afternoon", "evening", "night"): pick("小鎮時間", v, f"document.querySelector('.tm-ground').dataset.period==='{v}'"); lines.append(st()["text"])
             ok("四個時段台詞都不同", len(set(lines)) == 4, lines); time.sleep(.6)
-            ok("夜晚：建築換夜晚圖、星月與燈光亮起", g.js("const o=(s)=>Number(getComputedStyle(document.querySelector(s)).opacity);return o('.tm-sky')===1&&o('.tm-glows')===1&&[...document.querySelectorAll('img.tm-pic')].length>=4&&[...document.querySelectorAll('img.tm-pic')].every(i=>i.src.includes('-night'))"))
+            ok("冬天夜晚：建築用調暗的冬版、星月與燈光亮起", g.js("const o=(s)=>Number(getComputedStyle(document.querySelector(s)).opacity);return o('.tm-sky')===1&&o('.tm-glows')===1&&[...document.querySelectorAll('img.tm-pic')].length>=4&&[...document.querySelectorAll('img.tm-pic')].every(i=>i.src.includes('-winter')&&getComputedStyle(i).filter.includes('brightness'))"))
             pick("節日限定", "christmas", cls("f-christmas")); g.js("document.querySelector('.tp-close').click()"); shot("night-winter-christmas")
             load(); ok("季節、節日、時間重開後都記住", g.until(f"{cls('s-winter')}&&{cls('f-christmas')}&&{cls('t-night')}", 3))
             g.js("location.hash='#/'"); g.until("document.querySelector('.town-enter')"); ok("首頁入口跟著季節與時間", g.js("const c=document.querySelector('.town-enter').classList;return c.contains('s-winter')&&c.contains('t-night')")); back()
@@ -199,7 +222,7 @@ def run(job):
             # M 供圖插槽：用現有圖片假裝是正式底圖，確認放檔名就會換；圖壞掉會退回暫用版
             slot = "const A=await import('/js/core/art.js'),t=A.art().theme;t.townV3.ground.%s={winter:'%s'};t.townV3.buildings={university:{winter:'buildings/bldg-library.webp'},cafe:{winter:'buildings/bldg-shop.webp'}};location.hash='#/study';await new Promise(r=>setTimeout(r,400));location.hash='#/map'"
             g.js("const s=await import('/js/core/store.js');await s.saveSettings({timeMode:'afternoon'})"); load()
-            g.js(slot % (lay, "map/map-town-day.webp")); ok("圖檔插槽：底圖、大學城、建築都換成指定圖片", g.until(READY + "&&document.querySelector('.tm-ground').dataset.art==='image'&&document.querySelector('[data-b=university] img.tm-pic')?.src.includes('library')&&document.querySelector('a[data-b=cafe] img.tm-pic').src.includes('shop')", 6))
+            g.js(slot % (lay, "map/v3/portrait-spring.webp")); ok("圖檔插槽：底圖、大學城、建築都換成指定圖片", g.until(READY + "&&document.querySelector('.tm-ground').dataset.art==='image'&&document.querySelector('[data-b=university] img.tm-pic')?.src.includes('library')&&document.querySelector('a[data-b=cafe] img.tm-pic').src.includes('shop')", 6))
             g.js(slot % (lay, "map/none.webp")); ok("底圖讀不到：退回暫用底圖，地圖照常使用", g.until(READY + "&&document.querySelector('.tm-ground').dataset.art==='temp'", 9))
     except Exception as e: ok("測試程式中斷", False, repr(e))
     finally: g.close()
@@ -208,7 +231,7 @@ def run(job):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(8) as ex: res = list(ex.map(run, [(w, p) for w in kt.WIDTHS for p in (1, 2)]))
+    with ThreadPoolExecutor(8) as ex: res = list(ex.map(run, [(w, p) for w in kt.WIDTHS for p in (1, 2, 3)]))
     for r in res:
         print(f"{r['width']:>5} {r['input']} 第 {r['part']} 段  {r['pass']}／{r['total']}")
         for f in r["fail"]: print("    ✗", f["n"], f["i"])

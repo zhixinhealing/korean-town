@@ -1,3 +1,4 @@
+// ⚠ V2 地圖，已停用（V3 用 town-map.js）。它用的底圖 map-town-*.webp 與 theme.json 的 map.sections／ground 已移除，要用請從 git 紀錄 d1a1de5 取回。
 // （已停用：V3 起改用 core/town-map.js；檔案保留供對照）
 // RPG 地圖 V2：可拖曳的大地圖、學習夥伴沿著路走到建築門口、地圖跟著置中、快速傳送。
 // 只負責畫面與移動；任務、教材、獎勵都在 pages/town.js。

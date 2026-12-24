@@ -18,10 +18,10 @@ async function getJSON(path) {
 
 // 依設定載入主題；指定的主題壞掉或不存在時，退回預設主題
 export async function loadArt(preferred) {
-  const registry = await getJSON(ROOT + 'themes.json');
+  // 清單與暫用素材同時下載，少等一趟網路
+  const [registry, fallback] = await Promise.all([getJSON(ROOT + 'themes.json'), getJSON(`${ROOT}${FALLBACK}/theme.json`)]);
   const ids = registry.themes.map((t) => t.id);
   const wanted = preferred && ids.includes(preferred) ? preferred : registry.default;
-  const fallback = await getJSON(`${ROOT}${FALLBACK}/theme.json`);
   let theme = fallback;
   if (wanted !== FALLBACK) {
     try { theme = await getJSON(`${ROOT}${wanted}/theme.json`); } catch (e) { console.warn('美術主題載入失敗，改用暫用素材：', e); }
@@ -83,9 +83,12 @@ export function townGround(layout, season, period, holiday) {
   return g && { ...g, map: map[g.url] };
 }
 // 首頁小鎮入口的橫幅：theme.json 的 townV3.banner，鍵的寫法與底圖相同（季節、季節-night、季節-節日）。沒有圖時回傳 null。
+// 值可以是檔名，或 { src, w, small, smallW }：有小張時回傳 srcset，手機只下載小張。
 export function townBanner(season, period, holiday) {
-  const slot = state.theme.townV3 && state.theme.townV3.banner;
-  return (holiday && seasonal(slot, `${season}-${holiday}`, period)) || seasonal(slot, season, period);
+  const all = (state.theme.townV3 && state.theme.townV3.banner) || {}, src = {}, set = {};
+  for (const [n, x] of Object.entries(all)) { src[n] = x.src || x; if (x.small) set[url(state.theme, x.src)] = `${url(state.theme, x.small)} ${x.smallW}w, ${url(state.theme, x.src)} ${x.w}w`; }
+  const b = (holiday && seasonal(src, `${season}-${holiday}`, period)) || seasonal(src, season, period);
+  return b && (set[b.url] ? { ...b, srcset: set[b.url] } : b);
 }
 export function townBuilding(id, season, period) {
   const v = state.theme.townV3, own = seasonal(v && v.buildings && v.buildings[id], season, period);

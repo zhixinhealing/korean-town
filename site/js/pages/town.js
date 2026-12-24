@@ -1,7 +1,7 @@
 // 首頁：今日一篇、全螢幕小鎮地圖的入口、今日任務、快速前往、小鎮導覽。
 // 地圖從 2026-12-24 的 V3 起是獨立的全螢幕頁（pages/map.js，#/map）；季節與時間也在那裡切換。
 import { h, svg, ensureCss, confirmDialog, setFromMap, ICON } from '../core/ui.js';
-import { fetchJSON, THEMES, lessonStatus, STATUS_ZH, PUBLISH_HOUR, taipeiNow } from '../core/content.js';
+import { fetchJSON, getIndex, THEMES, lessonStatus, STATUS_ZH, PUBLISH_HOUR, taipeiNow } from '../core/content.js';
 import * as art from '../core/art.js';
 import * as store from '../core/store.js';
 import { lastBackupAt } from '../core/backup.js';
@@ -12,7 +12,7 @@ import { today, timeOfDay, daysBetween, prettyDate } from '../core/date.js';
 export async function render({ app }) {
   ensureCss('css/town.css');
   setFromMap(false);
-  const [town, settings] = await Promise.all([fetchJSON('town.json'), store.getSettings()]);
+  const [town, settings] = await Promise.all([fetchJSON('town.json'), store.getSettings(), getIndex()]);
 
   // ---- 備份提醒 ----
   const top = h('div', { class: 'town-top' });
@@ -49,6 +49,9 @@ export async function render({ app }) {
     const img = h('img', { alt: '', decoding: 'async' });
     const box = h('span', { class: 'te-scene te-banner', 'aria-hidden': 'true' }, img, h('span', { class: 'te-tint', style: `background:${light.tint || 'transparent'};opacity:${light.opacity || 0}` }));
     img.addEventListener('error', () => box.replaceWith(plainScene()), { once: true });
+    // 手機用小張；左右各留白約 16px
+    if (b.srcset) { img.sizes = '(min-width: 900px) 60vw, 100vw'; img.srcset = b.srcset; }
+    img.fetchPriority = 'high';
     img.src = b.url;
     return box;
   };
@@ -113,9 +116,9 @@ export async function render({ app }) {
       h('a', { class: 'gq', href: '#/records' }, h('b', null, '想輕鬆聽歌'), h('span', null, '→ 唱片行')),
       h('a', { class: 'gq', href: '#/study' }, h('b', null, '想複習'), h('span', null, '→ 自習室'))),
     h('div', { class: 'guide-grid' }, ...(town.guideOrder || town.buildings.map((b) => b.id)).map((id) => byId[id]).filter(Boolean).map((b) => {
-      const a = art.building(b.id);
+      const a = art.townBuilding(b.id, look.season, 'afternoon'); // 冬天用冬版外觀
       return h('a', { class: 'guide-card', href: b.status === 'open' ? b.route : `#/coming/${b.id}` },
-        a ? h('img', { src: a.srcUrl, alt: '', loading: 'lazy' }) : null,
+        a ? h('img', { src: a.url, alt: '', loading: 'lazy' }) : null,
         h('span', { class: 'gc-text' }, h('b', null, b.zh, ' ', h('span', { lang: 'ko', class: 'muted small' }, b.ko)), h('span', { class: 'small' }, b.guide || b.desc)));
     })));
   gBody.hidden = gCollapsed;

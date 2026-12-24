@@ -1,87 +1,127 @@
 {
  "id": "healing-v1",
  "name": "韓系療癒像素 v1",
- "version": 11,
+ "version": 12,
  "note": "GPT 製作的正式美術（2026-12-08）：小鎮日夜底圖、十棟建築、雙角色 20 張、店員 8 位、十個室內場景與小屋空房間、冒險地圖、家具裝飾道具、介面圖示。小鎮沿用原有建築與點擊座標（390×1300 座標）。十棟建築夜晚版已提供（與白天圖逐像素相同透明度、相同裁切範圍）。韓屋風格素材保存在 art-source，不屬於本主題。",
  "rendering": "smooth",
  "map": {
   "width": 390,
   "height": 1300,
   "background": "#C1C882",
-  "note": "正式地圖 1170×3900（3:10），座標仍以 390×1300 為單位（×3 即為原圖像素）。",
-  "sections": [
-   {
-    "src": "map/map-town-day.webp",
-    "h": 1300,
-    "variants": {
-     "afternoon": "map/map-town-afternoon.webp",
-     "night": "map/map-town-night.webp"
-    }
-   }
-  ],
-  "ground": {
-   "note": "RPG 地圖 V2 的地面：從上面同一張底圖裁切（s＝來源 x,y,w,h，390×1300 單位；d＝世界座標 x,y,w,h）。repeat 會沿 x／y 鏡射接續，避免接縫；flip 左右鏡射；soft 邊緣漸淡（草地上的花叢）。依序往上疊。",
-   "patches": [
-    { "s": [3, 84, 175, 168], "d": [0, 0, 1200, 1090], "repeat": true },
-    { "s": [3, 1, 172, 54], "d": [0, 0, 1200, 54], "repeat": true },
-    { "s": [3, 1, 172, 54], "d": [0, 1036, 1200, 54], "repeat": true },
-    { "s": [3, 56, 172, 24], "d": [0, 280, 1200, 24], "repeat": true },
-    { "s": [3, 56, 172, 24], "d": [0, 570, 1200, 24], "repeat": true },
-    { "s": [3, 56, 172, 24], "d": [0, 957, 1200, 24], "repeat": true },
-    { "s": [181, 84, 28, 168], "d": [291, 0, 28, 1090], "repeat": true },
-    { "s": [181, 84, 28, 168], "d": [881, 0, 28, 1090], "repeat": true },
-    { "s": [181, 84, 28, 168], "d": [586, 730, 28, 227], "repeat": true },
-    { "s": [134, 480, 22, 140], "d": [319, 594, 22, 140] },
-    { "s": [46, 480, 110, 140], "d": [341, 594, 110, 140], "flip": true },
-    { "s": [234, 480, 110, 140], "d": [749, 594, 110, 140], "flip": true },
-    { "s": [234, 480, 22, 140], "d": [859, 594, 22, 140] },
-    { "s": [46, 480, 298, 140], "d": [451, 594, 298, 140] },
-    { "s": [328, 0, 62, 54], "d": [338, 60, 120, 104], "soft": true },
-    { "s": [228, 4, 54, 28], "d": [470, 205, 92, 48], "soft": true, "flip": true },
-    { "s": [328, 0, 62, 54], "d": [742, 64, 120, 104], "soft": true, "flip": true },
-    { "s": [228, 4, 54, 28], "d": [668, 30, 92, 48], "soft": true },
-    { "s": [14, 32, 48, 24], "d": [812, 214, 70, 40], "soft": true },
-    { "s": [228, 4, 54, 28], "d": [30, 30, 92, 48], "soft": true },
-    { "s": [14, 32, 48, 24], "d": [1100, 40, 84, 42], "soft": true, "flip": true },
-    { "s": [228, 4, 54, 28], "d": [338, 330, 92, 48], "soft": true },
-    { "s": [328, 0, 62, 54], "d": [356, 440, 120, 104], "soft": true, "flip": true },
-    { "s": [328, 0, 62, 54], "d": [734, 430, 120, 104], "soft": true },
-    { "s": [228, 4, 54, 28], "d": [760, 330, 92, 48], "soft": true, "flip": true },
-    { "s": [328, 0, 62, 54], "d": [24, 615, 130, 113], "soft": true, "flip": true },
-    { "s": [228, 4, 54, 28], "d": [170, 660, 100, 52], "soft": true },
-    { "s": [328, 0, 62, 54], "d": [1050, 615, 130, 113], "soft": true },
-    { "s": [228, 4, 54, 28], "d": [930, 650, 100, 52], "soft": true, "flip": true },
-    { "s": [14, 32, 48, 24], "d": [330, 745, 84, 42], "soft": true },
-    { "s": [14, 32, 48, 24], "d": [790, 745, 84, 42], "soft": true, "flip": true }
-   ]
-  }
+  "note": "建築尺寸與名牌座標以 390×1300 為單位。V2 的地圖底圖（map-town-day／afternoon／night）已在 2026-12-24 移除，原圖在 art-source/healing-v1/map/，舊檔在 git 紀錄。"
  },
  "townV3": {
-  "note": "地圖 V3 圖檔插槽（M 供圖）。ground.<portrait|landscape>.<spring|summer|autumn|winter>、buildings.<建築 id 或 university>.<季節>，夜晚版加 -night、節日限定版加 -<節日 id>（例如 winter-christmas）。底圖可以寫檔名，或 { src, map }：map 是 content/town-map-v3.json 裡的座標名稱。留空時底圖由程式畫暫用版、建築沿用上面的既有圖片。banner.<季節> 是首頁入口的橫幅，節日限定版寫法相同。放圖後把 version 加 1。",
+  "note": "地圖 V3 圖檔插槽（M 供圖）。ground.<portrait|landscape>.<spring|summer|autumn|winter>、buildings.<建築 id 或 university>.<季節>，夜晚版加 -night、節日限定版加 -<節日 id>（例如 winter-christmas）。底圖可以寫檔名，或 { src, map }：map 是 content/town-map-v3.json 裡的座標名稱。留空時底圖由程式畫暫用版、建築沿用上面的既有圖片。banner.<季節> 是首頁入口的橫幅，節日限定版寫法相同。放圖後把 version 加 1。 橫幅可寫 { src, w, small, smallW }，手機只下載小張。",
   "ground": {
    "portrait": {
-    "spring": { "src": "map/v3/portrait-spring.webp", "map": "portrait-art" },
-    "summer": { "src": "map/v3/portrait-summer.webp", "map": "portrait-art" },
-    "autumn": { "src": "map/v3/portrait-autumn.webp", "map": "portrait-art" },
-    "winter": { "src": "map/v3/portrait-winter.webp", "map": "portrait-art" },
-    "winter-christmas": { "src": "map/v3/portrait-winter-christmas.webp", "map": "portrait-christmas" }
+    "spring": {
+     "src": "map/v3/portrait-spring.webp",
+     "map": "portrait-art"
+    },
+    "summer": {
+     "src": "map/v3/portrait-summer.webp",
+     "map": "portrait-art"
+    },
+    "autumn": {
+     "src": "map/v3/portrait-autumn.webp",
+     "map": "portrait-art"
+    },
+    "winter": {
+     "src": "map/v3/portrait-winter.webp",
+     "map": "portrait-art"
+    },
+    "winter-christmas": {
+     "src": "map/v3/portrait-winter-christmas.webp",
+     "map": "portrait-christmas"
+    }
    },
    "landscape": {
-    "spring": { "src": "map/v3/landscape-spring.webp", "map": "landscape-art" },
-    "summer": { "src": "map/v3/landscape-summer.webp", "map": "landscape-art" },
-    "autumn": { "src": "map/v3/landscape-autumn.webp", "map": "landscape-art" },
-    "winter": { "src": "map/v3/landscape-winter.webp", "map": "landscape-art" },
-    "winter-christmas": { "src": "map/v3/landscape-winter-christmas.webp", "map": "landscape-art" }
+    "spring": {
+     "src": "map/v3/landscape-spring.webp",
+     "map": "landscape-art"
+    },
+    "summer": {
+     "src": "map/v3/landscape-summer.webp",
+     "map": "landscape-art"
+    },
+    "autumn": {
+     "src": "map/v3/landscape-autumn.webp",
+     "map": "landscape-art"
+    },
+    "winter": {
+     "src": "map/v3/landscape-winter.webp",
+     "map": "landscape-art"
+    },
+    "winter-christmas": {
+     "src": "map/v3/landscape-winter-christmas.webp",
+     "map": "landscape-art"
+    }
    }
   },
   "banner": {
-   "spring": "map/banner/banner-spring.webp",
-   "summer": "map/banner/banner-summer.webp",
-   "autumn": "map/banner/banner-autumn.webp",
-   "winter": "map/banner/banner-winter.webp",
-   "winter-christmas": "map/banner/banner-winter-christmas.webp"
+   "spring": {
+    "src": "map/banner/banner-spring.webp",
+    "w": 1600,
+    "small": "map/banner/banner-spring-s.webp",
+    "smallW": 1100
+   },
+   "summer": {
+    "src": "map/banner/banner-summer.webp",
+    "w": 1600,
+    "small": "map/banner/banner-summer-s.webp",
+    "smallW": 1100
+   },
+   "autumn": {
+    "src": "map/banner/banner-autumn.webp",
+    "w": 1600,
+    "small": "map/banner/banner-autumn-s.webp",
+    "smallW": 1100
+   },
+   "winter": {
+    "src": "map/banner/banner-winter.webp",
+    "w": 1600,
+    "small": "map/banner/banner-winter-s.webp",
+    "smallW": 1100
+   },
+   "winter-christmas": {
+    "src": "map/banner/banner-winter-christmas.webp",
+    "w": 1600,
+    "small": "map/banner/banner-winter-christmas-s.webp",
+    "smallW": 1100
+   }
   },
-  "buildings": {}
+  "buildings": {
+   "bookstore": {
+    "winter": "buildings/v3/bookstore-winter.webp"
+   },
+   "library": {
+    "winter": "buildings/v3/library-winter.webp"
+   },
+   "study": {
+    "winter": "buildings/v3/study-winter.webp"
+   },
+   "cafe": {
+    "winter": "buildings/v3/cafe-winter.webp"
+   },
+   "records": {
+    "winter": "buildings/v3/records-winter.webp"
+   },
+   "cinema": {
+    "winter": "buildings/v3/cinema-winter.webp"
+   },
+   "shop": {
+    "winter": "buildings/v3/shop-winter.webp"
+   },
+   "adventure": {
+    "winter": "buildings/v3/adventure-winter.webp"
+   },
+   "home": {
+    "winter": "buildings/v3/home-winter.webp"
+   },
+   "rooftop": {
+    "winter": "buildings/v3/rooftop-winter.webp"
+   }
+  }
  },
  "buildings": {
   "bookstore": {
