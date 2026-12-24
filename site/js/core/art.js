@@ -82,6 +82,11 @@ export function townGround(layout, season, period, holiday) {
   const g = (holiday && seasonal(src, `${season}-${holiday}`, period)) || seasonal(src, season, period);
   return g && { ...g, map: map[g.url] };
 }
+// 首頁小鎮入口的橫幅：theme.json 的 townV3.banner，鍵的寫法與底圖相同（季節、季節-night、季節-節日）。沒有圖時回傳 null。
+export function townBanner(season, period, holiday) {
+  const slot = state.theme.townV3 && state.theme.townV3.banner;
+  return (holiday && seasonal(slot, `${season}-${holiday}`, period)) || seasonal(slot, season, period);
+}
 export function townBuilding(id, season, period) {
   const v = state.theme.townV3, own = seasonal(v && v.buildings && v.buildings[id], season, period);
   if (own) return own;

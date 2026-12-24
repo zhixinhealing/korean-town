@@ -41,8 +41,20 @@ export async function render({ app }) {
   const look = currentLook(settings), season = SEASONS.find(([id]) => id === look.season), fest = holidayInfo(look.holiday);
   const period = settings.timeMode === 'auto' ? timeOfDay() : settings.timeMode;
   const todo = Object.values(marks).filter((m) => m.task).length;
+  // 橫幅跟著地圖的季節、節日與時間；圖裡已經有狐狸和企鵝，所以不再疊學習夥伴。
+  // 還沒有橫幅或圖讀不到時，沿用原本的建築小場景。
+  const plainScene = () => h('span', { class: 'te-scene', 'aria-hidden': 'true' }, ...['library', 'cafe', 'home'].map((id) => { const v = art.townBuilding(id, look.season, period); return v ? h('img', { src: v.url, alt: '', decoding: 'async' }) : null; }), h('span', { class: 'te-hero' }, art.companionEl('happy', 48)));
+  const bannerScene = (b) => {
+    const light = (!b.night && (art.lighting() || {})[period]) || {};
+    const img = h('img', { alt: '', decoding: 'async' });
+    const box = h('span', { class: 'te-scene te-banner', 'aria-hidden': 'true' }, img, h('span', { class: 'te-tint', style: `background:${light.tint || 'transparent'};opacity:${light.opacity || 0}` }));
+    img.addEventListener('error', () => box.replaceWith(plainScene()), { once: true });
+    img.src = b.url;
+    return box;
+  };
+  const banner = art.townBanner(look.season, period, look.holiday);
   const enter = h('a', { class: `town-enter s-${look.season} t-${period}`, href: '#/map', 'aria-label': `進入小鎮：全螢幕地圖，現在是${season[1]}天${fest ? `、${fest.zh}` : ''}` },
-    h('span', { class: 'te-scene', 'aria-hidden': 'true' }, ...['library', 'cafe', 'home'].map((id) => { const v = art.townBuilding(id, look.season, period); return v ? h('img', { src: v.url, alt: '', decoding: 'async' }) : null; }), h('span', { class: 'te-hero' }, art.companionEl('happy', 48))),
+    banner ? bannerScene(banner) : plainScene(),
     h('span', { class: 'te-text' }, h('span', { class: 'col' }, h('strong', null, '小鎮 ', h('span', { lang: 'ko' }, '마을')), h('span', { class: 'small' }, `${fest ? `${fest.zh}限定` : `${season[1]}天的小鎮`}${todo ? `・${todo} 個地方有任務` : ''}`)), h('span', { class: 'te-go' }, '進入小鎮 ▸')));
 
   let collapsed = settings.tasksCollapsed;
