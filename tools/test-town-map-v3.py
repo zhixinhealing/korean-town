@@ -72,22 +72,25 @@ def run(job):
             g.cmd("Page.navigate", url="about:blank"); g.cmd("Page.navigate", url=kt.BASE + "/#/")
             ok("首頁：有今日一篇、任務、小鎮入口，沒有內嵌地圖", g.until("document.querySelector('.town-enter')&&document.querySelector('.today-card')&&document.querySelector('.tasks')", 12) and not g.js("return document.querySelector('.map-v2,.tm-page')"))
             ok("首頁沒有水平溢出", g.js("return document.documentElement.scrollWidth<=innerWidth")); shot("home")
-            # 首頁橫幅：跟著地圖的季節、節日與時間；冬天與聖誕先用插槽模擬，正式圖來了測試不用改
+            # 首頁橫幅：跟著地圖的季節、節日與時間
             home = lambda js="": (g.js(js + ";location.hash='#/study';await new Promise(r=>setTimeout(r,500));location.hash='#/'"), g.until("document.querySelector('.town-enter')&&document.querySelector('.guide')", 8), time.sleep(.3))
             pic = lambda name: g.until(f"document.querySelector('.te-banner img')?.src.includes('{name}')&&document.querySelector('.te-banner img').naturalWidth>1000", 6)
-            for sid, zh in (("spring", "春"), ("summer", "夏"), ("autumn", "秋")):
+            for sid, zh in (("spring", "春"), ("summer", "夏"), ("autumn", "秋"), ("winter", "冬")):
                 look(mapSeason=sid, mapHoliday="off", timeMode="afternoon"); home()
                 ok(f"首頁橫幅：{zh}天顯示{zh}的圖，不再疊夥伴", pic(f"banner-{sid}.webp") and g.js(f"const e=document.querySelector('.town-enter'),r=e.querySelector('.te-banner').getBoundingClientRect();return !e.querySelector('.te-hero')&&e.innerText.includes('{zh}天的小鎮')&&e.getAttribute('aria-label').includes('{zh}天')&&r.height>=120&&r.height<=380&&Math.abs(r.width-e.clientWidth)<=1&&r.right<=innerWidth&&getComputedStyle(e.querySelector('.te-tint')).opacity==='0'"))
                 g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot(f"home-{sid}")
-            look(timeMode="night"); home(); ok("首頁橫幅：夜晚疊上和地圖相同的夜色", pic("banner-autumn.webp") and g.js("const A=await import('/js/core/art.js');return +getComputedStyle(document.querySelector('.te-tint')).opacity===A.lighting().night.opacity&&A.lighting().night.opacity>0")); g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot("home-autumn-night")
+            look(mapSeason="autumn", timeMode="night"); home(); ok("首頁橫幅：夜晚疊上和地圖相同的夜色", pic("banner-autumn.webp") and g.js("const A=await import('/js/core/art.js');return +getComputedStyle(document.querySelector('.te-tint')).opacity===A.lighting().night.opacity&&A.lighting().night.opacity>0")); g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot("home-autumn-night")
             slotb = "const b=(await import('/js/core/art.js')).art().theme.townV3.banner;%s"
-            look(mapSeason="winter", mapHoliday="christmas", timeMode="afternoon")
-            home(slotb % "delete b.winter;delete b['winter-christmas']"); ok("首頁橫幅：還沒有冬天圖時沿用原本的建築小場景", g.js("const s=document.querySelector('.te-scene');return !s.classList.contains('te-banner')&&s.querySelectorAll('img').length>=3&&!!s.querySelector('.te-hero')")); g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot("home-winter-temp")
-            home(slotb % "b.winter=b.spring;b['winter-christmas']=b.summer"); ok("首頁橫幅：聖誕節用聖誕版", pic("banner-summer.webp") and g.js("return document.querySelector('.town-enter').innerText.includes('聖誕節限定')"))
-            look(mapHoliday="off"); home(); ok("首頁橫幅：關閉節日就換回一般冬天", pic("banner-spring.webp"))
-            home(slotb % "b.winter='map/banner/none.webp'"); ok("首頁橫幅：圖讀不到時退回建築小場景，入口仍可用", g.until("!document.querySelector('.te-banner')&&document.querySelectorAll('.te-scene img').length>=3", 6))
+            look(mapSeason="winter", mapHoliday="christmas", timeMode="afternoon"); home()
+            ok("首頁橫幅：聖誕節顯示聖誕版", pic("banner-winter-christmas.webp") and g.js("return document.querySelector('.town-enter').innerText.includes('聖誕節限定')")); g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot("home-christmas")
+            look(timeMode="night"); home(); pic("banner-winter-christmas.webp"); g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot("home-christmas-night")
+            look(mapHoliday="newyear", timeMode="afternoon"); home(); ok("首頁橫幅：其他節日用當季的圖", pic("banner-winter.webp"))
+            look(mapHoliday="christmas"); home(slotb % "delete b.winter;delete b['winter-christmas']"); ok("首頁橫幅：沒有登記圖時沿用原本的建築小場景", g.js("const s=document.querySelector('.te-scene');return !s.classList.contains('te-banner')&&s.querySelectorAll('img').length>=3&&!!s.querySelector('.te-hero')")); g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot("home-temp")
+            look(mapHoliday="off"); home(slotb % "b.winter='map/banner/none.webp'"); ok("首頁橫幅：圖讀不到時退回建築小場景，入口仍可用", g.until("!document.querySelector('.te-banner')&&document.querySelectorAll('.te-scene img').length>=3", 6))
             ok("首頁橫幅：各季節都沒有水平溢出", g.js("return document.documentElement.scrollWidth<=innerWidth"))
             load(); pick("季節", "summer", cls("s-summer")); g.js("location.hash='#/'"); ok("在地圖換季節後回首頁，橫幅跟著換", pic("banner-summer.webp"))
+            # 真實路徑：全部自動，用今天的日期決定（與地圖同一套規則）
+            look(mapSeason="auto", mapHoliday="auto"); home(); ok("全部自動：橫幅和今天地圖的季節、節日一致", g.js("const S=await import('/js/core/season.js'),A=await import('/js/core/art.js'),l=S.currentLook({mapSeason:'auto',mapHoliday:'auto'}),x=(u)=>u.split('/').pop().split('?')[0].replace(/^(banner|portrait|landscape)-/,''),i=document.querySelector('.te-banner img').src;return x(i)===x(A.townGround('landscape',l.season,'afternoon',l.holiday).url)"))
             x, y = g.js("const e=document.querySelector('.te-banner');e.scrollIntoView({block:'center'});const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]")
             if touch: g.tap(x, y)
             else: g.mouse("mouseMoved", x, y, buttons=0, button="none"); g.mouse("mousePressed", x, y); g.mouse("mouseReleased", x, y, buttons=0)

@@ -21,8 +21,8 @@
 | 橫幅 | 狀態 | 檔名 |
 |---|---|---|
 | 春、夏、秋 | ✔ | `banner-spring`、`banner-summer`、`banner-autumn` |
-| 冬（一般） | 待 M | `banner-winter` |
-| 聖誕限定（自動模式只在 12/18～26 出現） | 待 M | `banner-winter-christmas` |
+| 冬（一般） | ✔ | `banner-winter` |
+| 聖誕限定（自動模式只在 12/18～26 出現） | ✔ | `banner-winter-christmas` |
 
 - 原圖約 2288×1088，C 壓到 1600 寬、300 KB 以內。登記在 `theme.json` 的 `townV3.banner`，鍵是 `<季節>`、`<季節>-night` 或 `<季節>-<節日>`。
 - 首頁的顯示比例固定 2288:1088，寬螢幕會裁掉一點上下、比較扁的圖會裁掉一點左右，角色請離邊緣遠一點。
