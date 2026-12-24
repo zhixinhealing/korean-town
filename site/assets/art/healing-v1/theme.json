@@ -56,6 +56,11 @@
    ]
   }
  },
+ "townV3": {
+  "note": "地圖 V3 圖檔插槽（M 供圖）。ground.<portrait|landscape>.<spring|summer|autumn|winter>、buildings.<建築 id 或 university>.<季節>，夜晚版加 -night。留空時底圖由程式畫暫用版、建築沿用上面的既有圖片。放圖後把 version 加 1。",
+  "ground": { "portrait": {}, "landscape": {} },
+  "buildings": {}
+ },
  "buildings": {
   "bookstore": {
    "src": "buildings/bldg-bookstore.webp",

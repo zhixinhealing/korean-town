@@ -61,37 +61,16 @@ async (W) => {
  ok('實體鍵盤對應：Shift+Q→ㅃ、K→ㅏ', HG.jamoFromCode('KeyQ', true) === 'ㅃ' && HG.jamoFromCode('KeyK') === 'ㅏ' && HG.jamoFromCode('Digit1') === null);
  ok('鍵盤 33 個字母都在雙式位置', Object.keys(HG.KEY_OF).length === 33);
 
- // ---------- 2. 小鎮首頁：地圖上移、清單收合、名牌與標記 ----------
+ // ---------- 2. 首頁：小鎮入口、清單收合（地圖本體的檢查在 test-town-map-v3.py） ----------
  await go('#/', 1500);
- await until(() => $('.map') && $('.guide'));
- const map = $('.map'), guide = $('.guide'), today = $('.today-card'), timebar = $('.timebar');
- const mobile = W < 900;
+ await until(() => $('.town-enter') && $('.guide'));
+ const enter = $('.town-enter'), guide = $('.guide'), today = $('.today-card'), mobile = W < 900;
  ok('首頁沒有程式錯誤', win.__errs.length === 0, win.__errs.join(' | '));
  ok('首頁沒有水平溢出', noOverflow(), win.document.documentElement.scrollWidth);
- if (mobile) {
-  ok('手機：今日一篇在地圖上方', rect(today).bottom <= rect(map).top + 1);
-  ok('手機：地圖在建築物清單上方', rect(map).bottom <= rect(guide).top + 1);
-  ok('手機：地圖頂端在首頁第一段（今日一篇＋時間列之後）', rect(map).top - rect(today).top < 400, Math.round(rect(map).top - rect(today).top));
- } else {
-  ok('電腦：地圖在左欄、今日一篇與清單在右欄', rect(map).right <= rect(today).left + 1 && rect(map).right <= rect(guide).left + 1);
- }
+ if (mobile) ok('手機順序：今日一篇 → 小鎮入口 → 今日任務 → 清單', rect(today).bottom <= rect(enter).top + 1 && rect(enter).bottom <= rect($('.tasks:not(.guide)')).top + 1 && rect($('.tasks:not(.guide)')).bottom <= rect(guide).top + 1);
+ else ok('電腦：小鎮入口在左欄、今日一篇與清單在右欄', rect(enter).right <= rect(today).left + 1 && rect(enter).right <= rect(guide).left + 1);
  ok('建築物清單預設收合', $('#guide-body').hidden === true && $('.guide .task-toggle').getAttribute('aria-expanded') === 'false');
- const labels = $$('.bd-label .nm');
- ok('十棟建築都有名牌', labels.length === 10, labels.length);
- ok('名牌只放名字（沒有第二行簡介）', labels.every((n) => !n.querySelector('.nm-desc')));
- ok('每個名牌都有招牌圖', labels.every((n) => n.querySelector('.nm-sign')));
- const signImgs = $$('.bd-label img.nm-sign');
- await until(() => signImgs.every((i) => i.complete), 5000);
- ok('招牌圖都載入成功（9 張圖＋電影院像素圖）', signImgs.length === 9 && signImgs.every((i) => i.naturalWidth > 0) && $$('.bd-label svg.nm-sign').length === 1, signImgs.filter((i) => !i.naturalWidth).map((i) => i.src).join(','));
- ok('招牌圖彼此不同', new Set(signImgs.map((i) => i.getAttribute('src'))).size === signImgs.length);
- ok('名牌不超出地圖世界', labels.every((n) => { const r = rect(n), m = rect($('.world')); return r.left >= m.left - 1 && r.right <= m.right + 1; }));
- const pick = await C.todayPick();
- const marksOf = (id) => $(`.bd-marks[data-marks="${id}"]`), bsNm = marksOf('bookstore'), stNm = marksOf('study');
- ok('書店有今日任務「！」（今日閱讀未完成）', !pick.lesson || bsNm.querySelector('.mk-task'));
- ok('自習室有待複習「！」（假資料 1 項到期）', stNm.querySelector('.mk-task'));
- ok('新教材「★」只在今天的教材未讀時出現', !!bsNm.querySelector('.mk-new') === !!(pick.lesson && pick.isToday));
- ok('其他建築沒有標記', $$('.bd-marks').length === 10 && $$('.bd-marks').filter((n) => n !== bsNm && n !== stNm).every((n) => !n.children.length));
- ok('建築讀屏文字說明有任務', (map.querySelector('a.bd[href="#/study"]').getAttribute('aria-label') || '').includes('有今日任務'));
+ ok('小鎮入口連到全螢幕地圖，並說明有任務', enter.getAttribute('href') === '#/map' && enter.innerText.includes('有任務'), enter.innerText);
  // 展開清單後記住
  $('.guide .task-toggle').click(); await w(200);
  ok('點一下可以展開清單', $('#guide-body').hidden === false && $$('.guide-card').length === 10);
@@ -99,11 +78,6 @@ async (W) => {
  ok('展開狀態會記住', $('#guide-body') && $('#guide-body').hidden === false);
  $('.guide .task-toggle').click(); await w(200);
  ok('可以再收合', $('#guide-body').hidden === true && (await store.getSettings()).guideCollapsed === true);
- // 時段切換仍正常
- const segs = $$('.seg-btn'); segs[4].click(); await w(300);
- ok('時段切換仍正常（夜晚）', map.className.includes('t-night') || $('.map').className.includes('t-night'));
- segs[0].click(); await w(200);
-
  // ---------- 3. 日記：日期與心情不重疊 ----------
  await go('#/diary/new', 900);
  const date = $('input[type=date]'), mood = $('main select');
@@ -251,9 +225,9 @@ async (W) => {
 ROLLBACK = r"""<!doctype html><meta charset=utf-8><iframe id=f style="border:0;width:375px;height:812px" src="/index.html#/"></iframe><script>
 const w=ms=>new Promise(r=>setTimeout(r,ms)),R=[],ok=(n,c,i)=>R.push({n,c:!!c,i:c?'':String(i??'')});let n=0,b;
 f.onload=async()=>{try{await w(1200);const W=f.contentWindow,i=p=>W.eval(`import('${p}')`),s=await i('./js/core/store.js'),db=await i('./js/core/db.js');
-if(!n++){await s.saveProfile({onboarded:true});await s.grant('readLesson','fake');ok('新版可領打字獎勵',await s.grant('typingPractice','fake'));await s.saveSettings({guideCollapsed:true});ok('新版是 V2 地圖',W.document.querySelector('.map-v2'));W.document.querySelector('.port-btn').click();await s.setLast('#/typing','自習室・韓文打字練習');
+if(!n++){await s.saveProfile({onboarded:true});await s.grant('readLesson','fake');ok('新版可領打字獎勵',await s.grant('typingPractice','fake'));await s.saveSettings({guideCollapsed:true});ok('新版是 V3 入口',W.document.querySelector('.town-enter'));await s.saveSettings({mapSeason:'autumn',mapHoliday:'chuseok',uniYear:3,uniFree:true});W.location.hash='#/map';await w(1500);ok('新版全螢幕地圖正常',W.document.querySelector('.tm-cover.done'));W.location.hash='#/';await w(400);await s.setLast('#/typing','自習室・韓文打字練習');
 await db.put('diary',{id:'d-f',date:'2026-12-01',mood:'',ko:'가짜',revisions:[],createdAt:'2026-12-01'});b=await s.wallet();await fetch('/__old');W.location.reload();return}
-const a=await s.wallet();ok('已換成舊版程式（沒有 V2 地圖檔）',(await fetch('/content/town-world.json')).status===404&&!W.document.querySelector('.map-v2')&&W.document.querySelector('.map'));ok('金幣與經驗值不變',a.coins===b.coins&&a.xp===b.xp&&a.coins===30,JSON.stringify([a,b]));ok('日記還在',await db.get('diary','d-f'));
+const a=await s.wallet();ok('已換成 V2.1（沒有 V3 地圖檔）',(await fetch('/content/town-map-v3.json')).status===404&&!W.document.querySelector('.town-enter')&&W.document.querySelector('.map-v2'));ok('金幣與經驗值不變',a.coins===b.coins&&a.xp===b.xp&&a.coins===30,JSON.stringify([a,b]));ok('日記還在',await db.get('diary','d-f'));
 for(const h of ['#/','#/stats','#/study','#/diary','#/data']){W.location.hash=h;await w(700);const t=W.document.querySelector('main').innerText;ok('舊版 '+h+' 正常',!W.__errs.length&&t.length>20&&!/undefined|NaN|暫時打不開/.test(t),W.__errs.join())}
 W.location.hash='#/typing';await w(700);ok('舊版打字練習正常',W.document.querySelector('.hkb')&&!W.__errs.length)}catch(e){ok('回退測試中斷',0,e.stack)}
 fetch('/__r?id=rollback',{method:'POST',body:JSON.stringify(R)})};</script>"""
@@ -320,7 +294,7 @@ def run(w):
     return {"width": w, "pass": sum(x["c"] for x in r), "total": len(r), "fail": [x for x in r if not x["c"]], "all": r}
 
 
-SHOTS = [("home", "#/", ""), ("home-map", "#/", "w.document.querySelector('.map').scrollIntoView();"),
+SHOTS = [("home", "#/", ""),
          ("diary", "#/diary/new", ""), ("typing", "#/typing", ""),
          ("typing-word", "#/typing?mode=word", "for(const c of ['KeyG','KeyK','KeyS'])w.dispatchEvent(new w.KeyboardEvent('keydown',{code:c,bubbles:true,cancelable:true}));"),
          ("study", "#/study", "")]

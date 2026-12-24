@@ -40,6 +40,7 @@ if (!(window.CSS && CSS.supports && CSS.supports('aspect-ratio', '1 / 1'))) {
 // ---- 路由表：group 決定底部導覽列哪一個按鈕亮起 ----
 route('', () => import('./pages/town.js'), 'town');
 route('town', () => import('./pages/town.js'), 'town');
+route('map', () => import('./pages/map.js'), 'town');
 route('bookstore', () => import('./pages/bookstore.js'), 'learn');
 route('lesson/:id', () => import('./pages/lesson.js'), 'learn');
 route('library', () => import('./pages/library.js'), 'learn');

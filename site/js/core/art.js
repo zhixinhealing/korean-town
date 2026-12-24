@@ -66,6 +66,22 @@ export function building(id) {
   return { ...b, srcUrl: src, nightUrl: night, signIconUrl: signIcon, hit: b.hit || { x: b.x, y: b.y, w: b.w, h: b.h } };
 }
 
+// 地圖 V3：底圖（直立 portrait／橫式 landscape × 四季）與建築四季圖。theme.json 的 townV3，檔名規則見 docs/MAP_V3_ART_SLOTS.md。
+// 夜晚版用「季節-night」；night 為 true 表示圖本身就是夜晚，不用再疊色。沒有圖時回傳 null，由程式畫暫用底圖／沿用原本的建築圖。
+function seasonal(slot, season, period) {
+  if (!slot) return null;
+  if (period === 'night' && slot[`${season}-night`]) return { url: url(state.theme, slot[`${season}-night`]), night: true };
+  return slot[season] ? { url: url(state.theme, slot[season]), night: false } : null;
+}
+export function townGround(layout, season, period) { const v = state.theme.townV3; return seasonal(v && v.ground && v.ground[layout], season, period); }
+export function townBuilding(id, season, period) {
+  const v = state.theme.townV3, own = seasonal(v && v.buildings && v.buildings[id], season, period);
+  if (own) return own;
+  const b = building(id);
+  if (!b) return null;
+  return period === 'night' && b.nightUrl ? { url: b.nightUrl, night: true } : { url: b.srcUrl, night: false };
+}
+
 export function signUrl() { return resolve('fx', 'constructionSign'); }
 export function lighting() { return state.theme.lighting || state.fallback.lighting; }
 export function foxPlacement() { return { onMap: (state.theme.fox || {}).onMap || state.fallback.fox.onMap, bubble: (state.theme.fox || {}).bubble || state.fallback.fox.bubble }; }

@@ -176,3 +176,17 @@ html:has(.map-v2), body:has(.map-v2) { overscroll-behavior-x: none; }
   .teleport { padding: 14px 0; }
 }
 @media (min-width: 1200px) { body[data-route="town"] main, body[data-route=""] main { max-width: 1340px; } }
+
+/* 首頁的小鎮入口（地圖 V3：地圖本體在全螢幕頁，樣式見 town-map.css） */
+.town-enter { display: block; margin: 12px 14px 0; border-radius: 20px; overflow: hidden; border: 3px solid var(--forest); text-decoration: none; color: var(--ink); background: var(--paper); }
+.te-scene { position: relative; display: flex; align-items: flex-end; justify-content: space-around; height: 170px; padding: 10px 8px 12px; background: radial-gradient(ellipse at 50% 118%, #E9DAC0 0 42%, transparent 43%), linear-gradient(#D8ECF2, #CFE0A6 46%, #BCD493); }
+.te-scene img { height: 100%; width: auto; max-width: 32%; object-fit: contain; object-position: 50% 100%; }
+.te-hero { position: absolute; left: 50%; bottom: 4px; width: 48px; margin-left: 28px; } .te-hero img, .te-hero svg { max-width: none; width: 48px; height: auto; }
+.s-summer .te-scene { background: radial-gradient(ellipse at 50% 118%, #E6D6B6 0 42%, transparent 43%), linear-gradient(#BFE4F2, #A5CB7B 46%, #8DBB67); }
+.s-autumn .te-scene { background: radial-gradient(ellipse at 50% 118%, #E8D3B0 0 42%, transparent 43%), linear-gradient(#F3E3CC, #D9CB8C 46%, #C9B874); }
+.s-winter .te-scene { background: radial-gradient(ellipse at 50% 118%, #D9CFC3 0 42%, transparent 43%), linear-gradient(#D5E3EE, #EDF2F5 46%, #DDE7EE); }
+.town-enter.t-night .te-scene { background: radial-gradient(ellipse at 50% 118%, #8D86A0 0 42%, transparent 43%), linear-gradient(#26305A, #46587A 60%, #56698A); }
+.te-text { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; }
+.te-text strong { font-size: 18px; color: var(--forest); }
+.te-go { flex-shrink: 0; min-height: 48px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 12px; background: var(--forest); color: var(--cream); font-weight: 700; }
+@media (min-width: 900px) { .town-enter { margin: 12px 0 0; } .te-scene { height: 340px; } }

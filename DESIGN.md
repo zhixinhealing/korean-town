@@ -36,6 +36,7 @@
 ## 四、小鎮地圖與美術主題
 
 - 美術素材全部屬於「美術主題」（`site/assets/art/<主題>/`），規格見 [ART_SPEC.md](ART_SPEC.md)。目前的 SVG 是暫用素材（`placeholder`），正式美術由 GPT 製作後替換。
+- （V3 起地圖是全螢幕頁，座標在 `content/town-map-v3.json`，圖檔插槽見 `docs/MAP_V3_ART_SLOTS.md`；以下為 V1 的說明）
 - 地圖依主題的 `map.width × map.height` 等比例縮放；電腦版地圖寬 480px，右側顯示任務與快速前往。
 - 建築的名稱、說明、開放狀態在 `site/content/town.json`；圖片、位置、點擊範圍在主題的 `theme.json`。換美術不需要改功能設定。
 - 時段光影：用 CSS 疊色（`mix-blend-mode: multiply`）與路燈光暈，不增加圖片。

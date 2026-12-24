@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""韓文小鎮｜全螢幕地圖 V3：用無視窗 Chrome 的真實滑鼠與觸控輸入檢查（只用假資料、封鎖外部網路）。
+
+用法：python3 -I -X utf8 tools/test-town-map-v3.py [輸出資料夾] [--shots]
+瀏覽器控制與假資料沿用 test-town-map-v2.py；其他頁面的回歸在 test-keyboard-map-diary.py。
+"""
+import importlib.util, json, pathlib, sys, time
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = pathlib.Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("v2", HERE / "test-town-map-v2.py")
+v2 = importlib.util.module_from_spec(spec); spec.loader.exec_module(v2)
+kt, OUT = v2.kt, v2.OUT
+MAP = json.loads((kt.SITE / "content/town-map-v3.json").read_text(encoding="utf-8"))
+TOWN = json.loads((kt.SITE / "content/town.json").read_text(encoding="utf-8"))["buildings"]
+READY = "document.querySelector('.tm-cover.done')&&document.querySelector('.tm-ground').dataset.period&&document.querySelectorAll('a.tm-bd').length===11"
+STATE = """const v=document.querySelector('.tm-view'),q=(s)=>{const b=document.querySelector(s).getBoundingClientRect();return[b.left,b.top,b.right,b.bottom].map(Math.round)};
+return{l:Math.round(v.scrollLeft),t:Math.round(v.scrollTop),ml:v.scrollWidth-v.clientWidth,mt:v.scrollHeight-v.clientHeight,hash:location.hash,hero:q('.tm-hero'),bub:q('.tm-bubble'),walking:!!document.querySelector('.tm-hero.walking'),text:document.querySelector('.tm-bubble').innerText}"""
+LOGIC = """const S=await import('/js/core/season.js'),P=await import('/js/core/town-paths.js'),M=await(await fetch('/content/town-map-v3.json')).json(),R=[],ok=(n,c,i)=>R.push({n,c:!!c,i:c?'':String(i??'')});
+const D=(s)=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+ok('季節依月份：12 個月都對',[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>S.seasonOf(new Date(2026,m-1,15))[1]).join('')==='iipppuuuuuui',[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>S.seasonOf(new Date(2026,m-1,15))[1]).join(''));
+const H={'2026-12-24':'christmas','2026-12-27':null,'2026-12-31':'newyear','2027-01-03':'newyear','2027-01-04':null,'2027-02-06':'seollal','2027-02-07':'seollal','2027-02-08':'seollal','2027-02-10':null,'2028-01-27':'seollal','2027-09-15':'chuseok','2026-09-25':'chuseok','2027-10-09':'hangul','2027-06-01':null};
+const bad=Object.entries(H).filter(([d,x])=>S.holidayOf(D(d))!==x);ok('節日依日期（含韓國農曆春節、中秋）',!bad.length,JSON.stringify(bad.map(([d])=>[d,S.holidayOf(D(d))])));
+ok('手動選季節、關閉節日、錯誤設定退回自動',S.currentLook({mapSeason:'autumn',mapHoliday:'off'},D('2026-12-24')).season==='autumn'&&S.currentLook({mapSeason:'autumn',mapHoliday:'off'},D('2026-12-24')).holiday===null&&S.currentLook({mapSeason:'x',mapHoliday:'y'},D('2026-12-24')).holiday==='christmas');
+const A=await import('/js/core/art.js'),A2=A.art();for(const o of ['portrait','landscape']){const L=M[o],ids=['university',...Object.keys(L.buildings)],node=(i)=>i==='university'?L.university.node:'d_'+i,seg=P.segments(L).flatMap(s=>s.pts);
+ const bx=ids.map(i=>{if(i==='university'){const b=L.university;return[b.x-b.w/2,b.base-b.h,b.x+b.w/2,b.base]}const b=L.buildings[i],a=A2.theme.buildings[i];return[b.x-a.w*b.scale/2,b.base-a.h*b.scale,b.x+a.w*b.scale/2,b.base]});
+ let miss=[],hit=[],off=[];for(const a of ids)for(const b of ids){if(a===b)continue;const r=P.routeFrom(L,{x:L.nodes[node(a)][0],y:L.nodes[node(a)][1]},node(b)),e=r&&r[r.length-1],g=L.nodes[node(b)];if(!e||Math.hypot(e.x-g[0],e.y-g[1])>1)miss.push(a+b);
+  const len=P.pathLength(r);for(let d=0;d<=len;d+=9){const p=P.pointAt(r,d);if(!seg.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<14))off.push([a,b,p.x|0,p.y|0]);if(bx.some(q=>p.x>q[0]+8&&p.x<q[2]-8&&p.y>q[1]+20&&p.y<q[3]))hit.push([a,b,p.x|0,p.y|0])}}
+ ok(o+'：110 組路線都走得到、都在路上、不穿過建築',!miss.length&&!off.length&&!hit.length,JSON.stringify([miss.slice(0,2),off.slice(0,2),hit.slice(0,2)]));
+ const mid=P.pointAt(P.route(L,node('library'),node('shop')),200),r=P.routeFrom(L,mid,node('home'));ok(o+'：半路改目的地，從原地接著走',Math.hypot(r[0].x-mid.x,r[0].y-mid.y)<1&&r.slice(1).every((p,i)=>Math.hypot(p.x-r[i].x,p.y-r[i].y)<60));
+ ok(o+'：建築、大學城都在底圖內且互不重疊',bx.every(q=>q[0]>=0&&q[1]>=0&&q[2]<=L.width&&q[3]<=L.height)&&bx.every((a,i)=>bx.slice(i+1).every(b=>a[2]<=b[0]||b[2]<=a[0]||a[3]<=b[1]||b[3]<=a[1])),JSON.stringify(bx));
+ ok(o+'：大學城在最頂端',Math.min(...bx.map(q=>q[1]))===bx[0][1]);
+ ok(o+'：主要道路是彎的',P.segments(L).filter(s=>{const a=s.pts[0],b=s.pts[14],m=s.pts[7];return Math.hypot(m.x-(a.x+b.x)/2,m.y-(a.y+b.y)/2)>1.5}).length>=18)}
+return R"""
+
+
+def run(job):
+    w, part = job
+    touch, h = w < 900, 812 if w < 400 else 1024 if w < 900 else 900
+    lay = "portrait" if touch else "landscape"; L = MAP[lay]
+    R = []; ok = lambda n, c, i="": R.append({"n": n, "c": bool(c), "i": "" if c else str(i)[:400]})
+    g = v2.Page(w, h, touch)
+    st = lambda: g.js(STATE)
+    def load(path="/#/map"):
+        g.cmd("Page.navigate", url="about:blank"); g.cmd("Page.navigate", url=kt.BASE + path); return g.until(READY, 14)
+    def tap(sel):
+        x, y = g.js(f"const e=document.querySelector({json.dumps(sel)});if(e.closest('.tm-panel'))e.scrollIntoView({{block:'center'}});const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]")
+        if touch: g.tap(x, y)
+        else: g.mouse("mouseMoved", x, y, buttons=0, button="none"); g.mouse("mousePressed", x, y); g.mouse("mouseReleased", x, y, buttons=0)
+        time.sleep(.12)
+    def back():  # 等目前這頁畫好再返回（極快速切頁會疊畫是 V3 之前就有的現象，不在這裡測）
+        g.until("!document.querySelector('main .loading')&&document.querySelector('main').innerText.length>40"); time.sleep(.12); g.js("location.hash='#/map'"); g.until(READY); time.sleep(.15)
+    def pick(group, v, key):  # 在「季節・時間」面板選一個，等畫面換好
+        if not g.js("return !document.querySelector('.tm-panel').hidden"): tap("[data-open=look]")
+        tap(f".tp-group [aria-label='{group}'] [data-v={v}]"); return g.until(key, 6)
+    cls = lambda c: f"document.querySelector('.tm-frame').classList.contains('{c}')"
+    move = lambda dx, dy: (g.swipe if touch else g.drag)(w / 2, h / 2, dx, dy)
+    shot = lambda n: (time.sleep(.6), g.shot(f"{n}-{w}"))
+    try:
+        g.cmd("Page.navigate", url=kt.BASE + "/#/study"); g.until("document.querySelector('.menu-card')", 12); g.js(v2.SEED); before = g.js(v2.DUMP)
+        if part == 1:
+            if w in (1440, 375): R.extend(g.js(LOGIC))
+            g.cmd("Page.navigate", url="about:blank"); g.cmd("Page.navigate", url=kt.BASE + "/#/")
+            ok("首頁：有今日一篇、任務、小鎮入口，沒有內嵌地圖", g.until("document.querySelector('.town-enter')&&document.querySelector('.today-card')&&document.querySelector('.tasks')", 12) and not g.js("return document.querySelector('.map-v2,.tm-page')"))
+            ok("首頁沒有水平溢出", g.js("return document.documentElement.scrollWidth<=innerWidth")); shot("home")
+            g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); tap(".te-go"); ok("點入口進入全螢幕地圖", g.until("location.hash==='#/map'&&" + READY, 12))
+            s = st(); ok("地圖鋪滿整個畫面，狀態列與底部選單收起", g.js("const r=document.querySelector('.tm-view').getBoundingClientRect();return r.left===0&&r.top===0&&r.right===innerWidth&&r.bottom===innerHeight&&getComputedStyle(document.querySelector('#hud')).display==='none'&&getComputedStyle(document.querySelector('#tabbar')).display==='none'&&document.documentElement.scrollWidth<=innerWidth"))
+            ok("版面正確：" + ("直立、只上下拖曳" if touch else "橫式、左右拖曳"), g.js("return document.querySelector('.tm-ground').dataset.layout") == lay and (s["ml"] <= 1 and s["mt"] > 300 if touch else s["ml"] > 300 and s["mt"] <= 2), s)
+            ok("剛進地圖：夥伴與泡泡完整在畫面內", all(0 <= b[0] and b[2] <= w and 0 <= b[1] and b[3] <= h for b in (s["hero"], s["bub"])), s)
+            ok("十棟建築加大學城，圖片都載入", g.js("const i=[...document.querySelectorAll('img.tm-pic')];return i.length===10&&i.every(x=>x.naturalWidth>0)&&!!document.querySelector('a.tm-bd[data-b=university] .campus')"))
+            ok("點擊範圍至少 48px、名牌小於 32px 高且在底圖內", g.js("const w=document.querySelector('.tm-world').getBoundingClientRect();return [...document.querySelectorAll('a.tm-bd,.tm-btn,.tm-back')].every(a=>a.offsetWidth>=48&&a.offsetHeight>=48)&&[...document.querySelectorAll('.tm-label')].every(a=>{const b=a.getBoundingClientRect();return b.height<32&&b.left>=w.left&&b.right<=w.right})"))
+            ok("暫用底圖畫滿、沒有空白", g.js("const c=document.querySelector('.tm-ground canvas'),x=c.getContext('2d');for(let i=1;i<20;i++)for(let j=1;j<20;j++)if(x.getImageData(c.width*i/20|0,c.height*j/20|0,1,1).data[3]!==255)return false;return c.width*c.height<=9.1e6"))
+            ok("捲到任何位置，名牌與標記都不會蓋住按鈕", g.js("const v=document.querySelector('.tm-view'),b=[...document.querySelectorAll('.tm-btn,.tm-back')],T=v.scrollTop,L=v.scrollLeft;let bad=0;for(let s=0;s<=1;s+=.01){v.scrollTop=s*(v.scrollHeight-v.clientHeight);v.scrollLeft=s*(v.scrollWidth-v.clientWidth);for(const e of b){const r=e.getBoundingClientRect();for(const x of [.15,.35,.5,.65,.85])if(!e.contains(document.elementFromPoint(r.left+r.width*x,r.top+r.height/2)))bad++}}v.scrollTop=T;v.scrollLeft=L;return bad") == 0)
+            shot("map")
+            # 拖曳
+            a = st(); move(*((0, -200) if touch else (-240, 0))); time.sleep(.2); b = st()
+            ok("拖曳會移動地圖，不會誤開建築", (b["t"] - a["t"] > 80 if touch else b["l"] - a["l"] > 150) and b["hash"] == "#/map" and not b["walking"], (a, b))
+            for sign, name in ((1, "起點"), (-1, "終點")):
+                for _ in range(12 if touch else 4): move(*((0, sign * 330) if touch else (sign * (w / 2 - 20), 0)))
+                time.sleep(.15); s = st(); p, m = (s["t"], s["mt"]) if touch else (s["l"], s["ml"]); ok(f"拖到{name}會停在邊界", abs(p - (0 if sign > 0 else m)) <= 1, s)
+            if not touch:
+                a = st(); g.cmd("Input.dispatchMouseEvent", type="mouseWheel", x=w / 2, y=h / 2, deltaX=0, deltaY=-300); time.sleep(.3); ok("一般滾輪也能左右移動地圖", st()["l"] < a["l"] - 100)
+            if touch:
+                move(150, 0); time.sleep(.3); ok("往旁邊滑不會離開地圖", st()["hash"] == "#/map")
+            # 走路
+            load(); tap("[data-open=port]"); shot("panel-port"); tap(".tp-port[data-tp=library]"); s = st(); n = L["nodes"]["d_library"]
+            ok("快速傳送：面板關閉、不走路、留在地圖", g.js("return document.querySelector('.tm-panel').hidden") and not s["walking"] and "도착" in s["text"] and s["hash"] == "#/map", s)
+            g.js("window.__log=[];const f=()=>{const v=document.querySelector('.tm-view'),x=document.querySelector('.tm-hero');if(v&&x){const b=x.getBoundingClientRect(),k=Number(document.querySelector('.tm-world').style.getPropertyValue('--k'));__log.push([(b.left+b.width/2+v.scrollLeft)/k,(b.bottom+v.scrollTop)/k,document.querySelector('.tm-bubble').innerText,location.hash])}requestAnimationFrame(f)};f()")
+            tgt = "cafe"; tap(f"a.tm-bd[data-b={tgt}]"); ok("點建築：夥伴走路、韓文泡泡", g.until("document.querySelector('.tm-hero.walking')", 2) and "카페에 가요!" in st()["text"]); time.sleep(.5); g.shot(f"walking-{w}")
+            ok("走到後進入場景", g.until("location.hash==='#/talk'", 6)); log = [x for x in g.js("return __log") if x[3] == "#/map"]; step = [((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** .5 for a, b in zip(log, log[1:])]; d = L["nodes"]["d_" + tgt]
+            ok("連續走動、停在咖啡廳門口", max(step) < 140 and sum(x > .4 for x in step) >= 8 and abs(log[-1][0] - d[0]) < 4 and abs(log[-1][1] - d[1]) < 8, (max(step), log[-1]))
+            g.until("document.querySelector('.page-head .back')"); ok("場景的返回鍵回到地圖", g.js("return document.querySelector('.back').getAttribute('href')") == "#/map"); g.js("document.querySelector('.back').click()"); g.until(READY); time.sleep(.2); s = st()
+            ok("回到地圖：夥伴還在咖啡廳門口、看得到", 0 <= s["hero"][0] and s["hero"][2] <= w and 0 <= s["hero"][1] and s["hero"][3] <= h, s)
+            tap("a.tm-bd[data-b=cafe]"); ok("已在門口：再點一次直接進去", g.until("location.hash==='#/talk'", .9)); back()
+            g.js("document.querySelector('a.tm-bd[data-b=shop]').click()"); time.sleep(.35); move(*((0, -90) if touch else (-90, 0))); time.sleep(3.2); s = st(); ok("走路途中拖曳：停下來，不會突然換頁", s["hash"] == "#/map" and not s["walking"], s)
+            g.js("document.querySelector('a.tm-bd[data-b=adventure]').click()"); time.sleep(.3); g.js("document.querySelector('a.tm-bd[data-b=home]').click()"); ok("走路途中改點另一棟：改去新的那棟", g.until("location.hash==='#/home'", 6)); back()
+            g.js("document.querySelector('a.tm-bd[data-b=library]').click()"); time.sleep(.3); g.js("location.hash='#/'"); time.sleep(3); ok("走路途中離開：不會被拉走", g.js("return location.hash") == "#/")
+            g.js("location.hash='#/study'"); g.until("document.querySelector('.page-head .back')"); ok("從首頁進的頁面，返回鍵仍回首頁", g.js("return document.querySelector('.back').getAttribute('href')") == "#/")
+            after = g.js(v2.DUMP); ok("地圖操作後學習資料完全沒變", after == before, (before[:150], after[:150]))
+            ok("全程沒有程式錯誤", not g.js("return __errs.length"), g.js("return __errs"))
+        else:
+            load(); bad = []
+            for b in TOWN:
+                g.js(f"document.querySelector('a.tm-bd[data-b={b['id']}]').click()")
+                if not g.until(f"location.hash==='{b['route']}'", 5): bad.append(b["id"])
+                back()
+            ok("十棟都走得到正確的場景", not bad, bad); bad = []
+            for i in [*L["buildings"], "university"]:
+                g.js("document.querySelector('.tm-panel').hidden&&document.querySelector('[data-open=port]').click()"); g.js(f"document.querySelector('.tp-port[data-tp={i}]').click()"); time.sleep(.06); s = st()
+                lb = g.js(f"const b=document.querySelector('.tm-label[data-b={i}]').getBoundingClientRect();return[b.left,b.top,b.right,b.bottom]")
+                if not (s["hero"][0] >= 0 and s["hero"][2] <= w and s["hero"][3] <= h and s["bub"][0] >= 0 and s["bub"][2] <= w and s["bub"][3] <= h + 1 and lb[0] >= 0 and lb[2] <= w and s["hero"][1] >= lb[3] - 8): bad.append((i, s["hero"], s["bub"], lb))
+            ok("傳送十一處：夥伴、泡泡、名牌都完整，夥伴不蓋住名牌", not bad, bad[:2]); g.shot(f"last-{w}")
+            mk = "const m=(i,c)=>!!document.querySelector(`[data-marks=${i}] .${c}`);return[m('bookstore','mk-task'),m('bookstore','mk-new'),m('study','mk-task'),document.querySelectorAll('.mk').length]"
+            ok("任務標記依實際狀態", g.js(mk) == [True, True, True, 3], g.js(mk))
+            # 季節、節日、日夜
+            for v in ("spring", "summer", "autumn", "winter"):
+                ok(f"手動切換季節：{v}", pick("季節", v, cls("s-" + v) + f"&&document.querySelector('.tm-ground').dataset.season==='{v}'"))
+                if v == "spring": shot("panel-look")
+                g.js("document.querySelector('.tp-close').click()"); shot("season-" + v)
+            texts = []
+            for v in ("christmas", "newyear", "hangul", "seollal", "chuseok"):
+                ok(f"節日限定：{v} 有裝飾", pick("節日限定", v, cls("f-" + v)) and g.js("return document.querySelector('.tm-fest').children.length>=5")); texts.append(st()["text"])
+            ok("五個節日台詞都不同", len(set(texts)) == 5, texts); g.js("document.querySelector('.tp-close').click()"); shot("fest-chuseok")
+            ok("節日可以關閉", pick("節日限定", "off", "document.querySelector('.tm-fest').children.length===0"))
+            lines = []
+            for v in ("morning", "afternoon", "evening", "night"): pick("小鎮時間", v, f"document.querySelector('.tm-ground').dataset.period==='{v}'"); lines.append(st()["text"])
+            ok("四個時段台詞都不同", len(set(lines)) == 4, lines); time.sleep(.6)
+            ok("夜晚：建築換夜晚圖、星月與燈光亮起", g.js("const o=(s)=>Number(getComputedStyle(document.querySelector(s)).opacity);return o('.tm-sky')===1&&o('.tm-glows')===1&&[...document.querySelectorAll('img.tm-pic')].every(i=>i.src.includes('-night'))"))
+            pick("節日限定", "christmas", cls("f-christmas")); g.js("document.querySelector('.tp-close').click()"); shot("night-winter-christmas")
+            load(); ok("季節、節日、時間重開後都記住", g.until(f"{cls('s-winter')}&&{cls('f-christmas')}&&{cls('t-night')}", 3))
+            g.js("location.hash='#/'"); g.until("document.querySelector('.town-enter')"); ok("首頁入口跟著季節與時間", g.js("const c=document.querySelector('.town-enter').classList;return c.contains('s-winter')&&c.contains('t-night')")); back()
+            # 大學城：軟鎖定與自由模式
+            g.js("sessionStorage.removeItem('kt:map-spot')"); load(); g.js("document.querySelector('a.tm-bd[data-b=university]').click()")
+            ok("走到大學城會打開學年選單，不換頁", g.until("document.querySelector('.uni-year')", 6) and g.js("return location.hash") == "#/map")
+            y = "return[...document.querySelectorAll('.uni-year')].map(b=>(b.classList.contains('on')?'O':'')+(b.classList.contains('locked')?'L':''))"
+            ok("沒有程度紀錄：建議一年級，二到四年級軟鎖定", g.js(y) == ["O", "L", "L", "L"], g.js(y)); g.until("document.querySelector('.uni-lesson')"); shot("university")
+            tap("[data-year='2']"); ok("點鎖定的學年：先提醒，還沒切換", g.js("return !!document.querySelector('.uni-ask')") and g.js(y)[0] == "O"); shot("university-ask")
+            tap(".uni-ask .btn-ghost"); ok("先不要：維持一年級", g.js("return !document.querySelector('.uni-ask')") and g.js(y)[0] == "O")
+            tap("[data-year='2']"); tap(".uni-ask .btn-primary"); ok("去看看：可以進二年級，名牌更新、只列初中級教材", g.until("document.querySelector('.uni-year.on')?.dataset.year==='2'&&document.querySelector('.uni-lesson')", 3) and g.js("return document.querySelector('.tm-label[data-b=university] em').textContent==='2학년'&&[...document.querySelectorAll('.uni-lesson')].every(a=>a.textContent.includes('・初中級・'))"))
+            tap("#uni-free"); ok("自由模式：沒有鎖定", g.until("!document.querySelector('.uni-year.locked')", 2)); tap("[data-year='4']")
+            ok("自由模式：直接選四年級；沒有教材時老實說明", g.until("document.querySelector('.uni-year.on')?.dataset.year==='4'", 2) and g.js("return !document.querySelector('.uni-ask')&&document.querySelector('.uni-list').innerText.includes('還沒有每日教材')"))
+            ok("面板完整在畫面內、按鈕至少 48px", g.js("const r=document.querySelector('.tm-panel').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&[...document.querySelectorAll('.tm-panel button:not([hidden])')].every(b=>b.offsetHeight>=48)"))
+            for t in ("rawKeyDown", "keyUp"): g.cmd("Input.dispatchKeyEvent", type=t, key="Escape", code="Escape", windowsVirtualKeyCode=27)
+            ok("Esc 關閉面板", g.js("return document.querySelector('.tm-panel').hidden"))
+            g.js("const s=await import('/js/core/store.js');await s.saveProfile({levels:{overall:3}});await s.saveSettings({uniFree:false,uniYear:null})"); load("/#/map?open=university")
+            ok("程度中級：建議三年級，只有四年級軟鎖定", g.until("document.querySelector('.uni-year')", 4) and g.js(y) == ["", "", "O", "L"], g.js(y)); g.js("document.querySelector('.tp-close').click()")
+            # 轉向、減少動態、鍵盤、缺圖
+            g.cmd("Emulation.setDeviceMetricsOverride", width=812 if w < 400 else h, height=375 if w < 400 else w, deviceScaleFactor=1, mobile=touch); other = "landscape" if w < 1000 and touch else ("portrait" if h < 900 else "landscape")
+            ok("旋轉螢幕：換成合適的版面、沒有空白", g.until(f"document.querySelector('.tm-ground').dataset.layout==='{other}'&&document.querySelector('.tm-view').scrollWidth>=document.querySelector('.tm-view').clientWidth&&document.querySelector('.tm-world').offsetHeight>=document.querySelector('.tm-view').clientHeight-1&&document.querySelector('.tm-world').offsetWidth>=document.querySelector('.tm-view').clientWidth-1", 5), g.js("const v=document.querySelector('.tm-view'),d=document.querySelector('.tm-world');return [innerWidth,innerHeight,document.querySelector('.tm-ground').dataset.layout,v.clientWidth,v.clientHeight,v.scrollWidth,d.offsetWidth,d.offsetHeight]")); shot("rotated")
+            g.cmd("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=2 if touch else 1, mobile=touch); g.until(f"document.querySelector('.tm-ground').dataset.layout==='{lay}'", 5); time.sleep(.3)
+            g.js("document.querySelector('a.tm-bd[data-b=records]').focus()")
+            for t in ("rawKeyDown", "char", "keyUp"): g.cmd("Input.dispatchKeyEvent", type=t, key="Enter", code="Enter", windowsVirtualKeyCode=13, text="\r" if t == "char" else "")
+            ok("鍵盤 Enter 可以前往", g.until("location.hash==='#/records'", 6)); back()
+            g.cmd("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}]); g.js("document.querySelector('a.tm-bd[data-b=home]').click()"); ok("減少動態效果：不走路，直接進去", g.until("location.hash==='#/home'", .8)); g.cmd("Emulation.setEmulatedMedia", features=[])
+            errs = g.js("return __errs"); ok("全程沒有程式錯誤", not errs, errs)
+            # M 供圖插槽：用現有圖片假裝是正式底圖，確認放檔名就會換；圖壞掉會退回暫用版
+            slot = "const A=await import('/js/core/art.js'),t=A.art().theme;t.townV3.ground.%s={winter:'%s'};t.townV3.buildings={university:{winter:'buildings/bldg-library.webp'},cafe:{winter:'buildings/bldg-shop.webp'}};location.hash='#/study';await new Promise(r=>setTimeout(r,400));location.hash='#/map'"
+            g.js("const s=await import('/js/core/store.js');await s.saveSettings({timeMode:'afternoon'})"); load()
+            g.js(slot % (lay, "map/map-town-day.webp")); ok("圖檔插槽：底圖、大學城、建築都換成指定圖片", g.until(READY + "&&document.querySelector('.tm-ground').dataset.art==='image'&&document.querySelector('[data-b=university] img.tm-pic')?.src.includes('library')&&document.querySelector('a[data-b=cafe] img.tm-pic').src.includes('shop')", 6))
+            g.js(slot % (lay, "map/none.webp")); ok("底圖讀不到：退回暫用底圖，地圖照常使用", g.until(READY + "&&document.querySelector('.tm-ground').dataset.art==='temp'", 9))
+    except Exception as e: ok("測試程式中斷", False, repr(e))
+    finally: g.close()
+    return {"width": w, "part": part, "layout": lay, "input": "觸控" if touch else "滑鼠", "pass": sum(x["c"] for x in R), "total": len(R), "fail": [x for x in R if not x["c"]], "all": R}
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(8) as ex: res = list(ex.map(run, [(w, p) for w in kt.WIDTHS for p in (1, 2)]))
+    for r in res:
+        print(f"{r['width']:>5} {r['input']} 第 {r['part']} 段  {r['pass']}／{r['total']}")
+        for f in r["fail"]: print("    ✗", f["n"], f["i"])
+    print("合計", sum(r["pass"] for r in res), "／", sum(r["total"] for r in res))
+    (OUT / "map-v3-results.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    kt.srv.shutdown(); sys.exit(0 if all(not r["fail"] for r in res) else 1)

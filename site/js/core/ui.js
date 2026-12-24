@@ -118,7 +118,11 @@ export function readFileText(file) {
 }
 
 // 頁面標題列：返回鍵、中文標題、韓文副標
-export function pageHeader(title, ko, backHref = '#/') {
+// 從全螢幕小鎮地圖走進來的頁面，返回鍵回到地圖（只記在這個分頁）；回到首頁就清掉
+const FROM_MAP = 'kt:from-map';
+export function setFromMap(on) { try { if (on) sessionStorage.setItem(FROM_MAP, '1'); else sessionStorage.removeItem(FROM_MAP); } catch { /* 無痕模式：返回首頁 */ } }
+function townHref() { try { return sessionStorage.getItem(FROM_MAP) ? '#/map' : '#/'; } catch { return '#/'; } }
+export function pageHeader(title, ko, backHref = townHref()) {
   return h('div', { class: 'page-head' },
     h('a', { class: 'back', href: backHref, 'aria-label': '返回' }, svg('<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>')),
     h('div', null, h('h1', { class: 'page-title' }, title), ko ? h('p', { class: 'page-ko', lang: 'ko' }, ko) : null));

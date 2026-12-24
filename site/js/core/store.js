@@ -45,6 +45,10 @@ export async function spend(itemId, price, label) {
 
 const DEFAULT_SETTINGS = {
   timeMode: 'auto',          // auto | morning | afternoon | evening | night
+  mapSeason: 'auto',         // 地圖季節：auto 依月份 | spring | summer | autumn | winter
+  mapHoliday: 'auto',        // 節日限定：auto 依日期 | off | 節日 id（core/season.js）
+  uniYear: null,             // 大學城目前的學年 1–4；null 表示依程度
+  uniFree: false,            // 大學城自由模式：四個學年都不提醒
   showTranslation: false,    // 每日教材預設是否顯示中文
   ttsRate: 0.9,
   tasksCollapsed: false,
