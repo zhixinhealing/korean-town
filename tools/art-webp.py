@@ -56,6 +56,18 @@ WINTER = {
                   "clip": [[1272, 118], [1330, 118], [1582, 330], [1582, 800], [1562, 810], [1562, 930], [1500, 975], [1430, 990], [1310, 985], [1240, 940], [1100, 935], [1030, 905], [1040, 620], [1020, 570], [1020, 460], [990, 440], [990, 408]],
                   "protect": [[1272, 135], [1310, 150], [1555, 380], [1555, 410], [1480, 420], [1570, 490], [1570, 580], [1560, 700], [1550, 920], [1430, 970], [1320, 965], [1240, 925], [1100, 915], [1045, 890], [1050, 600], [1040, 560], [1040, 480], [1140, 400], [1010, 415], [1010, 400]],
                   "twigs": []},
+    "library": {"src": "韓文小鎮建築冬版-圖書館.webp",
+                "protect": [[355, 575], [470, 465], [735, 125], [760, 72], [800, 100], [1205, 235], [1222, 275], [1252, 285], [1246, 215], [1300, 200], [1352, 230], [1342, 390], [1592, 550], [1598, 588], [1520, 640], [1525, 830], [1560, 870], [1600, 980], [1615, 1085], [1700, 1140], [1400, 1230], [1250, 1262], [860, 1292], [640, 1272], [300, 1205], [170, 1170], [90, 1110], [180, 1060], [370, 1000], [402, 900], [410, 610], [355, 605]],
+                "twigs": [[60, 20, 300, 900], [360, 20, 260, 540], [360, 610, 45, 290], [1140, 60, 190, 138]]},
+    "home": {"src": "韓文小鎮建築冬版-我的小屋.webp",
+             "protect": [[215, 850], [225, 800], [350, 690], [480, 530], [512, 570], [505, 465], [520, 440], [590, 440], [605, 470], [592, 500], [700, 465], [870, 410], [910, 403], [945, 440], [1010, 570], [1130, 720], [1218, 800], [1215, 845], [1145, 870], [1140, 1065], [1180, 1055], [1260, 1080], [1285, 1150], [1245, 1240], [1350, 1290], [1240, 1350], [1200, 1420], [1130, 1470], [1000, 1515], [990, 1565], [945, 1565], [900, 1530], [700, 1548], [640, 1535], [480, 1485], [330, 1470], [200, 1420], [110, 1360], [65, 1290], [120, 1250], [115, 1190], [80, 1050], [150, 1015], [235, 1000], [215, 940], [275, 880]],
+             "twigs": [[40, 130, 440, 680], [60, 780, 160, 250], [530, 130, 120, 308]]},
+    "bookstore": {"src": "韓文小鎮建築冬版-書店.webp",
+                  "protect": [[118, 865], [125, 830], [200, 730], [295, 505], [390, 490], [465, 480], [455, 390], [480, 364], [540, 368], [546, 400], [860, 265], [893, 268], [908, 320], [1010, 430], [1118, 545], [1090, 570], [1045, 590], [1050, 680], [1180, 770], [1262, 840], [1250, 862], [1172, 900], [1178, 1060], [1215, 990], [1226, 975], [1240, 1000], [1262, 1080], [1282, 1150], [1290, 1230], [1310, 1330], [1370, 1338], [1180, 1400], [1130, 1450], [1000, 1480], [900, 1490], [640, 1530], [330, 1510], [150, 1455], [60, 1390], [120, 1340], [115, 1300], [150, 1230], [168, 1140], [200, 1110], [200, 890]],
+                  "twigs": [[20, 100, 430, 780], [440, 180, 80, 184], [80, 880, 120, 230], [500, 180, 90, 184]]},
+    "cinema": {"src": "韓文小鎮建築冬版-電影院.webp",
+               "protect": [[238, 765], [250, 740], [380, 690], [465, 640], [440, 540], [472, 500], [538, 265], [600, 265], [595, 230], [625, 188], [675, 208], [682, 275], [780, 290], [830, 260], [1090, 98], [1120, 103], [1282, 330], [1277, 350], [1402, 440], [1402, 520], [1555, 630], [1552, 652], [1500, 680], [1500, 800], [1524, 765], [1545, 830], [1570, 890], [1595, 960], [1640, 1050], [1700, 1080], [1600, 1130], [1540, 1180], [1380, 1230], [1000, 1250], [600, 1250], [300, 1200], [130, 1135], [90, 1110], [170, 1060], [180, 980], [290, 960], [285, 770]],
+               "twigs": [[90, 60, 370, 580], [460, 60, 90, 210], [120, 640, 170, 340], [550, 70, 120, 118]]},
 }
 CUT = """const J=%s,i=await img(J.url),W=i.naturalWidth,H=i.naturalHeight,[c,x]=cv(W,H);x.drawImage(i,0,0);const D=x.getImageData(0,0,W,H),d=D.data;
 const mask=(f)=>{const[m,y]=cv(W,H);y.fillStyle='#fff';f(y);const a=y.getImageData(0,0,W,H).data,o=new Uint8Array(W*H);for(let k=0;k<o.length;k++)o[k]=a[k*4+3];return o},poly=(p,b)=>mask(y=>{if(b)y.filter=`blur(${b}px)`;y.beginPath();p.forEach(([a,e])=>y.lineTo(a,e));y.fill()});
@@ -74,11 +86,6 @@ for(let o=0;o<W*H;o++){let a=1;if(P[o]<128){const t=T[o]>127;if(t)a=Math.min(1,M
 {const lab=new Uint8Array(W*H);for(let s=0;s<W*H;s++){if(lab[s]||d[s*4+3]<40)continue;const q=[s],all=[];lab[s]=1;while(q.length){const o=q.pop();all.push(o);for(const n of[o-1,o+1,o-W,o+W])if(n>=0&&n<W*H&&!lab[n]&&d[n*4+3]>=40){lab[n]=1;q.push(n)}}if(all.length<700)for(const o of all)d[o*4+3]=0}}
 let x0=W,y0=H,x1=0,y1=0;for(let o=0;o<W*H;o++)if(d[o*4+3]>60){const X=o%%W,Y=o/W|0;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
 x.putImageData(D,0,0);const[w,h]=[x1-x0+1,y1-y0+1],s=Math.min(J.w/w,J.h/h),[cc,xx]=cv(w,h);xx.drawImage(c,-x0,-y0);const f=fit(cc,Math.round(w*s),Math.round(h*s)),[r,z]=cv(J.w,J.h);z.drawImage(f,Math.round((J.w-f.width)/2),J.h-f.height);return enc(r,.8)"""
-# M 沒有提供冬版的建築：把原插畫的粉紅花改成積雪色（暫代，等 M 補圖後換掉）
-SNOW = """const J=%s,i=await img(J.url),[c,x]=cv(i.naturalWidth,i.naturalHeight);x.drawImage(i,0,0);const D=x.getImageData(0,0,c.width,c.height),d=D.data;
-for(let o=0;o<d.length;o+=4){const[r,g,b]=[d[o],d[o+1],d[o+2]],M=Math.max(r,g,b),m=Math.min(r,g,b),s=M?(M-m)/M:0;if(M!==r||s<.03||M<110)continue;let h=60*((g-b)/(M-m));const t=Math.min(1,Math.max(0,(6-h)/6))*Math.min(1,(s-.03)/.05);if(h<-60||t<=0)continue;
- const L=Math.min(255,(r*.45+g*.35+b*.2)*1.0+34),n=[L-7,L-2,L+7];for(let k=0;k<3;k++)d[o+k]=Math.min(255,d[o+k]*(1-t)+n[k]*t)}
-x.putImageData(D,0,0);return enc(fit(c,J.w,J.h),.8)"""
 
 def size(p):
     import struct
@@ -92,10 +99,10 @@ try:
     g.cmd("Page.navigate", url=kt.BASE + "/content/town.json"); g.until("location.pathname.includes('town.json')"); g.js(LIB)
     if MODE == "winter":
         out = ART / "buildings/v3"; out.mkdir(exist_ok=True)
-        for b in (*WINTER, "library", "bookstore", "cinema", "home"):
+        for b in WINTER:
             w, h = size(ART / f"buildings/bldg-{b}.webp"); w, h = BW, round(h * BW / w)
-            job = {"url": url(SRC / WINTER[b]["src"]), "w": w, "h": h, **WINTER[b]} if b in WINTER else {"url": url(ART / f"buildings/bldg-{b}.webp"), "w": w, "h": h}
-            data = base64.b64decode(g.js((CUT if b in WINTER else SNOW) % json.dumps(job)))
+            job = {"url": url(SRC / WINTER[b]["src"]), "w": w, "h": h, **WINTER[b]}
+            data = base64.b64decode(g.js(CUT % json.dumps(job)))
             (out / f"{b}-winter.webp").write_bytes(data); print(f"{b:10} {w}×{h} {len(data) // 1024} KB")
     else:
         M, seen = sorted(SRC.glob("韓文小鎮*.webp")), {}

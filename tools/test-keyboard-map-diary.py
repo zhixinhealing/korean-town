@@ -223,11 +223,11 @@ async (W) => {
 """
 
 ROLLBACK = r"""<!doctype html><meta charset=utf-8><iframe id=f style="border:0;width:375px;height:812px" src="/index.html#/"></iframe><script>
-const w=ms=>new Promise(r=>setTimeout(r,ms)),R=[],ok=(n,c,i)=>R.push({n,c:!!c,i:c?'':String(i??'')});let n=0,b;
+const w=ms=>new Promise(r=>setTimeout(r,ms)),R=[],ok=(n,c,i)=>R.push({n,c:!!c,i:c?'':String(i??'')});let n=0,b,v;const ver=async()=>(await Promise.all(['/index.html','/assets/art/healing-v1/theme.json'].map(async u=>(await fetch(u,{cache:'no-store'})).text()))).join('');
 f.onload=async()=>{try{await w(1200);const W=f.contentWindow,i=p=>W.eval(`import('${p}')`),s=await i('./js/core/store.js'),db=await i('./js/core/db.js');
 if(!n++){await s.saveProfile({onboarded:true});await s.grant('readLesson','fake');ok('新版可領打字獎勵',await s.grant('typingPractice','fake'));await s.saveSettings({guideCollapsed:true});ok('新版是 V3 入口',W.document.querySelector('.town-enter'));await s.saveSettings({mapSeason:'autumn',mapHoliday:'chuseok',uniYear:3,uniFree:true});W.location.hash='#/map';await w(1500);ok('新版全螢幕地圖正常',W.document.querySelector('.tm-cover.done'));W.location.hash='#/';await w(400);await s.setLast('#/typing','自習室・韓文打字練習');
-await db.put('diary',{id:'d-f',date:'2026-12-01',mood:'',ko:'가짜',revisions:[],createdAt:'2026-12-01'});b=await s.wallet();await fetch('/__old');W.location.reload();return}
-const a=await s.wallet();ok('已換成舊版（沒有這版新增的冬版建築圖）',(await fetch('/assets/art/healing-v1/buildings/v3/shop-winter.webp')).status===404&&!!W.document.querySelector('.town-enter,.map-v2'));ok('金幣與經驗值不變',a.coins===b.coins&&a.xp===b.xp&&a.coins===30,JSON.stringify([a,b]));ok('日記還在',await db.get('diary','d-f'));
+await db.put('diary',{id:'d-f',date:'2026-12-01',mood:'',ko:'가짜',revisions:[],createdAt:'2026-12-01'});b=await s.wallet();v=await ver();await fetch('/__old');W.location.reload();return}
+const a=await s.wallet();ok('已換成舊版（版本檔和新版不同）',(await ver())!==v&&!!W.document.querySelector('.town-enter,.map-v2'));ok('金幣與經驗值不變',a.coins===b.coins&&a.xp===b.xp&&a.coins===30,JSON.stringify([a,b]));ok('日記還在',await db.get('diary','d-f'));
 for(const h of ['#/','#/stats','#/study','#/diary','#/data']){W.location.hash=h;await w(700);const t=W.document.querySelector('main').innerText;ok('舊版 '+h+' 正常',!W.__errs.length&&t.length>20&&!/undefined|NaN|暫時打不開/.test(t),W.__errs.join())}
 W.location.hash='#/typing';await w(700);ok('舊版打字練習正常',W.document.querySelector('.hkb')&&!W.__errs.length)}catch(e){ok('回退測試中斷',0,e.stack)}
 fetch('/__r?id=rollback',{method:'POST',body:JSON.stringify(R)})};</script>"""
