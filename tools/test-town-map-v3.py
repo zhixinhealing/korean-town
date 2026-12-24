@@ -231,7 +231,7 @@ def run(job):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    with ThreadPoolExecutor(12) as ex: res = list(ex.map(run, [(w, p) for w in kt.WIDTHS for p in (1, 2, 3)]))
+    with ThreadPoolExecutor(8) as ex: res = list(ex.map(run, [(w, p) for w in kt.WIDTHS for p in (1, 2, 3)]))
     for r in res:
         print(f"{r['width']:>5} {r['input']} 第 {r['part']} 段  {r['pass']}／{r['total']}")
         for f in r["fail"]: print("    ✗", f["n"], f["i"])
