@@ -271,10 +271,11 @@ export function createTownMap({ data, buildings, look, onEnter, debug = false })
   function fit() {
     const vw = view.clientWidth, vh = view.clientHeight;
     if (!vw || !vh || `${vw}x${vh}` === size) return;
+    const [ow, oh] = size ? size.split('x').map(Number) : [vw, vh]; // 用改變前的大小找原本的畫面中心
     size = `${vw}x${vh}`;
     const want = pickLayout(vw, vh), change = want !== name;
     stopWalk();
-    const rel = L ? [(view.scrollLeft + vw / 2) / k, (view.scrollTop + vh / 2) / k] : null;
+    const rel = L ? [(view.scrollLeft + ow / 2) / k, (view.scrollTop + oh / 2) / k] : null;
     name = want; L = data[name];
     k = Math.max(vw / L.width, vh / L.height, MIN_K);
     world.style.setProperty('--k', k); world.style.width = px(L.width * k); world.style.height = px(L.height * k);
