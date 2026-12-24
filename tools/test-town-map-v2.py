@@ -87,6 +87,9 @@ class Page:
         t = next(x for x in self.cmd("Target.getTargets")["targetInfos"] if x["type"] == "page")
         self.sid = self.cmd("Target.attachToTarget", targetId=t["targetId"], flatten=True)["sessionId"]
         self.cmd("Page.enable")
+        # 臺灣時間 00:00～06:00 當天教材還沒發布，「★」本來就不會出現：把瀏覽器時鐘往後調 6 小時，凌晨也能測
+        if (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)).hour < 6:
+            self.cmd("Page.addScriptToEvaluateOnNewDocument", source="{const D=Date,o=216e5;Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+o)}static now(){return D.now()+o}}}")
         self.cmd("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=2 if touch else 1, mobile=touch)
         if touch: self.cmd("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)
 

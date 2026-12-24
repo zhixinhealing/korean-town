@@ -82,6 +82,7 @@ export function createTownMap({ data, buildings, look, onEnter, debug = false })
   const focus = (id) => { const b = place(id), d = nodeAt(nodeOf(id)); return { x: b.x, y: (b.base + d.y) / 2 - 30 }; };
   function setHero(p) {
     pos = p;
+    if (!L) return; // 版面還沒決定（畫面大小是 0）：先記位置，fit() 之後會再畫
     const s = heroSize(), X = p.x * k, Y = p.y * k;
     hero.style.width = px(s);
     hero.style.transform = `translate(${px(X - s / 2)}, ${px(Y - s)})`;
