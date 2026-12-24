@@ -1,8 +1,11 @@
 {
  "kind": "town-world",
- "note": "RPG 地圖 V2（2026-12-24）：橫式大地圖。單位＝CSS 像素。建築用 x＝中心、base＝圖片底邊；road＝門口那條路（roads 的 y）。圖片與尺寸仍來自美術主題 theme.json；地面由主題 map.ground 從原本的小鎮底圖裁切拼成，沒有新圖片。原本的直式座標保留在 theme.json。",
+ "note": "RPG 地圖 V2.1（2026-12-24）：橫式大地圖。moonlight＝夜晚地面乘上的月光色；nightGlow＝夜晚燈光強度，只用 glows 前 nightGlowCount 個（廣場路燈；建築門口另有地面燈光）。單位＝CSS 像素。建築用 x＝中心、base＝圖片底邊；road＝門口那條路（roads 的 y）。圖片與尺寸仍來自美術主題 theme.json；地面由主題 map.ground 從原本的小鎮底圖裁切拼成，沒有新圖片。原本的直式座標保留在 theme.json。",
  "width": 1200,
- "height": 1050,
+ "height": 1090,
+ "moonlight": "#A9B6F0",
+ "nightGlow": 0.6,
+ "nightGlowCount": 8,
  "roads": [{ "y": 292, "h": 24 }, { "y": 582, "h": 24 }, { "y": 969, "h": 24 }],
  "avenues": [{ "x": 305, "w": 28 }, { "x": 895, "w": 28 }],
  "start": { "x": 505, "road": 1, "cx": 590, "cy": 560 },

@@ -11,7 +11,9 @@
 import http.server, json, pathlib, shutil, subprocess, sys, tempfile, threading, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                           r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe") if pathlib.Path(c).exists()), "google-chrome")
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")  # Windows 主控台預設不是 UTF-8
 WIDTHS = [1440, 1024, 768, 375]
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site"
 OLD = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--rollback=")]
@@ -293,6 +295,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.send_response(204); self.end_headers(); jobs[i]["ev"].set()
 
 
+http.server.ThreadingHTTPServer.request_queue_size = 256  # 預設只排 5 個連線，Windows 同時開多個 Chrome 會被拒絕
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
 srv.handle_error = lambda *a: None  # 瀏覽器關閉時的斷線訊息不用印
 threading.Thread(target=srv.serve_forever, daemon=True).start()

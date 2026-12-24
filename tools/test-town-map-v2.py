@@ -6,7 +6,7 @@
 - 只綁 127.0.0.1、封鎖外部網路、每次用全新的暫存設定檔。伺服器把最新教材的日期改成今天，才能測新教材「★」（不改檔案）。
 - 其他功能（鍵盤、日記、各頁面、金幣經驗值）的回歸檢查在 tools/test-keyboard-map-diary.py。
 """
-import base64, datetime, importlib.util, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+import base64, datetime, importlib.util, json, os, pathlib, re, shutil, socket, struct, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -27,17 +27,61 @@ def do_GET(self):
 kt.H.do_GET = do_GET
 
 
+class WS:
+    """Windows 用：Chrome 的管線要特殊的檔案代號，改走 127.0.0.1 的 WebSocket（只用標準函式庫）。"""
+    def __init__(self, prof):
+        f = pathlib.Path(prof) / "DevToolsActivePort"; end = time.time() + 30
+        while True:
+            try:
+                port, path = f.read_text().split("\n")[:2]
+                if path: break
+            except (OSError, ValueError): pass
+            if time.time() > end: raise RuntimeError("Chrome 沒有啟動")
+            time.sleep(.05)
+        self.s = socket.create_connection(("127.0.0.1", int(port)))
+        self.s.sendall(f"GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode())
+        self.b = b""
+        while b"\r\n\r\n" not in self.b: self.b += self.s.recv(4096)
+        self.b = self.b.split(b"\r\n\r\n", 1)[1]
+    def _take(self, n):
+        while len(self.b) < n:
+            d = self.s.recv(1 << 20)
+            if not d: raise RuntimeError("Chrome 已結束")
+            self.b += d
+        r, self.b = self.b[:n], self.b[n:]; return r
+    def send(self, data):
+        n, k = len(data), os.urandom(4)
+        head = b"\x81" + (bytes([128 | n]) if n < 126 else b"\xfe" + struct.pack(">H", n) if n < 65536 else b"\xff" + struct.pack(">Q", n))
+        self.s.sendall(head + k + bytes(c ^ k[i % 4] for i, c in enumerate(data)))
+    def recv(self):
+        out = b""
+        while True:
+            a, b = self._take(2); n = b & 127
+            if n == 126: n = struct.unpack(">H", self._take(2))[0]
+            elif n == 127: n = struct.unpack(">Q", self._take(8))[0]
+            d = self._take(n)
+            if a & 15 < 8:
+                out += d
+                if a & 128: return out
+
+
 class Page:
-    """用 --remote-debugging-pipe 控制一個 Chrome（不需要安裝任何套件）。"""
+    """用 --remote-debugging-pipe 控制一個 Chrome（不需要安裝任何套件）；Windows 改用 WS。"""
     def __init__(self, w, h, touch):
         self.prof = tempfile.mkdtemp(prefix="kt-v2-")
-        r1, w1 = os.pipe(); r2, w2 = os.pipe()
-        for f in (r1, w2): os.set_inheritable(f, True)
+        self.ws, win = None, os.name == "nt"
         args = [kt.CHROME, "--headless=new", f"--user-data-dir={self.prof}", "--no-first-run", "--disable-gpu", "--disable-extensions", "--hide-scrollbars",
-                "--disable-background-networking", "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", f"--window-size={w},{h}", "--remote-debugging-pipe", "about:blank"]
-        self.p = subprocess.Popen(["/bin/sh", "-c", f'exec "$@" 3<&{r1} 4>&{w2}', "sh", *args], pass_fds=(r1, w2), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        os.close(r1); os.close(w2)
-        self.i, self.o, self.n, self.buf, self.sid = w1, r2, 0, b"", None
+                "--disable-background-networking", "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", f"--window-size={w},{h}", "--remote-debugging-port=0" if win else "--remote-debugging-pipe", "about:blank"]
+        self.n, self.buf, self.sid = 0, b"", None
+        if win:
+            self.p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.ws = WS(self.prof)
+        else:
+            r1, w1 = os.pipe(); r2, w2 = os.pipe()
+            for f in (r1, w2): os.set_inheritable(f, True)
+            self.p = subprocess.Popen(["/bin/sh", "-c", f'exec "$@" 3<&{r1} 4>&{w2}', "sh", *args], pass_fds=(r1, w2), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            os.close(r1); os.close(w2)
+            self.i, self.o = w1, r2
         t = next(x for x in self.cmd("Target.getTargets")["targetInfos"] if x["type"] == "page")
         self.sid = self.cmd("Target.attachToTarget", targetId=t["targetId"], flatten=True)["sessionId"]
         self.cmd("Page.enable")
@@ -48,13 +92,17 @@ class Page:
         self.n += 1
         m = {"id": self.n, "method": method, "params": params}
         if self.sid: m["sessionId"] = self.sid
-        os.write(self.i, json.dumps(m).encode() + b"\0")
+        data = json.dumps(m).encode()
+        if self.ws: self.ws.send(data)
+        else: os.write(self.i, data + b"\0")
         while True:
-            while b"\0" not in self.buf:
-                d = os.read(self.o, 1 << 20)
-                if not d: raise RuntimeError("Chrome 已結束")
-                self.buf += d
-            raw, self.buf = self.buf.split(b"\0", 1)
+            if self.ws: raw = self.ws.recv()
+            else:
+                while b"\0" not in self.buf:
+                    d = os.read(self.o, 1 << 20)
+                    if not d: raise RuntimeError("Chrome 已結束")
+                    self.buf += d
+                raw, self.buf = self.buf.split(b"\0", 1)
             r = json.loads(raw)
             if r.get("id") == self.n:
                 if "error" in r: raise RuntimeError(f"{method}: {r['error']}")
@@ -79,13 +127,24 @@ class Page:
         self.mouse("mouseMoved", x, y, buttons=0, button="none"); self.mouse("mousePressed", x, y)
         for s in range(1, steps + 1): self.mouse("mouseMoved", x + dx * s / steps, y + dy * s / steps)
         if release: self.mouse("mouseReleased", x + dx, y + dy, buttons=0)
-    def swipe(self, x, y, dx, dy): self.cmd("Input.synthesizeScrollGesture", x=x, y=y, xDistance=dx, yDistance=dy, speed=1400, gestureSourceType="touch", preventFling=True)
+    def finger(self, kind, *pts): self.cmd("Input.dispatchTouchEvent", type=kind, touchPoints=[{"x": x, "y": y} for x, y in pts])
+    def tap(self, x, y):
+        if self.ws: self.finger("touchStart", (x, y)); time.sleep(.04); self.finger("touchEnd")  # Windows 的無視窗 Chrome 不理會 synthesize 手勢
+        else: self.cmd("Input.synthesizeTapGesture", x=x, y=y, gestureSourceType="touch")
+    def swipe(self, x, y, dx, dy):
+        if not self.ws: self.cmd("Input.synthesizeScrollGesture", x=x, y=y, xDistance=dx, yDistance=dy, speed=1400, gestureSourceType="touch", preventFling=True); return
+        self.finger("touchStart", (x, y))
+        for k in range(1, 13): self.finger("touchMove", (x + dx * k / 12, y + dy * k / 12)); time.sleep(.012)
+        time.sleep(.12); self.finger("touchMove", (x + dx, y + dy)); self.finger("touchEnd"); time.sleep(.05)  # 停一下再放開，不要有慣性
     def shot(self, name):
         if not SHOTS: return
         d = OUT / "screenshots"; d.mkdir(parents=True, exist_ok=True)
         (d / f"{name}.png").write_bytes(base64.b64decode(self.cmd("Page.captureScreenshot", format="png")["data"]))
     def close(self):
-        self.p.terminate(); self.p.wait(); os.close(self.i); os.close(self.o); shutil.rmtree(self.prof, ignore_errors=True)
+        self.p.terminate(); self.p.wait()
+        if self.ws: self.ws.s.close()
+        else: os.close(self.i); os.close(self.o)
+        shutil.rmtree(self.prof, ignore_errors=True)
 
 
 SEED = """const st=await import('/js/core/store.js'),db=await import('/js/core/db.js'),LIB=await import('/js/core/library.js');
@@ -98,7 +157,7 @@ await db.put('diary',{id:'d-fake',date:'2026-12-01',mood:'平靜',ko:'가짜 일
 DUMP = """const db=await import('/js/core/db.js'),st=await import('/js/core/store.js');const o={w:await st.wallet()};
 for(const s of ['ledger','diary','vocab','grammar','mistakes','srs','lessonProgress','gameProgress'])o[s]=(await db.all(s)).sort((a,b)=>JSON.stringify(a)<JSON.stringify(b)?-1:1);
 o.act=(await db.all('activity')).map(a=>[a.date,a.actions]).filter(a=>a[1]&&Object.keys(a[1]).length);return JSON.stringify(o)"""
-READY = "document.querySelector('.ground')?.dataset.period && document.querySelector('.port-btn') && document.querySelector('.map-v2').scrollLeft>=0 && document.querySelector('.tasks')"
+READY = "document.querySelector('.map-cover.done') && document.querySelector('.ground')?.dataset.period && document.querySelector('.port-btn') && document.querySelector('.map-v2').scrollLeft>=0 && document.querySelector('.tasks')"
 STATE = """const v=document.querySelector('.map-v2'),r=v.getBoundingClientRect(),q=(s)=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect();return[b.left,b.top,b.right,b.bottom].map(Math.round)};
 return {l:Math.round(v.scrollLeft),t:Math.round(v.scrollTop),ml:v.scrollWidth-v.clientWidth,mt:v.scrollHeight-v.clientHeight,v:[r.left,r.top,r.right,r.bottom].map(Math.round),y:Math.round(scrollY),hash:location.hash,hero:q('.map-fox'),walking:!!document.querySelector('.map-fox.walking'),bubble:document.querySelector('.bubble').innerText}"""
 # 夥伴站在門口：不蓋住名牌（容許耳尖 4px）、泡泡完整留在世界裡
@@ -122,6 +181,9 @@ for(const a of P)for(const b of P){const p=T.route(W,a,b);for(let i=1;i<p.length
 ok('任兩棟之間的路線都沿著道路、不穿過建築',!bad.length,JSON.stringify(bad.slice(0,3)));
 const g=document.querySelector('.ground'),c=g.getContext('2d'),k=g.width/W.width;let blank=0;for(let x=5;x<W.width;x+=60)for(let y=5;y<W.height;y+=60)if(c.getImageData(x*k,y*k,1,1).data[3]!==255)blank++;
 ok('地面鋪滿整個世界（沒有空白）',!blank&&g.offsetWidth===W.width&&g.offsetHeight===W.height,blank);
+{const u=document.querySelector('.bubble').getBoundingClientRect(),r=v.getBoundingClientRect();ok('對話泡泡完整留在地圖畫面裡',u.left>=r.left&&u.right<=r.right&&u.bottom<=r.bottom+1,[u.left,u.right,u.bottom,r.right,r.bottom].join())}
+ok('名牌招牌圖至少 26px、名字 15px',$$('.nm-sign').every(i=>i.getBoundingClientRect().width>=26)&&$$('.map-v2 .nm').every(n=>parseFloat(getComputedStyle(n).fontSize)>=15));
+ok('拖到左右邊界不會觸發瀏覽器的上一頁',getComputedStyle(v).overscrollBehaviorX==='contain'&&getComputedStyle(document.documentElement).overscrollBehaviorX==='none');
 ok('頁面沒有水平溢出',document.documentElement.scrollWidth<=innerWidth,document.documentElement.scrollWidth);
 const top=(s)=>document.querySelector(s).getBoundingClientRect().top;
 if(innerWidth<900)ok('手機順序：今日一篇 → 地圖 → 今日任務 → 導覽清單',top('.today-card')<top('.map-v2')&&top('.map-v2')<top('.tasks:not(.guide)')&&top('.tasks:not(.guide)')<top('.guide'));
@@ -145,7 +207,7 @@ def run(job):
         st = lambda: g.js(STATE)
         def tap(sel):
             x, y = g.js(f"const e=document.querySelector({json.dumps(sel)});let b=e.getBoundingClientRect();if(e.matches('.port-btn')&&(b.top<75||b.bottom>innerHeight-75)){{e.scrollIntoView({{block:'center'}});b=e.getBoundingClientRect()}}return[b.left+b.width/2,b.top+b.height/2]")
-            if touch: g.cmd("Input.synthesizeTapGesture", x=x, y=y, gestureSourceType="touch")
+            if touch: g.tap(x, y)
             else: g.mouse("mouseMoved", x, y, buttons=0, button="none"); g.mouse("mousePressed", x, y); g.mouse("mouseReleased", x, y, buttons=0)
         def move(dx, dy):  # 拖曳地圖：dx>0 往右拖
             s = st(); x, y = (s["v"][0] + s["v"][2]) / 2, (max(s["v"][1], 80) + min(s["v"][3], h - 80)) / 2
@@ -153,7 +215,7 @@ def run(job):
         g.cmd("Page.navigate", url=kt.BASE + "/#/study"); g.until("document.querySelector('.menu-card')", 12); g.js(SEED)
         ok("首頁載入", load()); before = g.js(DUMP)
         g.until("[...document.querySelectorAll('.bd-img')].every(i=>i.complete&&i.naturalWidth)")
-        if part == 1: R.extend(g.js(STATIC)); g.shot(f"map-day-{w}")
+        if part == 1: R.extend(g.js(STATIC)); time.sleep(.5); g.shot(f"map-day-{w}")
         s0 = st(); ok("剛進小鎮：夥伴在畫面內、有問候", s0["v"][0] <= s0["hero"][0] and s0["hero"][2] <= s0["v"][2] and s0["v"][1] <= s0["hero"][1] and s0["hero"][3] <= s0["v"][3] and len(s0["bubble"]) > 5, s0)
 
         vw, vh = s0["v"][2] - s0["v"][0], s0["v"][3] - s0["v"][1]
@@ -191,6 +253,7 @@ def run(job):
             want = (min(ml, max(0, 600 - vw / 2)), min(mt, max(0, 195 - vh / 2)))
             ok("到達時地圖置中在圖書館", abs(end[0] - want[0]) <= 3 and abs(end[1] - want[1]) <= 3, (end, want))
             ok("夥伴停在圖書館門口的路上", abs(end[2] - 600) <= 2 and abs(end[3] - 306) <= 8, end)
+            ok("走路時已先載入場景圖，進門沒有空白", g.js("return performance.getEntriesByType('resource').some(e=>e.name.includes('interior-library')&&e.responseEnd>0)") and g.until("[...document.querySelectorAll('.scene-bg')].some(i=>i.complete&&i.naturalWidth&&!i.classList.contains('loading-img'))", 1))
             ok("進場景後頁面正常", g.until("document.querySelector('main').innerText.length>80") and not g.js("return __errs.length"))
             home(); s = st(); ok("回到小鎮：夥伴還在圖書館門口、地圖置中", abs(s["l"] - want[0]) <= 3 and abs(s["t"] - want[1]) <= 3 and s["bubble"], (s, want))
             tap("a.bd[data-b=library]"); ok("已在門口：再點一次直接進去", g.until("location.hash==='#/library'", .8)); home()
@@ -237,14 +300,14 @@ def run(job):
 
             # 日夜、夥伴
             g.js("document.querySelectorAll('.seg-btn')[4].click()"); g.until("document.querySelector('.ground').dataset.period==='night'")
-            ok("夜晚：地面與十棟建築換成夜晚版、夥伴台詞更新", g.js("return document.querySelector('.map-v2').classList.contains('t-night')&&[...document.querySelectorAll('.bd-img')].every(i=>i.src.includes('-night'))&&document.querySelector('.bubble-ko').textContent.length>3&&document.querySelector('.tint').style.opacity==='0'")); time.sleep(.4); g.shot(f"map-night-{w}")
+            ok("夜晚：地面與十棟建築換成夜晚版、夥伴台詞更新", g.js("return document.querySelector('.map-v2').classList.contains('t-night')&&[...document.querySelectorAll('.bd-img')].every(i=>i.src.includes('-night'))&&document.querySelector('.bubble-ko').textContent.length>3&&document.querySelector('.tint').style.opacity==='0'")); time.sleep(.8); g.shot(f"map-night-{w}")
             lum = "const g=document.querySelector('.ground'),d=g.getContext('2d').getImageData(100,300,40,40).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];return s"
             n = g.js(lum); g.js("document.querySelectorAll('.seg-btn')[3].click()"); g.until("document.querySelector('.ground').dataset.period==='evening'")
             ok("傍晚：白天底圖加暖色與燈光", g.js("return Number(document.querySelector('.tint').style.opacity)>0&&Number(document.querySelector('.glow').style.opacity)>0") and g.js(lum) > n)
             load(); ok("時段設定會記住", g.js("return document.querySelector('.map-v2').classList.contains('t-evening')"))
             g.js("const c=await import('/js/core/companion.js'),s=await import('/js/core/store.js');await s.saveSettings({companion:'penguin',timeMode:'auto'});c.setCurrent('penguin')"); load()
             g.js("document.querySelector('a.bd[data-b=study]').click()"); time.sleep(.1)
-            ok("夥伴換成小企鵝：走路的也是小企鵝", g.js("return document.querySelector('.map-fox img').src.includes('penguin')")); g.until("location.hash==='#/study'"); home()
+            ok("夥伴換成小企鵝：走路的也是小企鵝", g.js("return document.querySelector('.map-fox img').src.includes('penguin')")); time.sleep(.35); g.shot(f"walking-penguin-{w}"); g.until("location.hash==='#/study'"); home()
 
             # 標記依實際狀態
             mk = "const m=(i,c)=>!!document.querySelector(`[data-marks=${i}] .${c}`);return [m('bookstore','mk-task'),m('bookstore','mk-new'),m('study','mk-task'),document.querySelectorAll('.mk').length]"
@@ -258,6 +321,26 @@ def run(job):
             ok("完成任務的金幣照常入帳", g.js("const s=await import('/js/core/store.js');return (await s.wallet()).coins===20+s.REWARDS.grammarPractice.coins+s.REWARDS.dailyReview.coins"))
             load(); ok("重新開啟後資料還在", g.js("const s=await import('/js/core/store.js'),d=await import('/js/core/db.js');return (await s.wallet()).coins>20&&!!(await d.get('diary','d-fake'))"))
             g.js("scrollTo(0,99999)"); ok("捲到最底：內容不被底部選單蓋住", g.js("return document.querySelector('.town-side').lastElementChild.getBoundingClientRect().bottom<=document.querySelector('#tabbar').getBoundingClientRect().top+1"))
+            # V2.1：台詞隨時段、夜晚光線
+            lines = []
+            for k, p in ((1, "morning"), (2, "afternoon"), (3, "evening"), (4, "night")):
+                g.js(f"document.querySelectorAll('.seg-btn')[{k}].click()"); g.until(f"document.querySelector('.ground').dataset.period==='{p}'"); time.sleep(.1); lines.append(g.js("return document.querySelector('.bubble-ko').textContent"))
+            ok("四個時段的夥伴台詞都不同", len(set(lines)) == 4, lines); time.sleep(.7)
+            ok("夜晚：有月亮、星星、門口燈光與路燈光暈", g.js("const o=(s)=>Number(getComputedStyle(document.querySelector(s)).opacity);return o('.map-sky')===1&&o('.pools')===1&&o('.glow')>.4&&document.querySelectorAll('.star').length>=12&&document.querySelectorAll('.pools i').length===10"))
+            ok("夜空不擋點擊，也不超出地圖", g.js("const s=document.querySelector('.map-sky'),a=s.getBoundingClientRect(),b=document.querySelector('.map-v2').getBoundingClientRect();return getComputedStyle(s).pointerEvents==='none'&&a.left>=b.left-1&&a.right<=b.right+1&&a.bottom<=b.bottom"))
+            g.js("document.querySelectorAll('.seg-btn')[2].click()"); g.until("document.querySelector('.ground').dataset.period==='afternoon'"); time.sleep(.7)
+            ok("換回白天：夜空與燈光消失", g.js("const o=(s)=>Number(getComputedStyle(document.querySelector(s)).opacity);return o('.map-sky')===0&&o('.pools')===0&&[...document.querySelectorAll('.bd-img')].every(i=>!i.src.includes('-night'))"))
+            # 慢速網路：準備好才一起出現
+            g.cmd("Network.enable"); g.cmd("Network.setCacheDisabled", cacheDisabled=True); g.cmd("Network.emulateNetworkConditions", offline=False, latency=40, downloadThroughput=700_000, uploadThroughput=700_000)
+            g.cmd("Page.navigate", url="about:blank"); g.cmd("Page.navigate", url=kt.BASE + "/#/")
+            seen = g.until("document.querySelector('.map-cover:not(.done)')", 15); time.sleep(.35); g.shot(f"loading-{w}")
+            ok("慢速網路：先顯示「準備中」，蓋住還沒好的地圖", seen and g.js("const c=document.querySelector('.map-cover');return c.classList.contains('done')?'太早':getComputedStyle(c).opacity==='1'&&c.innerText.includes('마을을 준비하고 있어요')") is True)
+            g.until("document.querySelector('.map-cover.done')", 15)
+            ok("慢速網路：出現時地面與十棟建築都已載入", g.js("return document.querySelector('.ground').dataset.art==='1'&&[...document.querySelectorAll('.bd-img')].every(i=>i.naturalWidth>0&&i.classList.contains('in'))"))
+            g.cmd("Network.setBlockedURLs", urls=["*bldg-cafe*", "*map-town*"]); g.cmd("Network.emulateNetworkConditions", offline=False, latency=0, downloadThroughput=-1, uploadThroughput=-1)
+            g.cmd("Page.navigate", url="about:blank"); g.cmd("Page.navigate", url=kt.BASE + "/#/")
+            ok("有圖片載入失敗：地圖仍會出現，其他建築可以用", g.until("document.querySelector('.map-cover.done')", 10) and g.js("return document.querySelectorAll('.bd-img.in').length===9"))
+            g.cmd("Network.setBlockedURLs", urls=[]); g.cmd("Network.setCacheDisabled", cacheDisabled=False); load()
             errs = g.js("return __errs")
             g.js("const s=await import('/js/core/store.js');await s.saveSettings({artTheme:'placeholder'})"); ok("切到舊版暫用美術主題也能正常顯示", load() and g.js("return document.querySelectorAll('a.bd').length===10&&document.querySelector('.ground').width>0") and not g.js("return __errs.length"), g.js("return __errs"))
             ok("全程沒有程式錯誤", not errs, errs)

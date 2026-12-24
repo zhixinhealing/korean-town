@@ -15,7 +15,8 @@ import { today, timeOfDay, daysBetween, prettyDate } from '../core/date.js';
 const TIMES = [['auto', '自動'], ['morning', '早晨'], ['afternoon', '午後'], ['evening', '傍晚'], ['night', '夜晚']];
 
 function pickGreeting(items, period) {
-  const pool = items.filter((g) => g.when === period || g.when === 'any');
+  const own = items.filter((g) => g.when === period); // 先用這個時段專屬的台詞，切換時間時台詞才會跟著變
+  const pool = own.length ? own : items.filter((g) => g.when === 'any');
   const seed = Number(today().replace(/-/g, '')) + period.length;
   return pool[seed % pool.length] || items[0];
 }
@@ -77,7 +78,7 @@ export async function render({ app, query }) {
   timeBar.append(seg);
 
   // ---- 地圖（圖片與尺寸來自美術主題 theme.json，位置來自 town-world.json） ----
-  const nightImgs = [];
+  const bdImgs = [];
   const marksOf = {}; // 建築 id → 浮在建築上方的標記（任務「！」與新教材「★」）
   const debug = query && query.debug === 'hit';
   for (const b of town.buildings) {
@@ -90,10 +91,12 @@ export async function render({ app, query }) {
     // 圖片以中心與底邊對齊；點擊範圍沿用主題原本的 hit（相對於圖片的位置不變）
     const ox = pl.x - a.w / 2 - a.x, oy = pl.base - a.h - a.y, hit = a.hit;
     const box = (r) => `left:${r.x + ox}px;top:${r.y + oy}px;width:${r.w}px;height:${r.h}px`;
-    const img = h('img', { class: 'bd-img' + (a.nightUrl ? ' has-night' : ''), src: a.srcUrl, alt: '', decoding: 'async', draggable: 'false',
+    const img = h('img', { class: 'bd-img' + (a.nightUrl ? ' has-night' : ''), src: period === 'night' && a.nightUrl ? a.nightUrl : a.srcUrl, alt: '', decoding: 'async', draggable: 'false',
       style: `left:${a.x - hit.x}px;top:${a.y - hit.y}px;width:${a.w}px;height:${a.h}px` });
-    if (a.nightUrl) nightImgs.push({ img, day: a.srcUrl, night: a.nightUrl });
-    tw.addPlace(b.id, { href, ko: b.ko, zh: b.zh });
+    const seen = () => img.classList.add('in'); // 載入完成才淡入，不會先出現半張圖
+    if (img.complete && img.naturalWidth) seen(); else img.addEventListener('load', seen, { once: true });
+    bdImgs.push({ img, day: a.srcUrl, night: a.nightUrl || a.srcUrl });
+    tw.addPlace(b.id, { href, ko: b.ko, zh: b.zh, interior: open ? art.resolve('interiors', b.id) : null });
     tw.inner.append(h('a', { class: 'bd' + (open ? '' : ' soon') + (debug ? ' debug' : ''), href, 'data-b': b.id, 'aria-label': desc, draggable: 'false', style: box(hit) }, img));
     if (!open) {
       const sg = a.sign || { x: a.x + a.w * 0.72, y: a.y + a.h * 0.6, w: a.w * 0.25 };
@@ -101,7 +104,7 @@ export async function render({ app, query }) {
     }
     // 名牌：招牌圖＋名字，顏色依建築不同（功能簡介放在讀屏文字與下方的小鎮導覽）
     const signEl = a.signIconUrl ? h('img', { class: 'nm-sign', src: a.signIconUrl, alt: '', decoding: 'async' }) : buildingIcon(b.id === 'cinema' ? 'film' : b.icon);
-    tw.inner.append(h('a', { class: 'bd-label', href, 'data-b': b.id, tabindex: '-1', 'aria-hidden': 'true', draggable: 'false', style: `left:${pl.x}px;top:${pl.base - 22}px` },
+    tw.inner.append(h('a', { class: 'bd-label', href, 'data-b': b.id, tabindex: '-1', 'aria-hidden': 'true', draggable: 'false', style: `left:${pl.x}px;top:${pl.base - 27}px` },
       h('span', { class: 'nm nm-1', style: `border-color:${pl.color};box-shadow:0 2px 0 ${pl.color}` },
         signEl, h('span', { class: 'nm-name' }, h('span', { lang: 'ko', class: 'nm-ko' }, b.ko), ' ', b.zh)),
       open ? null : h('span', { class: 'soon-tag' }, '施工中・即將開放')));
@@ -111,8 +114,8 @@ export async function render({ app, query }) {
 
   // 時段光影：地面換圖與疊色在 core/town-world.js；建築目前只有夜晚版（variants.night）
   function applyPeriod() {
-    tw.setPeriod(period);
-    for (const n of nightImgs) n.img.src = period === 'night' ? n.night : n.day;
+    const p = period, want = (n) => (p === 'night' ? n.night : n.day);
+    tw.setPeriod(p, bdImgs.map(want), () => { for (const n of bdImgs) if (n.img.getAttribute('src') !== want(n)) n.img.src = want(n); });
   }
   applyPeriod();
 
@@ -236,7 +239,7 @@ export async function render({ app, query }) {
   const intro = h('div', { class: 'town-intro' }, todayCard);
 
   // 手機：今日一篇 → 小鎮時間 → 地圖 → 今日任務 → 快速前往 → 導覽；電腦：地圖放寬在左，今日一篇在右側最上方、導覽在最下方
-  const mapCol = h('div', { class: 'town-map-col' }, top, timeBar, map, port);
+  const mapCol = h('div', { class: 'town-map-col' }, top, timeBar, tw.frame, port);
   const side = h('div', { class: 'town-side' }, h('p', { class: 'muted small today-line' }, `今天是 ${prettyDate(t)}`), taskCard, quick, guide);
   const mql = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
   const place = () => { if (mql && mql.matches) side.prepend(intro); else mapCol.insertBefore(intro, timeBar); };
