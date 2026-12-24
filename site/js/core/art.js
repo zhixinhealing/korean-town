@@ -127,6 +127,13 @@ async function scenes() {
   if (!scenesCache) scenesCache = fetch('content/scenes.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : { scenes: {} })).catch(() => ({ scenes: {} }));
   return scenesCache;
 }
+// 場景圖載入完成才淡入；已經在快取裡就直接顯示
+function fadeIn(img) {
+  if (img.complete && img.naturalWidth) return img;
+  img.classList.add('loading-img');
+  for (const t of ['load', 'error']) img.addEventListener(t, () => img.classList.remove('loading-img'), { once: true });
+  return img;
+}
 export function characterUrl(id) { return resolve('characters', id); }
 
 export function sceneEl(id) {
@@ -141,7 +148,7 @@ export function sceneEl(id) {
     const speaker = isBuddy ? { ko: CP.info().ko, zh: CP.info().zh } : sc.speaker;
     let i = 0;
     const stage = h('div', { class: 'scene-stage' + (bg ? ' has-bg' : '') });
-    if (bg) stage.append(h('img', { class: 'scene-bg', src: bg, alt: '', decoding: 'async', loading: 'lazy' }));
+    if (bg) stage.append(fadeIn(h('img', { class: 'scene-bg', src: bg, alt: '', decoding: 'async' })));
     else if (b && b.srcUrl) stage.append(h('img', { class: 'scene-bldg', src: b.srcUrl, alt: '', decoding: 'async' }));
     const who = isBuddy ? h('span', { class: 'scene-char scene-fox' }, companionEl('happy', 48))
       : charUrl ? h('img', { class: 'scene-char', src: charUrl, alt: '', decoding: 'async' })

@@ -11,7 +11,9 @@
 import http.server, json, pathlib, shutil, subprocess, sys, tempfile, threading, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                           r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe") if pathlib.Path(c).exists()), "google-chrome")
+if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")  # Windows 主控台預設不是 UTF-8
 WIDTHS = [1440, 1024, 768, 375]
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site"
 OLD = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--rollback=")]
@@ -82,14 +84,13 @@ async (W) => {
  await until(() => signImgs.every((i) => i.complete), 5000);
  ok('招牌圖都載入成功（9 張圖＋電影院像素圖）', signImgs.length === 9 && signImgs.every((i) => i.naturalWidth > 0) && $$('.bd-label svg.nm-sign').length === 1, signImgs.filter((i) => !i.naturalWidth).map((i) => i.src).join(','));
  ok('招牌圖彼此不同', new Set(signImgs.map((i) => i.getAttribute('src'))).size === signImgs.length);
- ok('名牌不超出地圖', labels.every((n) => { const r = rect(n), m = rect(map); return r.left >= m.left - 1 && r.right <= m.right + 1; }), labels.filter((n) => rect(n).right > rect(map).right + 1).map((n) => n.textContent).join(','));
+ ok('名牌不超出地圖世界', labels.every((n) => { const r = rect(n), m = rect($('.world')); return r.left >= m.left - 1 && r.right <= m.right + 1; }));
  const pick = await C.todayPick();
- const bsNm = labels[0].closest('.bd-label').getAttribute('href') === '#/bookstore' ? labels[0] : labels.find((n) => n.closest('.bd-label').getAttribute('href') === '#/bookstore');
- const stNm = labels.find((n) => n.closest('.bd-label').getAttribute('href') === '#/study');
- ok('書店有今日任務「！」（今日閱讀未完成）', !pick.lesson || bsNm.querySelector('.nm-task'));
- ok('自習室有待複習「！」（假資料 1 項到期）', stNm.querySelector('.nm-task'));
- ok('新教材「★」只在今天的教材未讀時出現', !!bsNm.querySelector('.nm-new') === !!(pick.lesson && pick.isToday));
- ok('其他建築沒有標記', labels.filter((n) => n !== bsNm && n !== stNm).every((n) => !n.querySelector('.nm-mark')));
+ const marksOf = (id) => $(`.bd-marks[data-marks="${id}"]`), bsNm = marksOf('bookstore'), stNm = marksOf('study');
+ ok('書店有今日任務「！」（今日閱讀未完成）', !pick.lesson || bsNm.querySelector('.mk-task'));
+ ok('自習室有待複習「！」（假資料 1 項到期）', stNm.querySelector('.mk-task'));
+ ok('新教材「★」只在今天的教材未讀時出現', !!bsNm.querySelector('.mk-new') === !!(pick.lesson && pick.isToday));
+ ok('其他建築沒有標記', $$('.bd-marks').length === 10 && $$('.bd-marks').filter((n) => n !== bsNm && n !== stNm).every((n) => !n.children.length));
  ok('建築讀屏文字說明有任務', (map.querySelector('a.bd[href="#/study"]').getAttribute('aria-label') || '').includes('有今日任務'));
  // 展開清單後記住
  $('.guide .task-toggle').click(); await w(200);
@@ -250,11 +251,11 @@ async (W) => {
 ROLLBACK = r"""<!doctype html><meta charset=utf-8><iframe id=f style="border:0;width:375px;height:812px" src="/index.html#/"></iframe><script>
 const w=ms=>new Promise(r=>setTimeout(r,ms)),R=[],ok=(n,c,i)=>R.push({n,c:!!c,i:c?'':String(i??'')});let n=0,b;
 f.onload=async()=>{try{await w(1200);const W=f.contentWindow,i=p=>W.eval(`import('${p}')`),s=await i('./js/core/store.js'),db=await i('./js/core/db.js');
-if(!n++){await s.saveProfile({onboarded:true});await s.grant('readLesson','fake');ok('新版可領打字獎勵',await s.grant('typingPractice','fake'));await s.saveSettings({guideCollapsed:true});await s.setLast('#/typing','自習室・韓文打字練習');
+if(!n++){await s.saveProfile({onboarded:true});await s.grant('readLesson','fake');ok('新版可領打字獎勵',await s.grant('typingPractice','fake'));await s.saveSettings({guideCollapsed:true});ok('新版是 V2 地圖',W.document.querySelector('.map-v2'));W.document.querySelector('.port-btn').click();await s.setLast('#/typing','自習室・韓文打字練習');
 await db.put('diary',{id:'d-f',date:'2026-12-01',mood:'',ko:'가짜',revisions:[],createdAt:'2026-12-01'});b=await s.wallet();await fetch('/__old');W.location.reload();return}
-const a=await s.wallet();ok('已換成舊版程式',!s.REWARDS.typingPractice);ok('金幣與經驗值不變',a.coins===b.coins&&a.xp===b.xp&&a.coins===30,JSON.stringify([a,b]));ok('日記還在',await db.get('diary','d-f'));
+const a=await s.wallet();ok('已換成舊版程式（沒有 V2 地圖檔）',(await fetch('/content/town-world.json')).status===404&&!W.document.querySelector('.map-v2')&&W.document.querySelector('.map'));ok('金幣與經驗值不變',a.coins===b.coins&&a.xp===b.xp&&a.coins===30,JSON.stringify([a,b]));ok('日記還在',await db.get('diary','d-f'));
 for(const h of ['#/','#/stats','#/study','#/diary','#/data']){W.location.hash=h;await w(700);const t=W.document.querySelector('main').innerText;ok('舊版 '+h+' 正常',!W.__errs.length&&t.length>20&&!/undefined|NaN|暫時打不開/.test(t),W.__errs.join())}
-W.location.hash='#/typing';await w(700);ok('舊版遇到打字頁連結會回小鎮',W.location.hash==='#/',W.location.hash)}catch(e){ok('回退測試中斷',0,e.stack)}
+W.location.hash='#/typing';await w(700);ok('舊版打字練習正常',W.document.querySelector('.hkb')&&!W.__errs.length)}catch(e){ok('回退測試中斷',0,e.stack)}
 fetch('/__r?id=rollback',{method:'POST',body:JSON.stringify(R)})};</script>"""
 HARNESS = """<!doctype html><meta charset=utf-8><body style="margin:0"><iframe id=f style="border:0;width:%(w)spx;height:%(h)spx" src="/index.html#/"></iframe><script>
 const C=%(c)s;f.onload=async()=>{let r;try{r=await eval('('+C+')')(%(w)s)}catch(e){r=[{n:'測試程式中斷',c:false,i:String(e&&e.stack||e)}]}
@@ -294,6 +295,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         self.send_response(204); self.end_headers(); jobs[i]["ev"].set()
 
 
+http.server.ThreadingHTTPServer.request_queue_size = 256  # 預設只排 5 個連線，Windows 同時開多個 Chrome 會被拒絕
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
 srv.handle_error = lambda *a: None  # 瀏覽器關閉時的斷線訊息不用印
 threading.Thread(target=srv.serve_forever, daemon=True).start()

@@ -62,10 +62,10 @@ html[data-art-rendering="pixelated"] .map img, html[data-art-rendering="pixelate
 
 @media (min-width: 900px) {
   .town { flex-direction: row; align-items: flex-start; gap: 24px; padding: 0 24px; }
-  .town-map-col { width: 480px; flex-shrink: 0; }
-  .town-map-col .map { border-radius: 20px; box-shadow: 0 0 0 3px var(--forest); } /* 用外框陰影代替 border，地圖內容維持 3:10 不被壓縮 */
+  .town-map-col { flex: 1; min-width: 0; }
+  .town-map-col .map { border-radius: 20px; box-shadow: 0 0 0 3px var(--forest); }
   .town-top, .timebar { padding-left: 0; padding-right: 0; }
-  .town-side { flex: 1; padding: 12px 0; position: sticky; top: 80px; }
+  .town-side { width: 380px; flex-shrink: 0; padding: 12px 0; }
 }
 
 /* 今日一篇＋小鎮導覽 */
@@ -114,3 +114,65 @@ svg.nm-sign { width: 18px; height: 18px; margin: 1px; }
 @media (prefers-reduced-motion: reduce) { .nm-task { animation: none; } }
 @container (min-width: 460px) { .nm-sign { width: 22px; height: 22px; } }
 .town-guide-mobile { padding-bottom: 2px; }
+
+/* RPG 地圖 V2（2026-12-24）：.map 是可拖曳的視窗，.world 是 1200×1050 的世界 */
+.map.map-v2 { height: min(68vh, 640px); min-height: 340px; overflow: auto; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; container-type: normal; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; scroll-margin: 80px 0 84px; }
+/* 地圖已在左右邊界時，手指繼續滑會由整個頁面接手，Chrome 會當成「上一頁」離開小鎮，所以頁面層也要擋 */
+html:has(.map-v2), body:has(.map-v2) { overscroll-behavior-x: none; }
+.map-v2::-webkit-scrollbar { display: none; }
+.map-v2.dragging, .map-v2.dragging a { cursor: grabbing; }
+.map-v2.dragging a { pointer-events: none; }
+.world { position: relative; overflow: hidden; }
+.world .ground { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.map-v2 .bd-label { z-index: 2; }
+.map-v2 .nm { font-size: 15px; border-width: 3px; padding: 1px 10px 1px 5px; gap: 6px; }
+.map-v2 .nm-sign { width: 30px; height: 30px; }
+.map-v2 svg.nm-sign { width: 26px; height: 26px; margin: 2px; }
+.map-v2 .bd-img { opacity: 0; transition: opacity .35s, transform .15s; }
+.map-v2 .bd-img.in { opacity: 1; }
+/* 外框：夜空、準備中 */
+.map-frame { position: relative; overflow: hidden; }
+.map-cover { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding-top: 28px; background: #DDE6CF; transition: opacity .35s, visibility .35s; }
+.map-cover > * { animation: cover-in .2s .15s both; } /* 圖片已在快取時一閃就過，不顯示文字 */
+.map-cover p { margin: 0; }
+.map-cover.done { opacity: 0; visibility: hidden; pointer-events: none; }
+.map-frame.t-night .map-cover { background: #38465A; }
+.map-frame.t-night .map-cover p { color: #F6F1E7; }
+.cover-bar { width: 140px; height: 8px; margin-top: 6px; border-radius: 4px; background: rgba(255, 255, 255, .6); overflow: hidden; }
+.cover-bar i { display: block; width: 0; height: 100%; background: var(--fox); transition: width .2s; }
+@keyframes cover-in { from { opacity: 0; } }
+.pools { opacity: 0; transition: opacity .6s; }
+.pools i { position: absolute; width: 250px; height: 96px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255, 214, 130, .62), rgba(255, 200, 110, .22) 55%, rgba(255, 200, 110, 0)); pointer-events: none; }
+.map-v2.t-night .pools { opacity: 1; }
+.map-v2.t-evening .pools { opacity: .45; }
+.map-sky { position: absolute; inset: 0 0 auto; height: 130px; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .6s; background: linear-gradient(rgba(22, 30, 66, .78), rgba(22, 30, 66, .35) 55%, rgba(22, 30, 66, 0)); }
+.map-frame.t-night .map-sky { opacity: 1; }
+.moon { position: absolute; right: 26px; top: 16px; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFBE6, #F6E3A1); box-shadow: 0 0 18px 6px rgba(255, 240, 180, .45), 0 0 60px 22px rgba(255, 240, 180, .16); }
+.star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #FFF6D2; box-shadow: 0 0 5px 1px rgba(255, 246, 210, .7); animation: twinkle 3.5s ease-in-out infinite; }
+.star:nth-child(3n) { width: 2px; height: 2px; }
+@keyframes twinkle { 50% { opacity: .3; } }
+.bd-marks { position: absolute; z-index: 3; display: flex; gap: 4px; transform: translate(-50%, -50%); pointer-events: none; }
+.mk { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 800; line-height: 1; border: 3px solid var(--paper); box-shadow: 0 2px 4px rgba(0, 0, 0, .35); animation: nm-bob 1.6s ease-in-out infinite; }
+.mk-task { background: #B4532A; color: #fff; }
+.mk-new { background: var(--butter); color: #8A5A1F; animation-delay: .3s; }
+.map-v2 .map-fox { left: 0; top: 0; z-index: 4; pointer-events: none; will-change: transform; }
+.map-v2 .map-fox img, .map-v2 .map-fox svg { filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .3)); }
+.map-v2 .map-fox.walking > * { animation: hero-step .32s ease-in-out infinite; }
+.map-v2 .map-fox.pop > * { animation: hero-pop .35s ease-out; }
+.map-v2 .bubble { left: 0; top: 0; z-index: 5; width: max-content; max-width: 250px; border-radius: 14px; pointer-events: none; will-change: transform; }
+.map-v2 .bubble::before { content: ""; position: absolute; top: -8px; left: var(--tail, 50%); width: 12px; height: 12px; margin-left: -6px; background: var(--paper); border: solid var(--forest); border-width: 2px 0 0 2px; transform: rotate(45deg); }
+@keyframes hero-step { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes hero-pop { 0% { transform: scale(.4); opacity: .3; } 70% { transform: scale(1.12); } 100% { transform: none; opacity: 1; } }
+.teleport { padding: 12px 14px 0; }
+.teleport-head { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; color: var(--forest); }
+.teleport-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.port-btn { min-height: 48px; padding: 2px; border-radius: 12px; border: 2px solid var(--sage); background: var(--white); color: var(--ink); font-size: 14px; cursor: pointer; }
+.port-btn:active { background: var(--butter); }
+@media (prefers-reduced-motion: reduce) { .mk, .star, .map-cover > *, .map-v2 .map-fox > * { animation: none !important; } }
+@media (min-width: 900px) {
+  .map.map-v2 { height: min(74vh, 720px); }
+  .map-frame { border-radius: 20px; box-shadow: 0 0 0 3px var(--forest); }
+  .town-map-col .map-frame .map { box-shadow: none; }
+  .teleport { padding: 14px 0; }
+}
+@media (min-width: 1200px) { body[data-route="town"] main, body[data-route=""] main { max-width: 1340px; } }

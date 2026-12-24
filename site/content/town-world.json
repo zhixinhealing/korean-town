@@ -1,0 +1,25 @@
+{
+ "kind": "town-world",
+ "note": "RPG 地圖 V2.1（2026-12-24）：橫式大地圖。moonlight＝夜晚地面乘上的月光色；nightGlow＝夜晚燈光強度，只用 glows 前 nightGlowCount 個（廣場路燈；建築門口另有地面燈光）。單位＝CSS 像素。建築用 x＝中心、base＝圖片底邊；road＝門口那條路（roads 的 y）。圖片與尺寸仍來自美術主題 theme.json；地面由主題 map.ground 從原本的小鎮底圖裁切拼成，沒有新圖片。原本的直式座標保留在 theme.json。",
+ "width": 1200,
+ "height": 1090,
+ "moonlight": "#A9B6F0",
+ "nightGlow": 0.6,
+ "nightGlowCount": 8,
+ "roads": [{ "y": 292, "h": 24 }, { "y": 582, "h": 24 }, { "y": 969, "h": 24 }],
+ "avenues": [{ "x": 305, "w": 28 }, { "x": 895, "w": 28 }],
+ "start": { "x": 505, "road": 1, "cx": 590, "cy": 560 },
+ "buildings": {
+  "bookstore": { "x": 170, "base": 245, "road": 0, "color": "#8A5A3B" },
+  "library": { "x": 600, "base": 245, "road": 0, "color": "#5C6E57" },
+  "cafe": { "x": 1030, "base": 245, "road": 0, "color": "#B07D4F" },
+  "records": { "x": 170, "base": 535, "road": 1, "color": "#7A6BA5" },
+  "rooftop": { "x": 600, "base": 535, "road": 1, "color": "#3D4A6B" },
+  "cinema": { "x": 1030, "base": 535, "road": 1, "color": "#4A5A7A" },
+  "home": { "x": 170, "base": 922, "road": 2, "color": "#C98A8A" },
+  "study": { "x": 455, "base": 922, "road": 2, "color": "#7D9B76" },
+  "shop": { "x": 745, "base": 922, "road": 2, "color": "#C9A24B" },
+  "adventure": { "x": 1030, "base": 922, "road": 2, "color": "#6B5B95" }
+ },
+ "glows": [[476, 625], [472, 675], [723, 625], [727, 675], [426, 625], [430, 675], [775, 625], [771, 675], [258, 226], [688, 226], [1118, 226], [258, 516], [688, 516], [1118, 516], [258, 902], [543, 902], [833, 902], [1118, 902]]
+}
