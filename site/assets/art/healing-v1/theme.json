@@ -1,7 +1,7 @@
 {
  "id": "healing-v1",
  "name": "韓系療癒像素 v1",
- "version": 6,
+ "version": 7,
  "note": "GPT 製作的正式美術（2026-12-08）：小鎮日夜底圖、十棟建築、雙角色 20 張、店員 8 位、十個室內場景與小屋空房間、冒險地圖、家具裝飾道具、介面圖示。小鎮沿用原有建築與點擊座標（390×1300 座標）。十棟建築夜晚版已提供（與白天圖逐像素相同透明度、相同裁切範圍）。韓屋風格素材保存在 art-source，不屬於本主題。",
  "rendering": "smooth",
  "map": {
@@ -57,8 +57,19 @@
   }
  },
  "townV3": {
-  "note": "地圖 V3 圖檔插槽（M 供圖）。ground.<portrait|landscape>.<spring|summer|autumn|winter>、buildings.<建築 id 或 university>.<季節>，夜晚版加 -night。留空時底圖由程式畫暫用版、建築沿用上面的既有圖片。放圖後把 version 加 1。",
-  "ground": { "portrait": {}, "landscape": {} },
+  "note": "地圖 V3 圖檔插槽（M 供圖）。ground.<portrait|landscape>.<spring|summer|autumn|winter>、buildings.<建築 id 或 university>.<季節>，夜晚版加 -night、節日限定版加 -<節日 id>（例如 winter-christmas）。底圖可以寫檔名，或 { src, map }：map 是 content/town-map-v3.json 裡的座標名稱。留空時底圖由程式畫暫用版、建築沿用上面的既有圖片。放圖後把 version 加 1。",
+  "ground": {
+   "portrait": {
+    "spring": { "src": "map/v3/portrait-spring.webp", "map": "portrait-art" },
+    "summer": { "src": "map/v3/portrait-summer.webp", "map": "portrait-art" },
+    "autumn": { "src": "map/v3/portrait-autumn.webp", "map": "portrait-art" },
+    "winter-christmas": { "src": "map/v3/portrait-winter-christmas.webp", "map": "portrait-christmas" }
+   },
+   "landscape": {
+    "spring": { "src": "map/v3/landscape-spring.webp", "map": "landscape-art" },
+    "winter": { "src": "map/v3/landscape-winter.webp", "map": "landscape-art" }
+   }
+  },
   "buildings": {}
  },
  "buildings": {

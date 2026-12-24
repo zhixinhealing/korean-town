@@ -73,7 +73,15 @@ function seasonal(slot, season, period) {
   if (period === 'night' && slot[`${season}-night`]) return { url: url(state.theme, slot[`${season}-night`]), night: true };
   return slot[season] ? { url: url(state.theme, slot[season]), night: false } : null;
 }
-export function townGround(layout, season, period) { const v = state.theme.townV3; return seasonal(v && v.ground && v.ground[layout], season, period); }
+// 回傳 { url, night, map }：map 是這張圖用的座標名稱（沒寫就用該版面的預設座標）
+export function townGround(layout, season, period, holiday) {
+  const v = state.theme.townV3, all = v && v.ground && v.ground[layout];
+  if (!all) return null;
+  const src = {}, map = {};
+  for (const [n, x] of Object.entries(all)) { src[n] = x.src || x; map[url(state.theme, src[n])] = x.map || layout; }
+  const g = (holiday && seasonal(src, `${season}-${holiday}`, period)) || seasonal(src, season, period);
+  return g && { ...g, map: map[g.url] };
+}
 export function townBuilding(id, season, period) {
   const v = state.theme.townV3, own = seasonal(v && v.buildings && v.buildings[id], season, period);
   if (own) return own;

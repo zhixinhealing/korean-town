@@ -17,6 +17,8 @@ html:has(.tm-page), body:has(.tm-page) { overscroll-behavior: none; }
 .tm-bd { position: absolute; display: block; }
 .tm-pic { width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: 50% 100%; display: block; overflow: visible; pointer-events: none; transition: transform .15s; }
 .tm-bd:hover .tm-pic, .tm-bd:focus-visible .tm-pic { transform: translateY(-4px); }
+/* 已畫在底圖裡的建築：只有點擊範圍，滑過時微微亮起 */
+.tm-bd.painted { border-radius: 18%; } .tm-bd.painted:hover, .tm-bd.painted:focus-visible { background: radial-gradient(closest-side, rgba(255, 246, 200, .38), transparent); }
 .t-evening .tm-pic { filter: saturate(1.05) sepia(.14); }
 .t-night .tm-pic:not(.is-night) { filter: brightness(.72) saturate(.85); }
 .t-night .campus .win { fill: #FFE08A; }
@@ -35,6 +37,7 @@ html:has(.tm-page), body:has(.tm-page) { overscroll-behavior: none; }
 .tm-hero.pop > * { animation: tm-pop .35s ease-out; }
 .tm-bubble { z-index: 5; width: max-content; max-width: 250px; padding: 5px 12px; background: var(--paper); border: 2px solid var(--forest); border-radius: 14px; box-shadow: 0 3px 0 var(--forest); }
 .tm-bubble::before { content: ""; position: absolute; top: -8px; left: var(--tail, 50%); width: 12px; height: 12px; margin-left: -6px; background: var(--paper); border: solid var(--forest); border-width: 2px 0 0 2px; transform: rotate(45deg); }
+.tm-bubble.up::before { top: auto; bottom: -8px; border-width: 0 2px 2px 0; }
 .tm-bubble p { margin: 0; line-height: 1.4; }
 .tm-bubble .ko { font-size: 14px; font-weight: 700; color: var(--forest); }
 .tm-bubble .zh { font-size: 12px; color: var(--muted); }
@@ -104,6 +107,10 @@ html:has(.tm-page), body:has(.tm-page) { overscroll-behavior: none; }
 }
 /* 橫放的手機：高度很小，面板用滿 */
 @media (max-height: 480px) { .tm-panel { max-height: calc(100vh - 80px); } }
+@media (min-width: 640px) and (max-width: 899px) and (max-height: 480px) {
+  .tm-dock { left: auto; right: 12px; top: var(--top); bottom: auto; display: flex; }
+  .tm-panel { left: auto; bottom: auto; top: calc(var(--top) + 56px); width: 400px; }
+}
 @keyframes tm-bob { 50% { transform: translateY(-4px); } }
 @keyframes tm-step { 0%, 100% { transform: rotate(-3deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
 @keyframes tm-pop { 0% { transform: scale(.4); opacity: .3; } 70% { transform: scale(1.12); } }

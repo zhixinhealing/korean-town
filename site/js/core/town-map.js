@@ -52,7 +52,9 @@ function festival(id) {
 
 // buildings：[{ id, ko, zh, desc, href, open, sign }]；onEnter(id)：走到門口；onSpot：點地圖時（debug 用）
 export function createTownMap({ data, buildings, look, onEnter, debug = false }) {
-  let L = null, name = '', k = 1, dead = false;
+  let L = null, name = '', key = '', k = 1, dead = false; // name：直立或橫式；key：目前用哪一組座標（正式底圖和暫用底圖各有一組）
+  const failed = new Set();
+  const layoutOf = (n) => { const d = data[n]; return d.base ? { ...data[d.base], ...d } : d; };
   let pos = { x: 0, y: 0 }, spot = null, walk = null, seq = 0;
   let marks = {}, now = { ...look }, painted = 0;
   const imgs = {};
@@ -86,7 +88,10 @@ export function createTownMap({ data, buildings, look, onEnter, debug = false })
     const bw = bubble.offsetWidth || 200, bh = bubble.offsetHeight || 50, sl = view.scrollLeft, vw = view.clientWidth;
     let left = clamp(X - bw / 2, 8, L.width * k - bw - 8);
     if (X > sl && X < sl + vw && bw + 12 < vw) left = Math.min(sl + vw - bw - 6, Math.max(sl + 6, left)); // 夥伴看得到時，泡泡也完整留在畫面裡
-    bubble.style.transform = `translate(${px(left)}, ${px(Math.min(Y + 8, L.height * k - bh - 4))})`;
+    // 靠近地圖底邊、會被下方按鈕列擋住時，泡泡改放到夥伴頭上
+    const low = vw < 900 && !(vw >= 640 && view.clientHeight <= 480) ? 68 : 4, up = Y + 8 + bh > L.height * k - low;
+    bubble.classList.toggle('up', up);
+    bubble.style.transform = `translate(${px(left)}, ${px(up ? Y - s - bh - 10 : Y + 8)})`;
     bubble.style.setProperty('--tail', px(clamp(X - left, 18, bw - 18)));
   }
   const limit = (x, y) => [clamp(x * k - view.clientWidth / 2, 0, Math.max(0, L.width * k - view.clientWidth)), clamp(y * k - view.clientHeight / 2, 0, Math.max(0, L.height * k - view.clientHeight))];
@@ -100,6 +105,7 @@ export function createTownMap({ data, buildings, look, onEnter, debug = false })
   // ---- 建築 ----
   const themeBox = (id) => {
     const b = place(id);
+    if (b.box) return { x: b.box[0], y: b.box[1], w: b.box[2], h: b.box[3] };
     if (id === 'university') return { x: b.x - b.w / 2, y: b.base - b.h, w: b.w, h: b.h };
     const a = art.building(id) || { w: 156, h: 156 };
     return { x: b.x - (a.w * b.scale) / 2, y: b.base - a.h * b.scale, w: a.w * b.scale, h: a.h * b.scale };
@@ -108,14 +114,14 @@ export function createTownMap({ data, buildings, look, onEnter, debug = false })
     things.replaceChildren(); glows.replaceChildren();
     for (const b of buildings) {
       if (!place(b.id)) { console.warn(`地圖沒有設定建築位置：${b.id}`); continue; }
-      const r = themeBox(b.id), d = nodeAt(nodeOf(b.id));
+      const r = themeBox(b.id), d = nodeAt(nodeOf(b.id)), painted = !!place(b.id).box; // painted：已經畫在底圖裡，只放點擊範圍
       const old = imgs[b.id];
       const pic = old || (imgs[b.id] = b.id === 'university' ? svg(CAMPUS) : h('img', { alt: '', decoding: 'async', draggable: 'false' }));
       pic.classList.add('tm-pic');
       const m = marks[b.id] || {};
-      const a = h('a', { class: 'tm-bd', href: b.href, 'data-b': b.id, draggable: 'false', style: box(r.x, r.y, r.w, r.h),
-        'aria-label': `${b.ko} ${b.zh}：${b.desc}${b.open ? '' : '（施工中，即將開放）'}${m.fresh ? '（有今天的新教材）' : ''}${m.task ? '（有今日任務）' : ''}` }, pic);
-      const label = h('a', { class: 'tm-label', href: b.href, 'data-b': b.id, tabindex: '-1', 'aria-hidden': 'true', draggable: 'false', style: `left:${at(b.id === 'university' ? L.university.x : L.buildings[b.id].x)};top:${at(place(b.id).base + 3)};--c:${data.colors[b.id]}` },
+      const a = h('a', { class: `tm-bd${painted ? ' painted' : ''}`, href: b.href, 'data-b': b.id, draggable: 'false', style: box(r.x, r.y, r.w, r.h),
+        'aria-label': `${b.ko} ${b.zh}：${b.desc}${b.open ? '' : '（施工中，即將開放）'}${m.fresh ? '（有今天的新教材）' : ''}${m.task ? '（有今日任務）' : ''}` }, painted ? null : pic);
+      const label = h('a', { class: 'tm-label', href: b.href, 'data-b': b.id, tabindex: '-1', 'aria-hidden': 'true', draggable: 'false', style: `left:${at(place(b.id).x)};top:${at(place(b.id).base + 3)};--c:${data.colors[b.id]}` },
         b.sign ? h('img', { src: b.sign, alt: '' }) : null, h('span', { lang: 'ko' }, b.ko), b.tag ? h('em', { lang: 'ko' }, b.tag) : null, b.open ? null : h('em', null, '施工中'));
       const mk = h('div', { class: 'tm-marks', 'data-marks': b.id, style: `left:${at(r.x + r.w / 2)};top:${at(r.y)}` },
         m.fresh ? h('span', { class: 'mk mk-new', title: '今天的新教材' }, '★') : null, m.task ? h('span', { class: 'mk mk-task', title: '有今日任務' }, '!') : null);
@@ -240,19 +246,21 @@ export function createTownMap({ data, buildings, look, onEnter, debug = false })
   async function setLook(next) {
     now = { ...now, ...next };
     const n = ++seq, { season, period, holiday } = now;
-    const g = art.townGround(name, season, period);
+    const g = art.townGround(name, season, period, holiday);
     const want = buildings.map((b) => [b.id, art.townBuilding(b.id, season, period)]).filter(([, v]) => v);
     let got = 0;
-    const total = want.length + (g ? 1 : 0), tick = () => { bar.style.width = `${Math.round((++got / total) * 100)}%`; };
+    const inPic = (id) => { const d = layoutOf(g ? g.map : name); return !!(id === 'university' ? d.university : d.buildings[id]).box; }; // 底圖已經畫了的建築不用先載入
+    const need = want.filter(([id]) => !inPic(id)), total = need.length + (g ? 1 : 0), tick = () => { bar.style.width = `${Math.round((++got / total) * 100)}%`; };
     const slow = new Promise((res) => { setTimeout(res, WAIT_MS); });
     const base = g ? load(g.url, tick) : null;
-    const [img] = await Promise.all([Promise.race([base, slow]), Promise.race([Promise.all(want.map(([, v]) => load(v.url, tick))), slow])]);
+    const [img] = await Promise.all([Promise.race([base, slow]), Promise.race([Promise.all(need.map(([, v]) => load(v.url, tick))), slow])]);
     if (dead || n !== seq) return;
-    const put = (pic) => { if (pic) { pic.className = ''; pic.alt = ''; } ground.replaceChildren(pic || paintTemp()); ground.dataset.art = pic ? 'image' : 'temp'; };
+    const put = (pic) => { if (g && !pic) failed.add(g.url); else if (g) failed.delete(g.url); useLayout(pic ? g.map : name); if (pic) { pic.className = ''; pic.alt = ''; } ground.replaceChildren(pic || paintTemp()); ground.dataset.art = pic ? 'image' : 'temp'; };
     put(img || null);
     if (g && !img) base.then((late) => { if (late && !dead && n === seq) put(late); }); // 底圖比時限晚到：到了再補上
     for (const [id, v] of want) {
       let el = imgs[id];
+      if (!el || !el.isConnected) continue;
       if (el.tagName !== 'IMG') { const i = h('img', { class: 'tm-pic', alt: '', draggable: 'false' }); el.replaceWith(i); el = imgs[id] = i; }
       if (el.getAttribute('src') !== v.url) el.src = v.url;
       el.classList.toggle('is-night', v.night);
@@ -262,12 +270,24 @@ export function createTownMap({ data, buildings, look, onEnter, debug = false })
     const own = !!(g && img && g.night);
     tint.style.background = cfg.tint || 'transparent'; tint.style.opacity = own ? 0 : cfg.opacity || 0;
     air.replaceChildren(...particles(season)); fest.replaceChildren(...festival(holiday));
-    Object.assign(ground.dataset, { period, season, layout: name });
+    Object.assign(ground.dataset, { period, season, layout: name, map: key });
     cover.classList.add('done');
   }
 
   // ---- 版面：依視窗大小選直立或橫式，並縮放到剛好鋪滿 ----
   let ro = null, size = '', timer = 0;
+  function scale() {
+    const vw = view.clientWidth, vh = view.clientHeight;
+    k = Math.max(vw / L.width, vh / L.height, L.minK || MIN_K);
+    world.style.setProperty('--k', k); world.style.width = px(L.width * k); world.style.height = px(L.height * k);
+  }
+  // 換一組座標：夥伴站回同一棟的門口（沒有就回鎮中心）
+  function useLayout(n) {
+    if (n === key) return;
+    stopWalk(); key = n; L = layoutOf(n);
+    scale(); build();
+    setHero(nodeAt(spot ? nodeOf(spot) : L.start)); center(spot ? focus(spot) : pos); setHero(pos);
+  }
   function fit() {
     const vw = view.clientWidth, vh = view.clientHeight;
     if (!vw || !vh || `${vw}x${vh}` === size) return;
@@ -276,16 +296,13 @@ export function createTownMap({ data, buildings, look, onEnter, debug = false })
     const want = pickLayout(vw, vh), change = want !== name;
     stopWalk();
     const rel = L ? [(view.scrollLeft + ow / 2) / k, (view.scrollTop + oh / 2) / k] : null;
-    name = want; L = data[name];
-    k = Math.max(vw / L.width, vh / L.height, MIN_K);
-    world.style.setProperty('--k', k); world.style.width = px(L.width * k); world.style.height = px(L.height * k);
+    name = want;
     if (change) {
-      build();
-      setHero(nodeAt(spot ? nodeOf(spot) : L.start));
-      center(spot ? focus(spot) : pos);
-      setHero(pos);
+      const g = art.townGround(name, now.season, now.period, now.holiday);
+      useLayout(g && !failed.has(g.url) ? g.map : name);
       setLook({});
     } else {
+      scale();
       setHero(pos); center({ x: rel[0], y: rel[1] });
       clearTimeout(timer);
       if (ground.dataset.art === 'temp') timer = setTimeout(() => { if (!dead && Math.abs(k / painted - 1) > 0.25) ground.replaceChildren(paintTemp()); }, 300);
