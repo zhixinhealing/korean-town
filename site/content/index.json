@@ -5,6 +5,19 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-24",
+   "date": "2026-12-24",
+   "theme": "news",
+   "topic": "韓國文化",
+   "level": "初中級",
+   "minutes": 7,
+   "titleKo": "국립중앙박물관, 한 해 관람객 700만 명",
+   "titleZh": "國立中央博物館年參觀人次達 700 萬",
+   "file": "lessons/2026-12/2026-12-24.json",
+   "sourceUrl": "https://www.koreajoongangdaily.com/lifestyle/lucky-number-7-million-national-museum-hits-visitor-milestone-as-admissions-at-royal-sites-ride-korean-wave/13026534",
+   "eventKey": "national-museum-7-million-2026"
+  },
+  {
    "id": "2026-12-23",
    "date": "2026-12-23",
    "theme": "daily",
