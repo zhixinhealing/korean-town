@@ -118,14 +118,16 @@ export async function render({ app }) {
     h('div', { class: 'guide-grid' }, ...(town.guideOrder || town.buildings.map((b) => b.id)).map((id) => byId[id]).filter(Boolean).map((b) => {
       const a = art.townBuilding(b.id, look.season, 'afternoon'); // 冬天用冬版外觀
       return h('a', { class: 'guide-card', href: b.status === 'open' ? b.route : `#/coming/${b.id}` },
-        a ? h('img', { src: a.url, alt: '', loading: 'lazy' }) : null,
+        a ? h('img', { dataset: { src: a.url }, alt: '', loading: 'lazy' }) : null,
         h('span', { class: 'gc-text' }, h('b', null, b.zh, ' ', h('span', { lang: 'ko', class: 'muted small' }, b.ko)), h('span', { class: 'small' }, b.guide || b.desc)));
     })));
-  gBody.hidden = gCollapsed;
+  // 展開時才放入圖片網址：收合時只靠 loading=lazy，再次回首頁仍會把看不到的圖全部下載
+  const showGuide = () => { gBody.hidden = gCollapsed; if (!gCollapsed) for (const i of gBody.querySelectorAll('img[data-src]')) { i.src = i.dataset.src; i.removeAttribute('data-src'); } };
+  showGuide();
   const gToggle = h('button', { class: 'task-toggle', type: 'button', 'aria-expanded': String(!gCollapsed), 'aria-controls': 'guide-body' },
     h('span', { class: 'task-title' }, '第一次來？小鎮怎麼逛'), h('span', { class: 'small accent' }, gCollapsed ? '展開 ▼' : '收合 ▲'));
   gToggle.addEventListener('click', async () => {
-    gCollapsed = !gCollapsed; gBody.hidden = gCollapsed;
+    gCollapsed = !gCollapsed; showGuide();
     gToggle.setAttribute('aria-expanded', String(!gCollapsed)); gToggle.lastChild.textContent = gCollapsed ? '展開 ▼' : '收合 ▲';
     await store.saveSettings({ guideCollapsed: gCollapsed });
   });

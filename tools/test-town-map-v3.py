@@ -95,8 +95,14 @@ def run(job):
             look(mapHoliday="christmas"); home()
             ok("首頁不下載地圖底圖；橫幅大小符合螢幕", pic("banner-winter-christmas.webp") and not g.js("return performance.getEntriesByType('resource').some(e=>/map\\/v3\\/|map-town/.test(e.name))") and g.js("const i=document.querySelector('.te-banner img');return i.currentSrc.includes('-s.webp')") == (w != 768), g.js("return [document.querySelector('.te-banner img').currentSrc,devicePixelRatio]"))
             WIN = "[...document.querySelectorAll('.guide-card img')].map(i=>i.getAttribute('src'))"
+            GOT = "performance.getEntriesByType('resource').filter(e=>/buildings\\/.*(cafe|records|cinema|library|bookstore)/.test(e.name)).map(e=>e.name.split('/').pop())"
+            look(guideCollapsed=True); g.js("performance.clearResourceTimings()"); home(); home(); time.sleep(.7)
+            ok("導覽清單收合時，再次回首頁也不下載清單的建築圖", g.js(f"return document.querySelector('#guide-body').hidden&&document.querySelectorAll('.guide-card img').length===10&&{WIN}.every(u=>!u)&&!{GOT}.length"), g.js(f"return {GOT}"))
+            g.js("document.querySelector('.guide .task-toggle').click();document.querySelector('.guide').scrollIntoView()")
+            ok("展開導覽清單才載入，十張都顯示", g.until("(a=>a.length===10&&a.every(i=>{i.scrollIntoView();return i.complete&&i.naturalWidth}))([...document.querySelectorAll('.guide-card img')])", 8), g.js(f"return {WIN}"))
+            g.js("const b=document.querySelector('.guide .task-toggle');b.click();b.click()"); ok("收合再展開，圖片仍在", g.js(f"return {WIN}.length===10&&{WIN}.every(Boolean)")); look(guideCollapsed=False); home()
             ok("冬天：導覽清單十棟都用冬版外觀", g.js(f"const a={WIN};return a.length===10&&a.every(u=>u.includes('buildings/v3/')&&u.includes('-winter.webp'))"), g.js(f"return {WIN}"))
-            look(mapSeason="spring"); home(); ok("春天：導覽清單維持原本外觀", g.js(f"const a={WIN};return a.length===10&&a.every(u=>!u.includes('-winter'))")); look(mapSeason="winter")
+            look(mapSeason="spring"); home(); ok("春天：導覽清單維持原本外觀", g.js(f"const a={WIN};return a.length===10&&a.every(u=>u&&!u.includes('-winter'))")); look(mapSeason="winter", guideCollapsed=True)
             look(mapHoliday="christmas"); home(slotb % "delete b.winter;delete b['winter-christmas']"); ok("首頁橫幅：沒有登記圖時沿用原本的建築小場景", g.js("const s=document.querySelector('.te-scene');return !s.classList.contains('te-banner')&&s.querySelectorAll('img').length>=3&&!!s.querySelector('.te-hero')")); g.js("document.querySelector('.town-enter').scrollIntoView({block:'center'})"); shot("home-temp")
             look(mapHoliday="off"); home(slotb % "b.winter='map/banner/none.webp'"); ok("首頁橫幅：圖讀不到時退回建築小場景，入口仍可用", g.until("!document.querySelector('.te-banner')&&document.querySelectorAll('.te-scene img').length>=3", 6))
             ok("首頁橫幅：各季節都沒有水平溢出", g.js("return document.documentElement.scrollWidth<=innerWidth"))
