@@ -5,6 +5,17 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-25",
+   "date": "2026-12-25",
+   "theme": "daily",
+   "topic": "購物",
+   "level": "初級",
+   "minutes": 6,
+   "titleKo": "크리스마스에 친구를 만나요",
+   "titleZh": "聖誕節和朋友見面",
+   "file": "lessons/2026-12/2026-12-25.json"
+  },
+  {
    "id": "2026-12-24",
    "date": "2026-12-24",
    "theme": "news",
