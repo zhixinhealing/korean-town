@@ -5,6 +5,18 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-26",
+   "date": "2026-12-26",
+   "theme": "song",
+   "topic": "歌曲推薦",
+   "level": "初中級",
+   "minutes": 8,
+   "titleKo": "폴킴〈모든 날, 모든 순간〉으로 배우는 매일의 표현",
+   "titleZh": "用 Paul Kim〈모든 날, 모든 순간〉學「每天」的說法",
+   "file": "lessons/2026-12/2026-12-26.json",
+   "songId": "builtin-every-moment"
+  },
+  {
    "id": "2026-12-25",
    "date": "2026-12-25",
    "theme": "daily",
