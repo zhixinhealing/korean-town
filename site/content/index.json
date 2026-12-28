@@ -5,6 +5,17 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-28",
+   "date": "2026-12-28",
+   "theme": "daily",
+   "topic": "心情",
+   "level": "初級",
+   "minutes": 6,
+   "titleKo": "일기장으로 한 해를 돌아봐요",
+   "titleZh": "翻日記回顧這一年",
+   "file": "lessons/2026-12/2026-12-28.json"
+  },
+  {
    "id": "2026-12-27",
    "date": "2026-12-27",
    "theme": "weekly",
