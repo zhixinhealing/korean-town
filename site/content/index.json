@@ -5,6 +5,19 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-29",
+   "date": "2026-12-29",
+   "theme": "news",
+   "topic": "韓國生活",
+   "level": "初中級",
+   "minutes": 7,
+   "titleKo": "동대문디자인플라자, 겨울밤을 밝히는 빛 축제",
+   "titleZh": "東大門設計廣場點亮冬夜的燈光節",
+   "file": "lessons/2026-12/2026-12-29.json",
+   "sourceUrl": "https://www.koreatimes.co.kr/lifestyle/people-events/20261217/seoul-light-ddp-transforms-winter-nights-with-222-meter-spectacle-new-year-countdown",
+   "eventKey": "seoul-light-ddp-winter-2026"
+  },
+  {
    "id": "2026-12-28",
    "date": "2026-12-28",
    "theme": "daily",

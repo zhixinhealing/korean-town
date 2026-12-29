@@ -1,16 +1,27 @@
 {
- "lastAttempt": "2026-12-28T02:52:34.098Z",
- "lastTarget": "2026-12-28",
+ "lastAttempt": "2026-12-29T04:00:16.510Z",
+ "lastTarget": "2026-12-29",
  "lastResult": "ok",
- "lastSuccess": "2026-12-28T02:52:34.098Z",
- "lastSuccessTarget": "2026-12-28",
+ "lastSuccess": "2026-12-29T04:00:16.510Z",
+ "lastSuccessTarget": "2026-12-29",
  "lastError": null,
  "warnings": [],
  "queue": {
-  "count": 5,
+  "count": 4,
   "until": "2027-01-02"
  },
  "history": [
+  {
+   "at": "2026-12-29T04:00:16.510Z",
+   "target": "2026-12-29",
+   "ok": true,
+   "published": [
+    "2026-12-29"
+   ],
+   "skipped": [],
+   "errors": [],
+   "warnings": []
+  },
   {
    "at": "2026-12-28T02:52:34.098Z",
    "target": "2026-12-28",
@@ -217,17 +228,6 @@
    "skipped": [
     "2026-12-19（今天的教材先前已發布，這次不重複建立）"
    ],
-   "errors": [],
-   "warnings": []
-  },
-  {
-   "at": "2026-12-19T00:53:43.305Z",
-   "target": "2026-12-19",
-   "ok": true,
-   "published": [
-    "2026-12-19"
-   ],
-   "skipped": [],
    "errors": [],
    "warnings": []
   }
