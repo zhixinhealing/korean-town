@@ -5,6 +5,17 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-30",
+   "date": "2026-12-30",
+   "theme": "daily",
+   "topic": "購物",
+   "level": "初級",
+   "minutes": 6,
+   "titleKo": "시장에서 떡국 재료를 사요",
+   "titleZh": "在市場買年糕湯的材料",
+   "file": "lessons/2026-12/2026-12-30.json"
+  },
+  {
    "id": "2026-12-29",
    "date": "2026-12-29",
    "theme": "news",
