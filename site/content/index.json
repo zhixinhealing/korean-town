@@ -5,6 +5,19 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2026-12-31",
+   "date": "2026-12-31",
+   "theme": "news",
+   "topic": "韓國文化",
+   "level": "初中級",
+   "minutes": 7,
+   "titleKo": "보신각 제야의 종, 시민 12명이 함께 울려요",
+   "titleZh": "普信閣跨年鐘聲，12 位市民一起敲響",
+   "file": "lessons/2026-12/2026-12-31.json",
+   "sourceUrl": "https://www.koreatimes.co.kr/southkorea/others/20261224/12-everyday-heroes-to-ring-in-2027-at-seouls-bosingak-bell",
+   "eventKey": "bosingak-bell-2027"
+  },
+  {
    "id": "2026-12-30",
    "date": "2026-12-30",
    "theme": "daily",
