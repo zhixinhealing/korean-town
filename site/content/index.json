@@ -5,6 +5,17 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2027-01-01",
+   "date": "2027-01-01",
+   "theme": "daily",
+   "topic": "旅行",
+   "level": "初級",
+   "minutes": 6,
+   "titleKo": "새해 첫날, 해돋이를 보러 강릉에 왔어요",
+   "titleZh": "新年第一天，來江陵看日出",
+   "file": "lessons/2027-01/2027-01-01.json"
+  },
+  {
    "id": "2026-12-31",
    "date": "2026-12-31",
    "theme": "news",
