@@ -5,6 +5,18 @@
  "placement": "placement/placement-v1.json",
  "lessons": [
   {
+   "id": "2027-01-02",
+   "date": "2027-01-02",
+   "theme": "song",
+   "topic": "歌曲推薦",
+   "level": "初中級",
+   "minutes": 8,
+   "titleKo": "가호〈시작〉으로 배우는 새해 다짐 표현",
+   "titleZh": "用 Gaho〈시작〉學新年新希望的說法",
+   "file": "lessons/2027-01/2027-01-02.json",
+   "songId": "builtin-start-over"
+  },
+  {
    "id": "2027-01-01",
    "date": "2027-01-01",
    "theme": "daily",
